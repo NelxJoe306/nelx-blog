@@ -10,14 +10,13 @@
 <body>
   <!-- Full illustration + fixed frosted nav -->
   <header class="banner" id="top">
-    <img
-      class="banner__img"
-      src="banner-wide.jpg"
-      width="1374"
-      height="300"
-      alt=""
-      decoding="async"
-    />
+    <!-- Bilibili-style: fixed frosted nav floats over sky art (no solid band).
+         Banner height = 8:1 + min(100px, 13.23% width). World transform is
+         width-scaled and bottom-anchored so meadow crop matches the old 8:1
+         framing; the extra height only reveals more sky. -->
+    <div id="banner-stage" class="banner-stage" aria-hidden="true">
+      <div class="world" id="banner-world"></div>
+    </div>
     <nav class="nav" aria-label="主导航">
       <a class="nav__brand" href="#top">Nelx</a>
       <ul class="nav__links">
@@ -84,7 +83,7 @@
           <a href="#notes">从零搭一座桌面优先的静态博客<svg class="link-arrow" viewBox="0 0 24 16" width="24" height="16" aria-hidden="true" focusable="false"><path class="link-arrow__shaft" d="M3 8h15" /><path class="link-arrow__head" d="m13 3 5 5-5 5" /></svg></a>
         </h3>
         <p class="featured-item__desc">
-          只用 HTML / CSS、一条窄幅顶图，和一套可切换的浅深色主题——不依赖框架也能读得舒服。
+          用 HTML / CSS 和一套可切换的浅深色主题——不依赖框架也能读得舒服。
         </p>
         <a class="btn btn--primary" href="#notes">阅读笔记</a>
       </article>
@@ -329,6 +328,201 @@
           } catch (e) {}
         });
       }
+    })();
+  </script>
+
+  <script type="application/json" id="scene-data">{
+  "title": "月下旷野",
+  "world": {
+    "width": 2172,
+    "height": 724
+  },
+  "crop": {
+    "centerX": 1086,
+    "centerY": 388,
+    "width": 1992,
+    "defaultRatio": 8
+  },
+  "layers": [
+    {
+      "name": "天空",
+      "file": "assets/sky.png",
+      "source": [
+        0,
+        0,
+        2172,
+        724
+      ],
+      "destination": [
+        0,
+        0,
+        2172,
+        724
+      ],
+      "motion": {
+        "x": 4,
+        "y": 0
+      }
+    },
+    {
+      "name": "月亮",
+      "file": "assets/moon.png",
+      "source": [
+        814,
+        299,
+        456,
+        178
+      ],
+      "destination": [
+        872,
+        320,
+        380,
+        163
+      ],
+      "motion": {
+        "x": 10,
+        "y": 0
+      },
+      "hemisphere": true
+    },
+    {
+      "name": "人物与船",
+      "file": "assets/traveler.png",
+      "source": [
+        776,
+        267,
+        482,
+        272
+      ],
+      "destination": [
+        764,
+        357,
+        224,
+        126.4
+      ],
+      "motion": {
+        "x": 23,
+        "y": 0
+      }
+    },
+    {
+      "name": "草地",
+      "file": "assets/meadow.png",
+      "source": [
+        0,
+        438,
+        2172,
+        74
+      ],
+      "destination": [
+        -30,
+        449,
+        2232,
+        66
+      ],
+      "motion": {
+        "x": 38,
+        "y": 0
+      }
+    }
+  ],
+  "revision": 2
+}</script>
+  <script>
+    (function () {
+      'use strict';
+      const config = JSON.parse(document.getElementById('scene-data').textContent);
+      const stage = document.getElementById('banner-stage');
+      const world = document.getElementById('banner-world');
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+      const ratio = 8;
+      let current = 0, target = 0, raf = 0, previous = 0;
+
+      function placement(item) {
+        const node = document.createElement('div');
+        node.className = 'layer';
+        node.dataset.name = item.name;
+        const crop = document.createElement('div');
+        crop.className = 'crop';
+        const [sx, sy, sw, sh] = item.source;
+        const [dx, dy, dw, dh] = item.destination;
+        Object.assign(crop.style, {
+          left: dx + 'px', top: dy + 'px', width: dw + 'px', height: dh + 'px'
+        });
+        if (item.hemisphere) crop.style.clipPath = 'ellipse(50% 100% at 50% 100%)';
+        const img = new Image();
+        img.alt = '';
+        img.draggable = false;
+        Object.assign(img.style, {
+          width: config.world.width * dw / sw + 'px',
+          height: config.world.height * dh / sh + 'px',
+          left: -sx * dw / sw + 'px', top: -sy * dh / sh + 'px'
+        });
+        crop.append(img);
+        node.append(crop);
+        world.append(node);
+        img.src = item.file;
+        return { ...item, node };
+      }
+      const layers = config.layers.map(placement);
+
+      function resize() {
+        // Width-driven scale keeps the old 8:1 horizontal framing. Vertical
+        // center is bottom-anchored to the classic meadow crop so extra stage
+        // height only reveals more sky (never a solid band).
+        const w = stage.clientWidth;
+        const h = stage.clientHeight;
+        const s = w / config.crop.width;
+        const centerX = window.matchMedia('(max-width:640px)').matches
+          ? 1008 : config.crop.centerX;
+        const visibleBottom =
+          config.crop.centerY + config.crop.width / (2 * ratio);
+        let centerY = visibleBottom - h / (2 * s);
+        const minCenterY = h / (2 * s); // do not scroll above world y = 0
+        if (centerY < minCenterY) centerY = minCenterY;
+        world.style.transform =
+          `matrix(${s},0,0,${s},${-centerX * s},${-centerY * s})`;
+      }
+      function paint(p) {
+        for (const item of layers) {
+          item.node.style.transform = `translate3d(${p * item.motion.x}px,${p * item.motion.y}px,0)`;
+        }
+      }
+      function frame(now) {
+        const dt = previous ? Math.min(now - previous, 64) : 16.7;
+        previous = now;
+        if (reduced.matches) current = target = 0;
+        else current += (target - current) * (1 - Math.exp(-dt / 90));
+        if (Math.abs(target - current) < .0001) current = target;
+        paint(current);
+        if (current !== target) raf = requestAnimationFrame(frame);
+        else { raf = 0; previous = 0; }
+      }
+      function setPosition(p) {
+        target = reduced.matches ? 0 : Math.max(-1, Math.min(1, p));
+        if (!raf) raf = requestAnimationFrame(frame);
+      }
+      function resetMotion() {
+        if (raf) cancelAnimationFrame(raf);
+        raf = previous = current = target = 0;
+        paint(0);
+      }
+      stage.addEventListener('pointermove', function (event) {
+        if (event.pointerType !== 'mouse' || reduced.matches) return;
+        const rect = stage.getBoundingClientRect();
+        if (rect.width) setPosition((event.clientX - rect.left) / rect.width * 2 - 1);
+      });
+      stage.addEventListener('pointerleave', function () { setPosition(0); });
+      window.addEventListener('blur', function () { setPosition(0); });
+      document.addEventListener('visibilitychange', function () {
+        if (document.hidden) resetMotion();
+      });
+      if (reduced.addEventListener) reduced.addEventListener('change', resetMotion);
+      else reduced.addListener(resetMotion);
+      if ('ResizeObserver' in window) new ResizeObserver(resize).observe(stage);
+      window.addEventListener('resize', resize);
+      resize();
+      paint(0);
     })();
   </script>
 </body>
