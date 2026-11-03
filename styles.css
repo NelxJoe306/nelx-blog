@@ -172,6 +172,8 @@ p {
   box-shadow: var(--shadow);
   -webkit-backdrop-filter: blur(18px) saturate(130%);
   backdrop-filter: blur(18px) saturate(130%);
+  /* Keep the accent underline visible during translateY show/hide */
+  overflow: visible;
 }
 
 .nav a {

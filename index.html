@@ -230,6 +230,9 @@
       }
 
       // Mark the nav link for the section currently under the fixed nav.
+      // Single scroll-spy (no IntersectionObserver): pick the last section
+      // whose top has crossed the line just below the nav, with hysteresis so
+      // aria-current does not flicker while scrolling through Featured / gaps.
       var links = Array.prototype.slice.call(
         document.querySelectorAll(".nav__links a[href^=\"#\"]")
       );
@@ -240,9 +243,15 @@
         if (section) sectionById[id] = { link: link, section: section };
       });
 
+      var MARKER = 104;
+      var HYSTERESIS = 28;
+      var activeId = null;
+
       function setCurrent(id) {
+        if (id === activeId) return;
+        activeId = id;
         links.forEach(function (link) {
-          if (link.getAttribute("href") === "#" + id) {
+          if (id && link.getAttribute("href") === "#" + id) {
             link.setAttribute("aria-current", "location");
           } else {
             link.removeAttribute("aria-current");
@@ -251,70 +260,70 @@
       }
 
       function updateCurrentFromScroll() {
-        var current = null;
-        links.forEach(function (link) {
-          var id = link.getAttribute("href").slice(1);
-          var entry = sectionById[id];
-          if (entry && entry.section.getBoundingClientRect().top <= 104) {
-            current = id;
-          }
-        });
+        var ids = links
+          .map(function (link) {
+            return link.getAttribute("href").slice(1);
+          })
+          .filter(function (id) {
+            return sectionById[id];
+          });
+        if (!ids.length) return;
+
+        // At the very bottom, keep the last nav section active.
         if (
           window.innerHeight + window.scrollY >=
           document.documentElement.scrollHeight - 2
         ) {
-          var last = links[links.length - 1];
-          if (last) current = last.getAttribute("href").slice(1);
+          setCurrent(ids[ids.length - 1]);
+          return;
         }
-        if (current) setCurrent(current);
-        else {
-          links.forEach(function (link) {
-            link.removeAttribute("aria-current");
-          });
+
+        // Above the first section (hero / banner): clear the underline.
+        var firstTop = sectionById[ids[0]].section.getBoundingClientRect().top;
+        if (firstTop > MARKER) {
+          setCurrent(null);
+          return;
         }
+
+        // Last section whose top has crossed the marker line.
+        var crossed = null;
+        var i;
+        for (i = 0; i < ids.length; i++) {
+          if (sectionById[ids[i]].section.getBoundingClientRect().top <= MARKER) {
+            crossed = ids[i];
+          }
+        }
+
+        // Hysteresis near section boundaries: stay on the current link until
+        // the neighbor clearly takes the marker (avoids About↔Notes flicker).
+        if (activeId && crossed && activeId !== crossed) {
+          var activeTop = sectionById[activeId]
+            ? sectionById[activeId].section.getBoundingClientRect().top
+            : null;
+          var crossedTop = sectionById[crossed].section.getBoundingClientRect()
+            .top;
+          var activeIdx = ids.indexOf(activeId);
+          var crossedIdx = ids.indexOf(crossed);
+          if (activeIdx !== -1 && Math.abs(activeIdx - crossedIdx) === 1) {
+            // Scrolling down toward crossed: wait until crossed is clearly under marker.
+            if (crossedIdx > activeIdx && crossedTop > MARKER - HYSTERESIS) {
+              return;
+            }
+            // Scrolling up toward active: keep active until it clearly leaves above marker.
+            if (crossedIdx < activeIdx && activeTop !== null && activeTop < MARKER + HYSTERESIS) {
+              return;
+            }
+          }
+        }
+
+        setCurrent(crossed);
       }
 
-      if ("IntersectionObserver" in window) {
-        var ratios = {};
-        var observer = new IntersectionObserver(
-          function (entries) {
-            entries.forEach(function (entry) {
-              ratios[entry.target.id] = entry.isIntersecting
-                ? entry.intersectionRatio
-                : 0;
-            });
-            var bestId = null;
-            var bestRatio = 0;
-            Object.keys(ratios).forEach(function (id) {
-              if (ratios[id] > bestRatio) {
-                bestRatio = ratios[id];
-                bestId = id;
-              }
-            });
-            if (bestId) setCurrent(bestId);
-            else updateCurrentFromScroll();
-          },
-          {
-            root: null,
-            rootMargin: "-104px 0px -40% 0px",
-            threshold: [0, 0.1, 0.25, 0.5, 0.75, 1],
-          }
-        );
-        Object.keys(sectionById).forEach(function (id) {
-          observer.observe(sectionById[id].section);
-        });
-        window.addEventListener("scroll", updateCurrentFromScroll, {
-          passive: true,
-        });
-        window.addEventListener("resize", updateCurrentFromScroll);
-        updateCurrentFromScroll();
-      } else {
-        window.addEventListener("scroll", updateCurrentFromScroll, {
-          passive: true,
-        });
-        window.addEventListener("resize", updateCurrentFromScroll);
-        updateCurrentFromScroll();
-      }
+      window.addEventListener("scroll", updateCurrentFromScroll, {
+        passive: true,
+      });
+      window.addEventListener("resize", updateCurrentFromScroll);
+      updateCurrentFromScroll();
 
       apply(preferred());
 
