@@ -525,5 +525,46 @@
       paint(0);
     })();
   </script>
+
+  <script>
+    (function () {
+      var nav = document.querySelector(".nav");
+      if (!nav) return;
+
+      var TOP_ZONE = 120;
+      var THRESHOLD = 8;
+      var lastY = window.scrollY;
+      var ticking = false;
+
+      function show() { nav.classList.remove("nav--hidden"); }
+      function hide() {
+        if (nav.contains(document.activeElement)) return;
+        nav.classList.add("nav--hidden");
+      }
+
+      function update() {
+        ticking = false;
+        var maxY = document.documentElement.scrollHeight - window.innerHeight;
+        var y = Math.max(0, Math.min(window.scrollY, maxY));
+        var delta = y - lastY;
+
+        if (y < TOP_ZONE) {
+          show();
+          lastY = y;
+        } else if (Math.abs(delta) >= THRESHOLD) {
+          if (delta > 0) hide(); else show();
+          lastY = y;
+        }
+      }
+
+      window.addEventListener("scroll", function () {
+        if (!ticking) {
+          ticking = true;
+          requestAnimationFrame(update);
+        }
+      }, { passive: true });
+
+      nav.addEventListener("focusin", show);
+    })();
+  </script>
 </body>
-</html>

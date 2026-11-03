@@ -661,6 +661,22 @@ body,
     box-shadow 300ms ease-in-out;
 }
 
+/* Hide on scroll down / show on scroll up */
+.nav {
+  will-change: transform;
+  transition:
+    transform 320ms cubic-bezier(.2, .7, .2, 1),
+    background-color 200ms ease-in-out,
+    color 200ms ease-in-out,
+    border-color 300ms ease-in-out,
+    box-shadow 300ms ease-in-out;
+}
+
+.nav--hidden {
+  /* Own height + top:24px + shadow bleed so it fully clears the viewport */
+  transform: translateY(calc(-100% - 48px));
+}
+
 .nav__links a {
   position: relative;
 }
@@ -826,6 +842,10 @@ body,
 
   .btn--primary:hover::after {
     opacity: 0;
+  }
+
+  .nav {
+    transition: background-color 200ms ease-in-out, border-color 300ms ease-in-out;
   }
 }
 
