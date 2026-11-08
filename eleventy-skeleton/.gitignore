@@ -1,0 +1,6 @@
+node_modules/
+dist/
+offline-dist/
+.verification/
+__pycache__/
+*.pyc

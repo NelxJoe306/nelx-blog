@@ -1,0 +1,154 @@
+/* Appended after the unchanged accepted styles.css; reading surfaces only. */
+.page-intro {
+  padding-block: 48px 24px;
+}
+
+.page-intro h1 {
+  font-size: clamp(26px, 4vw, 36px);
+  line-height: 1.45;
+}
+
+.article-meta {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.listing-link {
+  margin: 22px 0 0;
+  font-size: 14px;
+}
+
+.demo-warning {
+  margin-top: 24px;
+  padding: 12px 18px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: #fff4da;
+  color: #49351b;
+  font-size: 14px;
+}
+
+:root[data-theme="dark"] .demo-warning {
+  background: #fff4da;
+  color: #49351b;
+}
+
+.article-body {
+  max-width: 76ch;
+  margin-inline: auto;
+  color: var(--text);
+  line-height: 1.9;
+}
+
+.article-body h1,
+.article-body h2,
+.article-body h3,
+.article-body h4,
+.article-body h5,
+.article-body h6 {
+  margin: 1.8em 0 .65em;
+  color: var(--text);
+  line-height: 1.5;
+  scroll-margin-top: 104px;
+}
+
+.article-body a {
+  color: var(--accent);
+  text-decoration: underline;
+}
+
+.article-body a:hover {
+  color: var(--accent-hover);
+}
+
+.article-body p,
+.article-body ul,
+.article-body ol {
+  margin-bottom: 1.2em;
+}
+
+.article-body blockquote {
+  margin: 1.5em 0;
+  padding: 16px 20px;
+  border-left: 4px solid #5b4c2d;
+  border-radius: 4px;
+  background: #fff4da;
+  color: #49351b;
+}
+
+.article-body blockquote p:last-child {
+  margin-bottom: 0;
+}
+
+.article-body blockquote a {
+  color: #2947a3;
+}
+
+.article-body blockquote a:hover {
+  color: #203780;
+}
+
+.article-body blockquote h1,
+.article-body blockquote h2,
+.article-body blockquote h3,
+.article-body blockquote h4,
+.article-body blockquote h5,
+.article-body blockquote h6 {
+  color: #49351b;
+}
+
+.article-body code,
+.article-body pre {
+  background: var(--soft);
+  color: var(--text);
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: .9em;
+  border-radius: 5px;
+}
+
+.article-body code {
+  padding: .15em .35em;
+}
+
+.article-body pre {
+  padding: 18px 20px;
+  overflow-x: auto;
+  line-height: 1.7;
+}
+
+.article-body pre code {
+  padding: 0;
+  font-size: inherit;
+}
+
+.article-body table {
+  display: block;
+  width: 100%;
+  overflow-x: auto;
+  border-collapse: collapse;
+  margin-block: 1.5em;
+  color: var(--text);
+  background: var(--page);
+}
+
+.article-body th,
+.article-body td {
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  text-align: left;
+}
+
+.article-body th,
+.article-body tbody tr:nth-child(even) {
+  background: var(--soft);
+}
+
+.article-body img {
+  max-width: 100%;
+  height: auto;
+}
+
+.article-source,
+.return-link {
+  margin-top: 32px;
+}

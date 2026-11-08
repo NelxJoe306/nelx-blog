@@ -1,0 +1,104 @@
+離線閱讀面對比度檢查（WCAG 2.x 相對亮度，門檻 4.5:1）
+命令：npm test；取用實際輸出 DOM、CSS 層疊與透明色合成；無建置時間戳。
+涵蓋正文、標題、連結/hover、blockquote 淺色提示框、行內/區塊程式碼、表頭/表格儲存格、日期與 demo 提醒。
+theme | route | element | foreground | background | contrast
+light | /blog/example-reading/ | aside.demo-warning | #49351b | #FFF4DA | 10.620:1
+light | /blog/example-reading/ | p.article-meta | #58666f | #F7F6F3 | 5.481:1
+light | /blog/example-reading/ | time.notes-list__date | #58666f | #F7F6F3 | 5.481:1
+light | /blog/example-reading/ | time | #58666f | #F7F6F3 | 5.481:1
+light | /blog/example-reading/ | p | #25333b | #F7F6F3 | 12.029:1
+light | /blog/example-reading/ | strong | #25333b | #F7F6F3 | 12.029:1
+light | /blog/example-reading/ | h2 | #25333b | #F7F6F3 | 12.029:1
+light | /blog/example-reading/ | a | #3B5BDB | #F7F6F3 | 5.244:1
+light | /blog/example-reading/ | p | #49351b | #FFF4DA | 10.620:1
+light | /blog/example-reading/ | a | #2947a3 | #FFF4DA | 7.607:1
+light | /blog/example-reading/ | h3 | #25333b | #F7F6F3 | 12.029:1
+light | /blog/example-reading/ | code.language-js | #25333b | #EDF2F0 | 11.490:1
+light | /blog/example-reading/ | th | #25333b | #EDF2F0 | 11.490:1
+light | /blog/example-reading/ | td | #25333b | #F7F6F3 | 12.029:1
+light | /blog/example-reading/ | td | #25333b | #EDF2F0 | 11.490:1
+light | /blog/example-reading/ | code | #25333b | #EDF2F0 | 11.490:1
+light | /blog/example-reading/ | .article-body a:hover | #2F4AC0 | #F7F6F3 | 6.791:1
+light | /blog/example-reading/ | .article-body blockquote a:hover | #203780 | #FFF4DA | 10.005:1
+dark | /blog/example-reading/ | aside.demo-warning | #49351b | #FFF4DA | 10.620:1
+dark | /blog/example-reading/ | p.article-meta | #afb7c6 | #1C1E23 | 8.267:1
+dark | /blog/example-reading/ | time.notes-list__date | #afb7c6 | #1C1E23 | 8.267:1
+dark | /blog/example-reading/ | time | #afb7c6 | #1C1E23 | 8.267:1
+dark | /blog/example-reading/ | p | #dce1e9 | #1C1E23 | 12.697:1
+dark | /blog/example-reading/ | strong | #dce1e9 | #1C1E23 | 12.697:1
+dark | /blog/example-reading/ | h2 | #dce1e9 | #1C1E23 | 12.697:1
+dark | /blog/example-reading/ | a | #91aaff | #1C1E23 | 7.462:1
+dark | /blog/example-reading/ | p | #49351b | #FFF4DA | 10.620:1
+dark | /blog/example-reading/ | a | #2947a3 | #FFF4DA | 7.607:1
+dark | /blog/example-reading/ | h3 | #dce1e9 | #1C1E23 | 12.697:1
+dark | /blog/example-reading/ | code.language-js | #dce1e9 | #252830 | 11.222:1
+dark | /blog/example-reading/ | th | #dce1e9 | #252830 | 11.222:1
+dark | /blog/example-reading/ | td | #dce1e9 | #1C1E23 | 12.697:1
+dark | /blog/example-reading/ | td | #dce1e9 | #252830 | 11.222:1
+dark | /blog/example-reading/ | code | #dce1e9 | #252830 | 11.222:1
+dark | /blog/example-reading/ | .article-body a:hover | #b1c2ff | #1C1E23 | 9.553:1
+dark | /blog/example-reading/ | .article-body blockquote a:hover | #203780 | #FFF4DA | 10.005:1
+light | /blog/example-workflow/ | aside.demo-warning | #49351b | #FFF4DA | 10.620:1
+light | /blog/example-workflow/ | p.article-meta | #58666f | #F7F6F3 | 5.481:1
+light | /blog/example-workflow/ | time.notes-list__date | #58666f | #F7F6F3 | 5.481:1
+light | /blog/example-workflow/ | time | #58666f | #F7F6F3 | 5.481:1
+light | /blog/example-workflow/ | p | #25333b | #F7F6F3 | 12.029:1
+light | /blog/example-workflow/ | strong | #25333b | #F7F6F3 | 12.029:1
+light | /blog/example-workflow/ | h2 | #25333b | #F7F6F3 | 12.029:1
+light | /blog/example-workflow/ | li | #25333b | #F7F6F3 | 12.029:1
+light | /blog/example-workflow/ | a | #3B5BDB | #F7F6F3 | 5.244:1
+light | /blog/example-workflow/ | .article-body a:hover | #2F4AC0 | #F7F6F3 | 6.791:1
+dark | /blog/example-workflow/ | aside.demo-warning | #49351b | #FFF4DA | 10.620:1
+dark | /blog/example-workflow/ | p.article-meta | #afb7c6 | #1C1E23 | 8.267:1
+dark | /blog/example-workflow/ | time.notes-list__date | #afb7c6 | #1C1E23 | 8.267:1
+dark | /blog/example-workflow/ | time | #afb7c6 | #1C1E23 | 8.267:1
+dark | /blog/example-workflow/ | p | #dce1e9 | #1C1E23 | 12.697:1
+dark | /blog/example-workflow/ | strong | #dce1e9 | #1C1E23 | 12.697:1
+dark | /blog/example-workflow/ | h2 | #dce1e9 | #1C1E23 | 12.697:1
+dark | /blog/example-workflow/ | li | #dce1e9 | #1C1E23 | 12.697:1
+dark | /blog/example-workflow/ | a | #91aaff | #1C1E23 | 7.462:1
+dark | /blog/example-workflow/ | .article-body a:hover | #b1c2ff | #1C1E23 | 9.553:1
+light | /notes/example-note/ | aside.demo-warning | #49351b | #FFF4DA | 10.620:1
+light | /notes/example-note/ | p.article-meta | #58666f | #F7F6F3 | 5.481:1
+light | /notes/example-note/ | time.notes-list__date | #58666f | #F7F6F3 | 5.481:1
+light | /notes/example-note/ | time | #58666f | #F7F6F3 | 5.481:1
+light | /notes/example-note/ | p | #25333b | #F7F6F3 | 12.029:1
+light | /notes/example-note/ | h2 | #25333b | #F7F6F3 | 12.029:1
+light | /notes/example-note/ | li | #25333b | #F7F6F3 | 12.029:1
+light | /notes/example-note/ | a | #3B5BDB | #F7F6F3 | 5.244:1
+light | /notes/example-note/ | code | #25333b | #EDF2F0 | 11.490:1
+light | /notes/example-note/ | code.language-text | #25333b | #EDF2F0 | 11.490:1
+light | /notes/example-note/ | .article-body a:hover | #2F4AC0 | #F7F6F3 | 6.791:1
+dark | /notes/example-note/ | aside.demo-warning | #49351b | #FFF4DA | 10.620:1
+dark | /notes/example-note/ | p.article-meta | #afb7c6 | #1C1E23 | 8.267:1
+dark | /notes/example-note/ | time.notes-list__date | #afb7c6 | #1C1E23 | 8.267:1
+dark | /notes/example-note/ | time | #afb7c6 | #1C1E23 | 8.267:1
+dark | /notes/example-note/ | p | #dce1e9 | #1C1E23 | 12.697:1
+dark | /notes/example-note/ | h2 | #dce1e9 | #1C1E23 | 12.697:1
+dark | /notes/example-note/ | li | #dce1e9 | #1C1E23 | 12.697:1
+dark | /notes/example-note/ | a | #91aaff | #1C1E23 | 7.462:1
+dark | /notes/example-note/ | code | #dce1e9 | #252830 | 11.222:1
+dark | /notes/example-note/ | code.language-text | #dce1e9 | #252830 | 11.222:1
+dark | /notes/example-note/ | .article-body a:hover | #b1c2ff | #1C1E23 | 9.553:1
+light | /projects/example-project/ | aside.demo-warning | #49351b | #FFF4DA | 10.620:1
+light | /projects/example-project/ | p.article-meta | #58666f | #F7F6F3 | 5.481:1
+light | /projects/example-project/ | time.notes-list__date | #58666f | #F7F6F3 | 5.481:1
+light | /projects/example-project/ | time | #58666f | #F7F6F3 | 5.481:1
+light | /projects/example-project/ | p | #25333b | #F7F6F3 | 12.029:1
+light | /projects/example-project/ | h2 | #25333b | #F7F6F3 | 12.029:1
+light | /projects/example-project/ | a | #3B5BDB | #F7F6F3 | 5.244:1
+light | /projects/example-project/ | .article-body a:hover | #2F4AC0 | #F7F6F3 | 6.791:1
+dark | /projects/example-project/ | aside.demo-warning | #49351b | #FFF4DA | 10.620:1
+dark | /projects/example-project/ | p.article-meta | #afb7c6 | #1C1E23 | 8.267:1
+dark | /projects/example-project/ | time.notes-list__date | #afb7c6 | #1C1E23 | 8.267:1
+dark | /projects/example-project/ | time | #afb7c6 | #1C1E23 | 8.267:1
+dark | /projects/example-project/ | p | #dce1e9 | #1C1E23 | 12.697:1
+dark | /projects/example-project/ | h2 | #dce1e9 | #1C1E23 | 12.697:1
+dark | /projects/example-project/ | a | #91aaff | #1C1E23 | 7.462:1
+dark | /projects/example-project/ | .article-body a:hover | #b1c2ff | #1C1E23 | 9.553:1
+PASS light minimum = 5.244:1 >= 4.5:1
+PASS dark minimum = 7.462:1 >= 4.5:1
+PASS 102 accepted visual-critical style comparisons across two themes / 1440, 375, 320px.
+PASS original CSS and all inline JS/scene JSON bytes preserved.
+限制：沿用原檢查器的有限 CSS 層疊模型，非瀏覽器；未驗證繪製、動畫中間幀或實際操作觀感。
+原 design-check.py 與歷史結果保留；其目錄外備份查詢未執行。

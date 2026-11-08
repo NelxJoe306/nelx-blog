@@ -1,0 +1,97 @@
+{
+  "title": "月下旷野",
+  "world": {
+    "width": 2172,
+    "height": 724
+  },
+  "crop": {
+    "centerX": 1086,
+    "centerY": 388,
+    "width": 1992,
+    "defaultRatio": 8
+  },
+  "layers": [
+    {
+      "name": "天空",
+      "file": "assets/sky.png",
+      "source": [
+        0,
+        0,
+        2172,
+        724
+      ],
+      "destination": [
+        0,
+        0,
+        2172,
+        724
+      ],
+      "motion": {
+        "x": 4,
+        "y": 0
+      }
+    },
+    {
+      "name": "月亮",
+      "file": "assets/moon.png",
+      "source": [
+        814,
+        299,
+        456,
+        178
+      ],
+      "destination": [
+        872,
+        320,
+        380,
+        163
+      ],
+      "motion": {
+        "x": 10,
+        "y": 0
+      },
+      "hemisphere": true
+    },
+    {
+      "name": "人物与船",
+      "file": "assets/traveler.png",
+      "source": [
+        776,
+        267,
+        482,
+        272
+      ],
+      "destination": [
+        764,
+        357,
+        224,
+        126.4
+      ],
+      "motion": {
+        "x": 23,
+        "y": 0
+      }
+    },
+    {
+      "name": "草地",
+      "file": "assets/meadow.png",
+      "source": [
+        0,
+        438,
+        2172,
+        74
+      ],
+      "destination": [
+        -30,
+        449,
+        2232,
+        66
+      ],
+      "motion": {
+        "x": 38,
+        "y": 0
+      }
+    }
+  ],
+  "revision": 2
+}

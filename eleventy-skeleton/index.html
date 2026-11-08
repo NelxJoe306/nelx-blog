@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="zh-Hans" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Nelx — 笔记与实践</title>
+  <meta name="description" content="Nelx 的个人博客：写代码、写笔记、偶尔讲点工具与产品。" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Full illustration + fixed frosted nav -->
+  <header class="banner" id="top">
+    <!-- Bilibili-style: fixed frosted nav floats over sky art (no solid band).
+         Banner height = 8:1 + min(100px, 13.23% width). World transform is
+         width-scaled and bottom-anchored so meadow crop matches the old 8:1
+         framing; the extra height only reveals more sky. -->
+    <div id="banner-stage" class="banner-stage" aria-hidden="true">
+      <div class="world" id="banner-world"></div>
+    </div>
+    <nav class="nav" aria-label="主导航">
+      <a class="nav__brand" href="#top">Nelx</a>
+      <ul class="nav__links">
+        <li><a href="#about">About</a></li>
+        <li><a href="#notes">Notes</a></li>
+        <li><a href="#talks">Talks</a></li>
+        <li><a href="#projects">Projects</a></li>
+      </ul>
+      <button
+        type="button"
+        class="theme-toggle"
+        id="theme-toggle"
+        aria-label="切换浅色 / 深色主题"
+        title="切换主题"
+      >
+        <svg class="theme-toggle__icon theme-toggle__icon--sun" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false">
+          <circle cx="12" cy="12" r="4" />
+          <path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42" />
+        </svg>
+        <svg class="theme-toggle__icon theme-toggle__icon--moon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false">
+          <path d="M20.9 13.2A9 9 0 0 1 10.8 3.1a9 9 0 1 0 10.1 10.1Z" />
+        </svg>
+      </button>
+    </nav>
+  </header>
+
+  <main class="main">
+    <!-- 1. Name + one-liner -->
+    <section class="hero" aria-labelledby="hero-name">
+      <h1 id="hero-name" class="hero__name">Nelx</h1>
+      <p class="hero__tagline">写代码、写笔记、偶尔讲点工具与产品。</p>
+      <p class="hero__meta">
+        <a class="btn btn--primary hero__primary" href="#notes">读笔记</a>
+        <a class="hero__link" href="https://github.com/" rel="noopener noreferrer"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M9 19c-4.3 1.3-4.3-2.2-6-2.7m12 5v-3.4c0-1 .1-1.4-.5-2 3.1-.4 6.3-1.5 6.3-7A5.4 5.4 0 0 0 19.3 5c.2-.9.2-2.1-.2-3 0 0-1.2-.4-3.8 1.4a13 13 0 0 0-6.6 0C6.1 1.6 4.9 2 4.9 2c-.4.9-.4 2.1-.2 3a5.4 5.4 0 0 0-1.5 3.9c0 5.5 3.2 6.6 6.3 7-.6.6-.6 1.2-.5 2v3.4" /></svg>GitHub</a>
+        <a class="hero__link" href="#rss"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><circle cx="5" cy="19" r="1" /><path d="M4 11a9 9 0 0 1 9 9M4 4a16 16 0 0 1 16 16" /></svg>RSS</a>
+      </p>
+    </section>
+
+    <!-- 2. About -->
+    <section class="section" id="about" aria-labelledby="about-heading">
+      <h2 id="about-heading">About</h2>
+      <div class="prose">
+        <p>
+          独立开发者与业余写作者。白天做产品与前端，晚上把踩过的坑收成笔记。
+          关心「东西能不能真正跑起来」——从本地脚本到小工具上线，都算数。
+        </p>
+        <p>
+          最近在练：静态站与内容工作流、可访问性、以及把复杂主题写短一点。
+          闲下来会修修补补旧项目，或把一场直播整理成可检索的文字。
+        </p>
+        <p>
+          这里没有华丽的卡片墙，只有按时间堆起来的笔记、演讲与经历。欢迎订阅 RSS，或从 Featured 开始读。
+        </p>
+      </div>
+    </section>
+
+    <!-- 3. Featured -->
+    <section class="section" id="featured" aria-labelledby="featured-heading">
+      <h2 id="featured-heading">Featured</h2>
+      <article class="featured-item">
+        <h3 class="featured-item__title">
+          <a href="#notes">从零搭一座桌面优先的静态博客<svg class="link-arrow" viewBox="0 0 24 16" width="24" height="16" aria-hidden="true" focusable="false"><path class="link-arrow__shaft" d="M3 8h15" /><path class="link-arrow__head" d="m13 3 5 5-5 5" /></svg></a>
+        </h3>
+        <p class="featured-item__desc">
+          用 HTML / CSS 和一套可切换的浅深色主题——不依赖框架也能读得舒服。
+        </p>
+        <a class="btn btn--primary" href="#notes">阅读笔记</a>
+      </article>
+      <article class="featured-item">
+        <h3 class="featured-item__title">
+          <a href="#talks">每周线上自习室：一起读文档、写小功能<svg class="link-arrow" viewBox="0 0 24 16" width="24" height="16" aria-hidden="true" focusable="false"><path class="link-arrow__shaft" d="M3 8h15" /><path class="link-arrow__head" d="m13 3 5 5-5 5" /></svg></a>
+        </h3>
+        <p class="featured-item__desc">
+          录像与提纲归档在 Talks；更像结伴自习，而不是单向演讲。
+        </p>
+        <a class="btn" href="#talks">查看 Talks</a>
+      </article>
+    </section>
+
+    <!-- 4. Notes -->
+    <section class="section" id="notes" aria-labelledby="notes-heading">
+      <h2 id="notes-heading">Notes</h2>
+      <ul class="plain-list notes-list">
+        <li>
+          <span class="plain-list__meta">研究</span>
+          <a href="#">本地优先：为什么 file:// 打开也要够用<svg class="link-arrow" viewBox="0 0 24 16" width="24" height="16" aria-hidden="true" focusable="false"><path class="link-arrow__shaft" d="M3 8h15" /><path class="link-arrow__head" d="m13 3 5 5-5 5" /></svg></a>
+          <time class="notes-list__date" datetime="2026-10-28">2026-10-28</time>
+          <p class="notes-list__summary">从相对路径与本地资源开始，让页面离线打开也能完整阅读。</p>
+        </li>
+        <li>
+          <span class="plain-list__meta">工程</span>
+          <a href="#">浅深色切换：data-theme、对比度与 localStorage<svg class="link-arrow" viewBox="0 0 24 16" width="24" height="16" aria-hidden="true" focusable="false"><path class="link-arrow__shaft" d="M3 8h15" /><path class="link-arrow__head" d="m13 3 5 5-5 5" /></svg></a>
+          <time class="notes-list__date" datetime="2026-10-24">2026-10-24</time>
+          <p class="notes-list__summary">用主题变量统一配色，兼顾文字对比度与主题偏好的保存。</p>
+        </li>
+        <li>
+          <span class="plain-list__meta">写作</span>
+          <a href="#">把「About」写成三段，而不是一张名片<svg class="link-arrow" viewBox="0 0 24 16" width="24" height="16" aria-hidden="true" focusable="false"><path class="link-arrow__shaft" d="M3 8h15" /><path class="link-arrow__head" d="m13 3 5 5-5 5" /></svg></a>
+          <time class="notes-list__date" datetime="2026-10-20">2026-10-20</time>
+          <p class="notes-list__summary">用正在做的事、关心的问题与阅读入口，写清楚一个人的近况。</p>
+        </li>
+      </ul>
+    </section>
+
+    <!-- 5. Talks / Projects -->
+    <section class="section" id="talks" aria-labelledby="talks-heading">
+      <h2 id="talks-heading">Talks</h2>
+      <div class="prose">
+        <p>
+          不定期线上分享：读一份 RFC、拆一个小工具，或复盘一次部署翻车。
+          往期提纲与录像链接会陆续补在这里。
+        </p>
+      </div>
+      <ul class="plain-list">
+        <li>
+          <span class="plain-list__meta">2026-09</span>
+          <a href="#">桌面优先布局：顶栏、锚点与不要挡住标题<svg class="link-arrow" viewBox="0 0 24 16" width="24" height="16" aria-hidden="true" focusable="false"><path class="link-arrow__shaft" d="M3 8h15" /><path class="link-arrow__head" d="m13 3 5 5-5 5" /></svg></a>
+        </li>
+        <li>
+          <span class="plain-list__meta">2026-06</span>
+          <a href="#">静态站也能做主题切换<svg class="link-arrow" viewBox="0 0 24 16" width="24" height="16" aria-hidden="true" focusable="false"><path class="link-arrow__shaft" d="M3 8h15" /><path class="link-arrow__head" d="m13 3 5 5-5 5" /></svg></a>
+        </li>
+      </ul>
+    </section>
+
+    <section class="section" id="projects" aria-labelledby="projects-heading">
+      <h2 id="projects-heading">Projects</h2>
+      <ul class="plain-list">
+        <li>
+          <span class="plain-list__meta">工具</span>
+          <a href="#">mark-shelf — 本地 Markdown 书架（演示）<svg class="link-arrow" viewBox="0 0 24 16" width="24" height="16" aria-hidden="true" focusable="false"><path class="link-arrow__shaft" d="M3 8h15" /><path class="link-arrow__head" d="m13 3 5 5-5 5" /></svg></a>
+        </li>
+        <li>
+          <span class="plain-list__meta">站点</span>
+          <a href="#">本站源码结构：单页 + 可选 styles.css<svg class="link-arrow" viewBox="0 0 24 16" width="24" height="16" aria-hidden="true" focusable="false"><path class="link-arrow__shaft" d="M3 8h15" /><path class="link-arrow__head" d="m13 3 5 5-5 5" /></svg></a>
+        </li>
+        <li>
+          <span class="plain-list__meta">实验</span>
+          <a href="#">窄幅插画条作为站点「门面」<svg class="link-arrow" viewBox="0 0 24 16" width="24" height="16" aria-hidden="true" focusable="false"><path class="link-arrow__shaft" d="M3 8h15" /><path class="link-arrow__head" d="m13 3 5 5-5 5" /></svg></a>
+        </li>
+      </ul>
+    </section>
+
+    <!-- 6. Experience timeline -->
+    <section class="section" id="experience" aria-labelledby="experience-heading">
+      <h2 id="experience-heading">Experience</h2>
+      <ol class="timeline">
+        <li class="timeline__item">
+          <h3 class="timeline__org">Indie / 自研小工具</h3>
+          <p class="timeline__role">独立开发 · 2024 — 至今</p>
+          <ul>
+            <li>维护个人站点与笔记工作流；发布若干本地优先小工具原型。</li>
+            <li>尝试把直播与分享整理成可检索的 Talks 归档。</li>
+          </ul>
+        </li>
+        <li class="timeline__item">
+          <h3 class="timeline__org">云端产品工作室（虚构）</h3>
+          <p class="timeline__role">前端工程师 · 2021 — 2024</p>
+          <ul>
+            <li>负责仪表盘与文档站的可访问性与主题系统。</li>
+            <li>推动设计稿到静态预览的短闭环，减少「只在 Figma 里好看」。</li>
+          </ul>
+        </li>
+        <li class="timeline__item">
+          <h3 class="timeline__org">某理工院校（虚构）</h3>
+          <p class="timeline__role">计算机相关 · 已毕业</p>
+          <ul>
+            <li>课程与课余项目里开始写公开笔记；养成「做完就记一笔」的习惯。</li>
+          </ul>
+        </li>
+      </ol>
+    </section>
+  </main>
+
+  <!-- 7. Footer -->
+  <footer class="footer" id="rss">
+    <p class="footer__copy">© 2026 Nelx</p>
+    <ul class="footer__links">
+      <li><a href="#">RSS</a></li>
+      <li><a href="#">Archive</a></li>
+      <li><a href="https://github.com/" rel="noopener noreferrer">GitHub</a></li>
+    </ul>
+  </footer>
+
+  <script>
+    (function () {
+      var root = document.documentElement;
+      var key = "nelx-theme";
+      var btn = document.getElementById("theme-toggle");
+
+      function preferred() {
+        try {
+          var saved = localStorage.getItem(key);
+          if (saved === "light" || saved === "dark") return saved;
+        } catch (e) {}
+        return window.matchMedia("(prefers-color-scheme: dark)").matches
+          ? "dark"
+          : "light";
+      }
+
+      function apply(theme) {
+        root.setAttribute("data-theme", theme);
+        if (btn) {
+          btn.setAttribute(
+            "aria-label",
+            theme === "dark" ? "切换到浅色主题" : "切换到深色主题"
+          );
+        }
+      }
+
+      // Mark the nav link for the section currently under the fixed nav.
+      // Single scroll-spy (no IntersectionObserver): pick the last section
+      // whose top has crossed the line just below the nav, with hysteresis so
+      // aria-current does not flicker while scrolling through Featured / gaps.
+      var links = Array.prototype.slice.call(
+        document.querySelectorAll(".nav__links a[href^=\"#\"]")
+      );
+      var sectionById = {};
+      links.forEach(function (link) {
+        var id = link.getAttribute("href").slice(1);
+        var section = document.getElementById(id);
+        if (section) sectionById[id] = { link: link, section: section };
+      });
+
+      var MARKER = 104;
+      var HYSTERESIS = 28;
+      var activeId = null;
+
+      function setCurrent(id) {
+        if (id === activeId) return;
+        activeId = id;
+        links.forEach(function (link) {
+          if (id && link.getAttribute("href") === "#" + id) {
+            link.setAttribute("aria-current", "location");
+          } else {
+            link.removeAttribute("aria-current");
+          }
+        });
+      }
+
+      function updateCurrentFromScroll() {
+        var ids = links
+          .map(function (link) {
+            return link.getAttribute("href").slice(1);
+          })
+          .filter(function (id) {
+            return sectionById[id];
+          });
+        if (!ids.length) return;
+
+        // At the very bottom, keep the last nav section active.
+        if (
+          window.innerHeight + window.scrollY >=
+          document.documentElement.scrollHeight - 2
+        ) {
+          setCurrent(ids[ids.length - 1]);
+          return;
+        }
+
+        // Above the first section (hero / banner): clear the underline.
+        var firstTop = sectionById[ids[0]].section.getBoundingClientRect().top;
+        if (firstTop > MARKER) {
+          setCurrent(null);
+          return;
+        }
+
+        // Last section whose top has crossed the marker line.
+        var crossed = null;
+        var i;
+        for (i = 0; i < ids.length; i++) {
+          if (sectionById[ids[i]].section.getBoundingClientRect().top <= MARKER) {
+            crossed = ids[i];
+          }
+        }
+
+        // Hysteresis near section boundaries: stay on the current link until
+        // the neighbor clearly takes the marker (avoids About↔Notes flicker).
+        if (activeId && crossed && activeId !== crossed) {
+          var activeTop = sectionById[activeId]
+            ? sectionById[activeId].section.getBoundingClientRect().top
+            : null;
+          var crossedTop = sectionById[crossed].section.getBoundingClientRect()
+            .top;
+          var activeIdx = ids.indexOf(activeId);
+          var crossedIdx = ids.indexOf(crossed);
+          if (activeIdx !== -1 && Math.abs(activeIdx - crossedIdx) === 1) {
+            // Scrolling down toward crossed: wait until crossed is clearly under marker.
+            if (crossedIdx > activeIdx && crossedTop > MARKER - HYSTERESIS) {
+              return;
+            }
+            // Scrolling up toward active: keep active until it clearly leaves above marker.
+            if (crossedIdx < activeIdx && activeTop !== null && activeTop < MARKER + HYSTERESIS) {
+              return;
+            }
+          }
+        }
+
+        setCurrent(crossed);
+      }
+
+      window.addEventListener("scroll", updateCurrentFromScroll, {
+        passive: true,
+      });
+      window.addEventListener("resize", updateCurrentFromScroll);
+      updateCurrentFromScroll();
+
+      apply(preferred());
+
+      if (btn) {
+        btn.addEventListener("click", function () {
+          var next =
+            root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+          apply(next);
+          try {
+            localStorage.setItem(key, next);
+          } catch (e) {}
+        });
+      }
+    })();
+  </script>
+
+  <script type="application/json" id="scene-data">{
+  "title": "月下旷野",
+  "world": {
+    "width": 2172,
+    "height": 724
+  },
+  "crop": {
+    "centerX": 1086,
+    "centerY": 388,
+    "width": 1992,
+    "defaultRatio": 8
+  },
+  "layers": [
+    {
+      "name": "天空",
+      "file": "assets/sky.png",
+      "source": [
+        0,
+        0,
+        2172,
+        724
+      ],
+      "destination": [
+        0,
+        0,
+        2172,
+        724
+      ],
+      "motion": {
+        "x": 4,
+        "y": 0
+      }
+    },
+    {
+      "name": "月亮",
+      "file": "assets/moon.png",
+      "source": [
+        814,
+        299,
+        456,
+        178
+      ],
+      "destination": [
+        872,
+        320,
+        380,
+        163
+      ],
+      "motion": {
+        "x": 10,
+        "y": 0
+      },
+      "hemisphere": true
+    },
+    {
+      "name": "人物与船",
+      "file": "assets/traveler.png",
+      "source": [
+        776,
+        267,
+        482,
+        272
+      ],
+      "destination": [
+        764,
+        357,
+        224,
+        126.4
+      ],
+      "motion": {
+        "x": 23,
+        "y": 0
+      }
+    },
+    {
+      "name": "草地",
+      "file": "assets/meadow.png",
+      "source": [
+        0,
+        438,
+        2172,
+        74
+      ],
+      "destination": [
+        -30,
+        449,
+        2232,
+        66
+      ],
+      "motion": {
+        "x": 38,
+        "y": 0
+      }
+    }
+  ],
+  "revision": 2
+}</script>
+  <script>
+    (function () {
+      'use strict';
+      const config = JSON.parse(document.getElementById('scene-data').textContent);
+      const stage = document.getElementById('banner-stage');
+      const world = document.getElementById('banner-world');
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+      const ratio = 8;
+      let current = 0, target = 0, raf = 0, previous = 0;
+
+      function placement(item) {
+        const node = document.createElement('div');
+        node.className = 'layer';
+        node.dataset.name = item.name;
+        const crop = document.createElement('div');
+        crop.className = 'crop';
+        const [sx, sy, sw, sh] = item.source;
+        const [dx, dy, dw, dh] = item.destination;
+        Object.assign(crop.style, {
+          left: dx + 'px', top: dy + 'px', width: dw + 'px', height: dh + 'px'
+        });
+        if (item.hemisphere) crop.style.clipPath = 'ellipse(50% 100% at 50% 100%)';
+        const img = new Image();
+        img.alt = '';
+        img.draggable = false;
+        Object.assign(img.style, {
+          width: config.world.width * dw / sw + 'px',
+          height: config.world.height * dh / sh + 'px',
+          left: -sx * dw / sw + 'px', top: -sy * dh / sh + 'px'
+        });
+        crop.append(img);
+        node.append(crop);
+        world.append(node);
+        img.src = item.file;
+        return { ...item, node };
+      }
+      const layers = config.layers.map(placement);
+
+      function resize() {
+        // Width-driven scale keeps the old 8:1 horizontal framing. Vertical
+        // center is bottom-anchored to the classic meadow crop so extra stage
+        // height only reveals more sky (never a solid band).
+        const w = stage.clientWidth;
+        const h = stage.clientHeight;
+        const s = w / config.crop.width;
+        const centerX = window.matchMedia('(max-width:640px)').matches
+          ? 1008 : config.crop.centerX;
+        const visibleBottom =
+          config.crop.centerY + config.crop.width / (2 * ratio);
+        let centerY = visibleBottom - h / (2 * s);
+        const minCenterY = h / (2 * s); // do not scroll above world y = 0
+        if (centerY < minCenterY) centerY = minCenterY;
+        world.style.transform =
+          `matrix(${s},0,0,${s},${-centerX * s},${-centerY * s})`;
+      }
+      function paint(p) {
+        for (const item of layers) {
+          item.node.style.transform = `translate3d(${p * item.motion.x}px,${p * item.motion.y}px,0)`;
+        }
+      }
+      function frame(now) {
+        const dt = previous ? Math.min(now - previous, 64) : 16.7;
+        previous = now;
+        if (reduced.matches) current = target = 0;
+        else current += (target - current) * (1 - Math.exp(-dt / 90));
+        if (Math.abs(target - current) < .0001) current = target;
+        paint(current);
+        if (current !== target) raf = requestAnimationFrame(frame);
+        else { raf = 0; previous = 0; }
+      }
+      function setPosition(p) {
+        target = reduced.matches ? 0 : Math.max(-1, Math.min(1, p));
+        if (!raf) raf = requestAnimationFrame(frame);
+      }
+      function resetMotion() {
+        if (raf) cancelAnimationFrame(raf);
+        raf = previous = current = target = 0;
+        paint(0);
+      }
+      stage.addEventListener('pointermove', function (event) {
+        if (event.pointerType !== 'mouse' || reduced.matches) return;
+        const rect = stage.getBoundingClientRect();
+        if (rect.width) setPosition((event.clientX - rect.left) / rect.width * 2 - 1);
+      });
+      stage.addEventListener('pointerleave', function () { setPosition(0); });
+      window.addEventListener('blur', function () { setPosition(0); });
+      document.addEventListener('visibilitychange', function () {
+        if (document.hidden) resetMotion();
+      });
+      if (reduced.addEventListener) reduced.addEventListener('change', resetMotion);
+      else reduced.addListener(resetMotion);
+      if ('ResizeObserver' in window) new ResizeObserver(resize).observe(stage);
+      window.addEventListener('resize', resize);
+      resize();
+      paint(0);
+    })();
+  </script>
+
+  <script>
+    (function () {
+      var nav = document.querySelector(".nav");
+      if (!nav) return;
+
+      var TOP_ZONE = 120;
+      var THRESHOLD = 8;
+      var lastY = window.scrollY;
+      var ticking = false;
+
+      function show() { nav.classList.remove("nav--hidden"); }
+      function hide() {
+        if (nav.contains(document.activeElement)) return;
+        nav.classList.add("nav--hidden");
+      }
+
+      function update() {
+        ticking = false;
+        var maxY = document.documentElement.scrollHeight - window.innerHeight;
+        var y = Math.max(0, Math.min(window.scrollY, maxY));
+        var delta = y - lastY;
+
+        if (y < TOP_ZONE) {
+          show();
+          lastY = y;
+        } else if (Math.abs(delta) >= THRESHOLD) {
+          if (delta > 0) hide(); else show();
+          lastY = y;
+        }
+      }
+
+      window.addEventListener("scroll", function () {
+        if (!ticking) {
+          ticking = true;
+          requestAnimationFrame(update);
+        }
+      }, { passive: true });
+
+      nav.addEventListener("focusin", show);
+    })();
+  </script>
+</body>

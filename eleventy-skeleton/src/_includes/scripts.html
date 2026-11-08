@@ -1,0 +1,374 @@
+<script>
+    (function () {
+      var root = document.documentElement;
+      var key = "nelx-theme";
+      var btn = document.getElementById("theme-toggle");
+
+      function preferred() {
+        try {
+          var saved = localStorage.getItem(key);
+          if (saved === "light" || saved === "dark") return saved;
+        } catch (e) {}
+        return window.matchMedia("(prefers-color-scheme: dark)").matches
+          ? "dark"
+          : "light";
+      }
+
+      function apply(theme) {
+        root.setAttribute("data-theme", theme);
+        if (btn) {
+          btn.setAttribute(
+            "aria-label",
+            theme === "dark" ? "切换到浅色主题" : "切换到深色主题"
+          );
+        }
+      }
+
+      // Mark the nav link for the section currently under the fixed nav.
+      // Single scroll-spy (no IntersectionObserver): pick the last section
+      // whose top has crossed the line just below the nav, with hysteresis so
+      // aria-current does not flicker while scrolling through Featured / gaps.
+      var links = Array.prototype.slice.call(
+        document.querySelectorAll(".nav__links a[href^=\"#\"]")
+      );
+      var sectionById = {};
+      links.forEach(function (link) {
+        var id = link.getAttribute("href").slice(1);
+        var section = document.getElementById(id);
+        if (section) sectionById[id] = { link: link, section: section };
+      });
+
+      var MARKER = 104;
+      var HYSTERESIS = 28;
+      var activeId = null;
+
+      function setCurrent(id) {
+        if (id === activeId) return;
+        activeId = id;
+        links.forEach(function (link) {
+          if (id && link.getAttribute("href") === "#" + id) {
+            link.setAttribute("aria-current", "location");
+          } else {
+            link.removeAttribute("aria-current");
+          }
+        });
+      }
+
+      function updateCurrentFromScroll() {
+        var ids = links
+          .map(function (link) {
+            return link.getAttribute("href").slice(1);
+          })
+          .filter(function (id) {
+            return sectionById[id];
+          });
+        if (!ids.length) return;
+
+        // At the very bottom, keep the last nav section active.
+        if (
+          window.innerHeight + window.scrollY >=
+          document.documentElement.scrollHeight - 2
+        ) {
+          setCurrent(ids[ids.length - 1]);
+          return;
+        }
+
+        // Above the first section (hero / banner): clear the underline.
+        var firstTop = sectionById[ids[0]].section.getBoundingClientRect().top;
+        if (firstTop > MARKER) {
+          setCurrent(null);
+          return;
+        }
+
+        // Last section whose top has crossed the marker line.
+        var crossed = null;
+        var i;
+        for (i = 0; i < ids.length; i++) {
+          if (sectionById[ids[i]].section.getBoundingClientRect().top <= MARKER) {
+            crossed = ids[i];
+          }
+        }
+
+        // Hysteresis near section boundaries: stay on the current link until
+        // the neighbor clearly takes the marker (avoids About↔Notes flicker).
+        if (activeId && crossed && activeId !== crossed) {
+          var activeTop = sectionById[activeId]
+            ? sectionById[activeId].section.getBoundingClientRect().top
+            : null;
+          var crossedTop = sectionById[crossed].section.getBoundingClientRect()
+            .top;
+          var activeIdx = ids.indexOf(activeId);
+          var crossedIdx = ids.indexOf(crossed);
+          if (activeIdx !== -1 && Math.abs(activeIdx - crossedIdx) === 1) {
+            // Scrolling down toward crossed: wait until crossed is clearly under marker.
+            if (crossedIdx > activeIdx && crossedTop > MARKER - HYSTERESIS) {
+              return;
+            }
+            // Scrolling up toward active: keep active until it clearly leaves above marker.
+            if (crossedIdx < activeIdx && activeTop !== null && activeTop < MARKER + HYSTERESIS) {
+              return;
+            }
+          }
+        }
+
+        setCurrent(crossed);
+      }
+
+      window.addEventListener("scroll", updateCurrentFromScroll, {
+        passive: true,
+      });
+      window.addEventListener("resize", updateCurrentFromScroll);
+      updateCurrentFromScroll();
+
+      apply(preferred());
+
+      if (btn) {
+        btn.addEventListener("click", function () {
+          var next =
+            root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+          apply(next);
+          try {
+            localStorage.setItem(key, next);
+          } catch (e) {}
+        });
+      }
+    })();
+  </script>
+
+<script type="application/json" id="scene-data">{
+  "title": "月下旷野",
+  "world": {
+    "width": 2172,
+    "height": 724
+  },
+  "crop": {
+    "centerX": 1086,
+    "centerY": 388,
+    "width": 1992,
+    "defaultRatio": 8
+  },
+  "layers": [
+    {
+      "name": "天空",
+      "file": "assets/sky.png",
+      "source": [
+        0,
+        0,
+        2172,
+        724
+      ],
+      "destination": [
+        0,
+        0,
+        2172,
+        724
+      ],
+      "motion": {
+        "x": 4,
+        "y": 0
+      }
+    },
+    {
+      "name": "月亮",
+      "file": "assets/moon.png",
+      "source": [
+        814,
+        299,
+        456,
+        178
+      ],
+      "destination": [
+        872,
+        320,
+        380,
+        163
+      ],
+      "motion": {
+        "x": 10,
+        "y": 0
+      },
+      "hemisphere": true
+    },
+    {
+      "name": "人物与船",
+      "file": "assets/traveler.png",
+      "source": [
+        776,
+        267,
+        482,
+        272
+      ],
+      "destination": [
+        764,
+        357,
+        224,
+        126.4
+      ],
+      "motion": {
+        "x": 23,
+        "y": 0
+      }
+    },
+    {
+      "name": "草地",
+      "file": "assets/meadow.png",
+      "source": [
+        0,
+        438,
+        2172,
+        74
+      ],
+      "destination": [
+        -30,
+        449,
+        2232,
+        66
+      ],
+      "motion": {
+        "x": 38,
+        "y": 0
+      }
+    }
+  ],
+  "revision": 2
+}</script>
+
+<script>
+    (function () {
+      'use strict';
+      const config = JSON.parse(document.getElementById('scene-data').textContent);
+      const stage = document.getElementById('banner-stage');
+      const world = document.getElementById('banner-world');
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+      const ratio = 8;
+      let current = 0, target = 0, raf = 0, previous = 0;
+
+      function placement(item) {
+        const node = document.createElement('div');
+        node.className = 'layer';
+        node.dataset.name = item.name;
+        const crop = document.createElement('div');
+        crop.className = 'crop';
+        const [sx, sy, sw, sh] = item.source;
+        const [dx, dy, dw, dh] = item.destination;
+        Object.assign(crop.style, {
+          left: dx + 'px', top: dy + 'px', width: dw + 'px', height: dh + 'px'
+        });
+        if (item.hemisphere) crop.style.clipPath = 'ellipse(50% 100% at 50% 100%)';
+        const img = new Image();
+        img.alt = '';
+        img.draggable = false;
+        Object.assign(img.style, {
+          width: config.world.width * dw / sw + 'px',
+          height: config.world.height * dh / sh + 'px',
+          left: -sx * dw / sw + 'px', top: -sy * dh / sh + 'px'
+        });
+        crop.append(img);
+        node.append(crop);
+        world.append(node);
+        img.src = item.file;
+        return { ...item, node };
+      }
+      const layers = config.layers.map(placement);
+
+      function resize() {
+        // Width-driven scale keeps the old 8:1 horizontal framing. Vertical
+        // center is bottom-anchored to the classic meadow crop so extra stage
+        // height only reveals more sky (never a solid band).
+        const w = stage.clientWidth;
+        const h = stage.clientHeight;
+        const s = w / config.crop.width;
+        const centerX = window.matchMedia('(max-width:640px)').matches
+          ? 1008 : config.crop.centerX;
+        const visibleBottom =
+          config.crop.centerY + config.crop.width / (2 * ratio);
+        let centerY = visibleBottom - h / (2 * s);
+        const minCenterY = h / (2 * s); // do not scroll above world y = 0
+        if (centerY < minCenterY) centerY = minCenterY;
+        world.style.transform =
+          `matrix(${s},0,0,${s},${-centerX * s},${-centerY * s})`;
+      }
+      function paint(p) {
+        for (const item of layers) {
+          item.node.style.transform = `translate3d(${p * item.motion.x}px,${p * item.motion.y}px,0)`;
+        }
+      }
+      function frame(now) {
+        const dt = previous ? Math.min(now - previous, 64) : 16.7;
+        previous = now;
+        if (reduced.matches) current = target = 0;
+        else current += (target - current) * (1 - Math.exp(-dt / 90));
+        if (Math.abs(target - current) < .0001) current = target;
+        paint(current);
+        if (current !== target) raf = requestAnimationFrame(frame);
+        else { raf = 0; previous = 0; }
+      }
+      function setPosition(p) {
+        target = reduced.matches ? 0 : Math.max(-1, Math.min(1, p));
+        if (!raf) raf = requestAnimationFrame(frame);
+      }
+      function resetMotion() {
+        if (raf) cancelAnimationFrame(raf);
+        raf = previous = current = target = 0;
+        paint(0);
+      }
+      stage.addEventListener('pointermove', function (event) {
+        if (event.pointerType !== 'mouse' || reduced.matches) return;
+        const rect = stage.getBoundingClientRect();
+        if (rect.width) setPosition((event.clientX - rect.left) / rect.width * 2 - 1);
+      });
+      stage.addEventListener('pointerleave', function () { setPosition(0); });
+      window.addEventListener('blur', function () { setPosition(0); });
+      document.addEventListener('visibilitychange', function () {
+        if (document.hidden) resetMotion();
+      });
+      if (reduced.addEventListener) reduced.addEventListener('change', resetMotion);
+      else reduced.addListener(resetMotion);
+      if ('ResizeObserver' in window) new ResizeObserver(resize).observe(stage);
+      window.addEventListener('resize', resize);
+      resize();
+      paint(0);
+    })();
+  </script>
+
+<script>
+    (function () {
+      var nav = document.querySelector(".nav");
+      if (!nav) return;
+
+      var TOP_ZONE = 120;
+      var THRESHOLD = 8;
+      var lastY = window.scrollY;
+      var ticking = false;
+
+      function show() { nav.classList.remove("nav--hidden"); }
+      function hide() {
+        if (nav.contains(document.activeElement)) return;
+        nav.classList.add("nav--hidden");
+      }
+
+      function update() {
+        ticking = false;
+        var maxY = document.documentElement.scrollHeight - window.innerHeight;
+        var y = Math.max(0, Math.min(window.scrollY, maxY));
+        var delta = y - lastY;
+
+        if (y < TOP_ZONE) {
+          show();
+          lastY = y;
+        } else if (Math.abs(delta) >= THRESHOLD) {
+          if (delta > 0) hide(); else show();
+          lastY = y;
+        }
+      }
+
+      window.addEventListener("scroll", function () {
+        if (!ticking) {
+          ticking = true;
+          requestAnimationFrame(update);
+        }
+      }, { passive: true });
+
+      nav.addEventListener("focusin", show);
+    })();
+  </script>

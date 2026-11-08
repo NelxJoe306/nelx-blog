@@ -1,0 +1,23 @@
+{
+  "name": "eleventy-skeleton-20261108-231736",
+  "version": "1.0.0",
+  "description": "Offline Eleventy skeleton with explicit public-content selection",
+  "scripts": {
+    "build": "node scripts/build.js",
+    "build:demo": "node scripts/build.js --demo",
+    "build:offline": "node scripts/build.js --offline",
+    "test": "node tests/verify.js",
+    "test:offline": "node tests/offline.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "devDependencies": {
+    "@11ty/eleventy": "3.1.8"
+  },
+  "dependencies": {
+    "gray-matter": "4.0.3",
+    "markdown-it": "15.0.3"
+  }
+}
