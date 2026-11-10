@@ -1,4 +1,4 @@
-/* Appended after the unchanged accepted styles.css; reading surfaces only. */
+/* Appended after the unchanged accepted styles.css; scoped content overrides. */
 .page-intro {
   padding-block: 48px 24px;
 }
@@ -13,9 +13,237 @@
   font-size: 13px;
 }
 
+.article-sources {
+  color: var(--muted);
+  font-size: 14px;
+}
+
 .listing-link {
   margin: 22px 0 0;
   font-size: 14px;
+}
+
+a {
+  --link-ink: #2B2F36;
+  --link-highlight: rgba(232, 169, 75, .55);
+  text-decoration: none;
+  transition: color 150ms ease;
+  background-repeat: no-repeat;
+  background-position: 0 0;
+  background-size: 100% 100%;
+}
+
+:root[data-theme="dark"] a {
+  --link-ink: var(--text);
+  --link-highlight: rgba(232, 169, 75, .32);
+}
+
+a,
+.nav a,
+.hero__meta .hero__link,
+.featured-item__title a,
+.plain-list a,
+.listing-link a,
+.page-intro a,
+.return-link a,
+.article-source a,
+.article-body a,
+.article-body blockquote a,
+.btn {
+  color: var(--link-ink);
+  text-decoration: none;
+  transition: color 150ms ease;
+}
+
+a:is(:hover, :focus-visible),
+.nav a:is(:hover, :focus-visible),
+.hero__meta .hero__link:is(:hover, :focus-visible),
+.featured-item__title a:is(:hover, :focus-visible),
+.plain-list a:is(:hover, :focus-visible),
+.plain-list li:is(:hover, :focus-within) a,
+.listing-link a:is(:hover, :focus-visible),
+.page-intro a:is(:hover, :focus-visible),
+.return-link a:is(:hover, :focus-visible),
+.article-source a:is(:hover, :focus-visible),
+.article-body a:is(:hover, :focus-visible),
+.article-body blockquote a:is(:hover, :focus-visible) {
+  color: var(--link-ink);
+  text-decoration: none;
+  background-image: linear-gradient(transparent 55%, var(--link-highlight) 55%);
+}
+
+.footer__links a,
+.article-sources a,
+.article-meta a,
+.notes-list__date a {
+  color: var(--muted);
+}
+
+.footer__links a:is(:hover, :focus-visible),
+.article-sources a:is(:hover, :focus-visible),
+.article-meta a:is(:hover, :focus-visible),
+.notes-list__date a:is(:hover, :focus-visible) {
+  color: var(--text);
+}
+
+a:focus-visible,
+button:focus-visible {
+  outline: 3px solid var(--text);
+}
+
+.link-arrow {
+  stroke: currentColor;
+}
+
+/* Buttons use solid ink surfaces, including their existing hover shadow. */
+a.btn,
+a.btn:is(:hover, :focus-visible) {
+  background-image: none;
+  text-decoration: none;
+  transition: color 150ms ease, background-color 150ms ease, border-color 150ms ease,
+    transform 300ms ease-in-out, box-shadow 300ms ease-in-out;
+}
+
+.btn:is(:hover, :focus-visible) {
+  border-color: currentColor;
+}
+
+.btn--primary,
+a.btn--primary:is(:hover, :focus-visible) {
+  background: #2B2F36;
+  border-color: #2B2F36;
+  color: #fff;
+}
+
+a.btn--primary:is(:hover, :focus-visible) {
+  background: #111111;
+  border-color: #111111;
+}
+
+.btn--primary::after {
+  box-shadow: 0 8px 20px rgba(43, 47, 54, .20);
+}
+
+:root[data-theme="dark"] .btn--primary,
+:root[data-theme="dark"] a.btn--primary:is(:hover, :focus-visible) {
+  background: #DCE1E9;
+  border-color: #DCE1E9;
+  color: #2B2F36;
+}
+
+:root[data-theme="dark"] a.btn--primary:is(:hover, :focus-visible) {
+  background: #F1F3F6;
+  border-color: #F1F3F6;
+}
+
+:root[data-theme="dark"] .btn--primary::after {
+  box-shadow: 0 8px 20px rgba(220, 225, 233, .14);
+}
+
+.tag-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  min-height: 22px;
+  padding: 0 9px;
+  border: 0;
+  border-radius: 6px;
+  color: #5A6168;
+  background: #E6E3DC;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: .01em;
+}
+
+:root[data-theme="dark"] .tag {
+  background: #32353B;
+  color: #C8CDD5;
+}
+
+.title-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 0 16px;
+}
+
+.title-row h1 {
+  flex: 0 1 auto;
+  min-width: 0;
+  margin: 0;
+}
+
+.marker {
+  position: relative;
+  display: inline-block;
+  white-space: nowrap;
+}
+
+.marker__text { position: relative; z-index: 1; }
+
+.marker__stroke {
+  position: absolute;
+  left: -0.06em;
+  right: -0.08em;
+  bottom: 0.02em;
+  width: calc(100% + 0.18em);
+  height: 0.5em;
+  z-index: 0;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.stamp {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  margin-top: 2px;
+  border: 2px solid #D0574B;
+  border-radius: 42% 58% 46% 54% / 54% 42% 58% 46%;
+  color: #D0574B;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  transform: rotate(-12deg);
+  background: rgba(255, 241, 201, .55);
+  box-shadow: 1px 1px 0 rgba(208, 87, 75, .25);
+}
+
+/* Match Projects cards on the home and category lists; leave #recent alone. */
+#blog,
+#notes {
+  --entry-surface: #eeedeb;
+}
+
+:root[data-theme="dark"] #blog,
+:root[data-theme="dark"] #notes {
+  --entry-surface: var(--soft);
+}
+
+#blog > .featured-item,
+#notes > .plain-list > li {
+  padding: 22px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--entry-surface);
+}
+
+#blog > .featured-item + .featured-item,
+#notes > .plain-list > li + li {
+  margin-top: 14px;
 }
 
 .demo-warning {
@@ -29,13 +257,14 @@
 }
 
 :root[data-theme="dark"] .demo-warning {
-  background: #fff4da;
-  color: #49351b;
+  background: #332819;
+  border-color: #85612d;
+  color: #f3deb6;
 }
 
 .article-body {
   max-width: 76ch;
-  margin-inline: auto;
+  margin-inline: 0;
   color: var(--text);
   line-height: 1.9;
 }
@@ -52,15 +281,6 @@
   scroll-margin-top: 104px;
 }
 
-.article-body a {
-  color: var(--accent);
-  text-decoration: underline;
-}
-
-.article-body a:hover {
-  color: var(--accent-hover);
-}
-
 .article-body p,
 .article-body ul,
 .article-body ol {
@@ -68,24 +288,27 @@
 }
 
 .article-body blockquote {
-  margin: 1.5em 0;
+  margin: 1.6em 4px 1.8em 0;
   padding: 16px 20px;
-  border-left: 4px solid #5b4c2d;
-  border-radius: 4px;
-  background: #fff4da;
-  color: #49351b;
+  max-width: 76ch;
+  background: #FFF1C9;
+  color: #2B2F36;
+  border: 2px solid rgba(43, 47, 54, .85);
+  border-radius: 255px 15px 225px 15px / 15px 225px 15px 255px;
+  box-shadow: 3px 3px 0 rgba(43, 47, 54, .18);
+  transform: rotate(-0.6deg);
 }
 
-.article-body blockquote p:last-child {
-  margin-bottom: 0;
+.article-body blockquote p {
+  margin: 0;
+  line-height: 1.7;
 }
 
-.article-body blockquote a {
-  color: #2947a3;
-}
-
-.article-body blockquote a:hover {
-  color: #203780;
+:root[data-theme="dark"] .article-body blockquote {
+  background: #3A3020;
+  color: #F3E6C8;
+  border-color: rgba(220, 225, 233, .75);
+  box-shadow: 3px 3px 0 rgba(220, 225, 233, .14);
 }
 
 .article-body blockquote h1,
@@ -94,7 +317,24 @@
 .article-body blockquote h4,
 .article-body blockquote h5,
 .article-body blockquote h6 {
-  color: #49351b;
+  color: #2B2F36;
+}
+
+:root[data-theme="dark"] .article-body blockquote :is(h1, h2, h3, h4, h5, h6) {
+  color: #F3E6C8;
+}
+
+.wavy-rule {
+  display: block;
+  width: 100%;
+  max-width: 76ch;
+  height: 18px;
+  margin: 8px 0 4px;
+  overflow: visible;
+}
+
+:root[data-theme="dark"] .wavy-rule path {
+  stroke: #DCE1E9;
 }
 
 .article-body code,
@@ -151,4 +391,13 @@
 .article-source,
 .return-link {
   margin-top: 32px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .article-body blockquote,
+  .stamp {
+    transform: none;
+    transition: none;
+    animation: none;
+  }
 }

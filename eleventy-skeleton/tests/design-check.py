@@ -25,6 +25,7 @@ assert re.findall(r'<script\b.*?</script>', scripts, re.S) == blocks
 css = (ROOT / 'styles.css').read_text()
 assert (OUT / 'styles.css').read_text() == css
 assert (OUT / 'body.css').read_bytes() == (ROOT / 'src/body.css').read_bytes()
+assert hashlib.sha256((ROOT / 'src/_includes/hero.html').read_bytes()).hexdigest() == '7a8ee8ea9e256f39f144878a5339a2987850daf9bf186e5f236546b086fce460', 'Accepted hero changed'
 
 # Reuse only the pure parser/cascade definitions. The original main and its
 # external BACKUP lookup are never executed. Preserve that historical file.
@@ -41,8 +42,38 @@ Structure = namespace['Structure']
 rules = parse_css(css + '\n' + (ROOT / 'src/body.css').read_text())
 old_rules = parse_css(css)
 assert rules[:len(old_rules)] == old_rules, 'Existing CSS declarations must remain exact'
+card_selectors = {
+    '#blog', '#notes', ':root[data-theme="dark"] #blog', ':root[data-theme="dark"] #notes',
+    '#blog > .featured-item', '#notes > .plain-list > li',
+    '#blog > .featured-item + .featured-item', '#notes > .plain-list > li + li',
+}
+footer_link_selectors = {
+    '.footer__links a', '.footer__links a:hover', ':root[data-theme="dark"] .footer__links a:hover',
+}
+source_selectors = {
+    '.article-sources', '.article-sources a', '.article-sources a:hover',
+    ':root[data-theme="dark"] .article-sources a:hover',
+}
+palette_selectors = {
+    'a', ':root[data-theme="dark"] a', '.nav a', '.hero__meta .hero__link',
+    '.featured-item__title a', '.plain-list a', '.btn',
+    'a:is(:hover, :focus-visible)', '.nav a:is(:hover, :focus-visible)',
+    '.hero__meta .hero__link:is(:hover, :focus-visible)',
+    '.featured-item__title a:is(:hover, :focus-visible)',
+    '.plain-list a:is(:hover, :focus-visible)', '.plain-list li:is(:hover, :focus-within) a',
+    '.footer__links a:is(:hover, :focus-visible)', '.notes-list__date a',
+    '.notes-list__date a:is(:hover, :focus-visible)', 'a:focus-visible', 'button:focus-visible',
+    '.link-arrow', 'a.btn', 'a.btn:is(:hover, :focus-visible)', '.btn:is(:hover, :focus-visible)',
+    '.btn--primary', 'a.btn--primary:is(:hover, :focus-visible)', '.btn--primary::after',
+    ':root[data-theme="dark"] .btn--primary',
+    ':root[data-theme="dark"] a.btn--primary:is(:hover, :focus-visible)',
+    ':root[data-theme="dark"] .btn--primary::after',
+    '.tag-list', '.tag', ':root[data-theme="dark"] .tag', '.title-row', '.title-row h1',
+    '.marker', '.marker__text', '.marker__stroke', '.stamp', '.wavy-rule',
+    ':root[data-theme="dark"] .wavy-rule path',
+}
 for selector, _, _ in rules[len(old_rules):]:
-    assert any(scope in selector for scope in ('.article-body', '.page-intro', '.article-meta', '.listing-link', '.demo-warning', '.article-source', '.return-link')), 'New CSS must be scoped to added content'
+    assert selector in card_selectors | footer_link_selectors | source_selectors | palette_selectors or any(scope in selector for scope in ('.article-body', '.page-intro', '.article-meta', '.listing-link', '.demo-warning', '.article-source', '.return-link')), 'New CSS must be scoped to added content, cards or the approved palette selectors'
 
 for block in blocks:
     opening, body = block.split('>', 1)
@@ -68,6 +99,31 @@ for file in sorted(OUT.rglob('*.html')):
     assert re.findall(r'<script\b.*?</script>', html, re.S) == blocks, 'Script bytes changed in ' + route
     assert soup.select_one('base')['href'] == '/', 'Original relative scene asset paths need a root base'
     assert [node.get_text() for node in soup.select('.nav__links a')] == ['About', 'Blog', 'Notes', 'Projects']
+    detail = soup.select_one('.article-body') is not None
+    example = detail and '示例日期' in soup.select_one('.article-meta').get_text()
+    demo = soup.select_one('.demo-warning') is not None
+    reading_demo = demo and example and route == '/blog/example-reading/'
+    assert len(soup.select('.stamp')) == int(demo and example), 'Stamp must be limited to demo example details: ' + route
+    for stamp in soup.select('.stamp'):
+        assert stamp.get_text() == '新' and stamp.get('aria-hidden') == 'true'
+        assert stamp.parent == soup.select_one('.title-row') and stamp.find_previous_sibling('h1')
+    assert len(soup.select('.marker')) == int(reading_demo), 'Marker must be limited to the reading demo H1: ' + route
+    assert len(soup.select('.wavy-rule')) == int(reading_demo), 'Wave must be limited to the reading demo: ' + route
+    if reading_demo:
+        marker = soup.select_one('h1#content-title > .marker')
+        assert marker and marker.select_one('.marker__text').get_text() == '静态阅读'
+        for svg in (marker.select_one('svg.marker__stroke'), soup.select_one('svg.wavy-rule')):
+            assert svg.get('aria-hidden') == 'true' and svg.get('focusable') == 'false'
+            assert svg.get('preserveaspectratio') == 'none'
+        wave = soup.select_one('.wavy-rule')
+        assert wave.find_previous_sibling().name == 'blockquote'
+        assert wave.find_next_sibling().name in ('h2', 'h3', 'h4', 'h5', 'h6')
+        assert marker.select_one('path')['stroke'] == '#E8A94B'
+        assert wave.select_one('path')['stroke'] == '#2B2F36' and wave.select_one('path')['opacity'] == '0.32'
+    assert not soup.select('.tag:not(.page-intro .tag)'), 'Tag capsules belong only in detail headers'
+    if detail:
+        assert not soup.select('.article-meta .tag') and ' / ' not in soup.select_one('.article-meta').get_text()
+        assert re.search(r'\d{4}-\d{2}-\d{2}$', soup.select_one('.article-meta').get_text().strip()), 'Meta must end with the updated date, without repeated tags'
     pages[route] = (file, html, soup, set(ids))
 
 links = 0
@@ -133,6 +189,12 @@ for theme in ('light', 'dark'):
                 old_node, new_node = old.node(selector), new.node(selector)
                 before = {key: value[0] for key, value in old.computed[id(old_node)].items()}
                 after = {key: value[0] for key, value in new.computed[id(new_node)].items()}
+                if selector == '.notes-list__summary' and new_node in new.soup.select('#notes > .plain-list > li > .notes-list__summary'):
+                    # Notes card descendants inherit the new surface variable.
+                    # Only allow that variable, with the accepted Projects value.
+                    assert '--entry-surface' not in before
+                    expected_surface = old.prop(old.node('#projects > .plain-list > li'), '--entry-surface')[0]
+                    assert after.pop('--entry-surface') == expected_surface, 'Notes card surface must match Projects'
                 if selector == '#projects .plain-list > li':
                     # The accepted list has three cards; fixtures may have one.
                     # Compare actual card geometry/surface declarations, excluding
@@ -141,18 +203,124 @@ for theme in ('light', 'dark'):
                                   'display', 'grid-template-columns', 'gap', 'align-items', 'color')
                     before = {key: before.get(key) for key in properties}
                     after = {key: after.get(key) for key in properties}
+                if selector in ('.nav__brand', '.hero__link', '.hero__primary'):
+                    # Only the requested link/button palette may differ here.
+                    # Exact replacement values and states are checked below.
+                    changed = {'--link-ink', '--link-highlight', 'color', 'text-decoration', 'transition',
+                               'background-repeat', 'background-position', 'background-size'}
+                    if selector == '.hero__primary':
+                        changed |= {'background-color', 'background-image', 'border-color'}
+                    before = {k: v for k, v in before.items() if k not in changed}
+                    after = {k: v for k, v in after.items() if k not in changed}
                 assert before == after, f'Visual-critical style changed: {theme}/{width} {selector}'
                 preserved += 1
 
 measurements = []
+def measure(theme, route, label, foreground, background):
+    ratio = contrast(color(foreground), background)
+    assert ratio >= 4.5, f'Contrast {theme} {route} {label}: {ratio:.3f}:1 < 4.5:1'
+    measurements.append((theme, route, label, foreground, namespace['hex_color'](background), ratio))
+
+# A small selector matrix also exercises states absent from the empty production
+# build (including legacy hover-only blue selectors and optional date links).
+palette_html = '''<html><body>
+<a id="plain">正文链接</a><nav class="nav"><a id="nav">导航</a></nav>
+<div class="hero__meta"><a id="hero" class="hero__link">简介</a>
+<a id="primary" class="btn btn--primary hero__primary">阅读</a></div>
+<h3 class="featured-item__title"><a id="featured">文章</a></h3>
+<ul class="plain-list"><li id="row"><a id="list">列表</a></li></ul>
+<p class="listing-link"><a id="listing">全部文章</a></p>
+<div class="page-intro"><a id="intro">返回</a>
+<p class="article-meta"><a id="date">日期</a></p>
+<p class="article-sources"><a id="sources">来源</a></p>
+<ul class="tag-list"><li><span class="tag">阅读</span></li></ul></div>
+<time class="notes-list__date"><a id="note-date">日期</a></time>
+<div class="article-body"><p><a id="body">正文</a></p>
+<blockquote id="sticky"><p>提示：<a id="quote">引用链接</a></p></blockquote></div>
+<p class="article-source"><a id="source">公开来源</a></p>
+<p class="return-link"><a id="return">返回首页</a></p>
+<ul class="footer__links"><li><a id="footer">RSS</a></li></ul>
+<span class="stamp">新</span></body></html>'''
+secondary_ids = {'date', 'note-date', 'sources', 'footer'}
+for theme in ('light', 'dark'):
+    base = Cascade(palette_html, rules, theme)
+    ink = '#2B2F36' if theme == 'light' else '#DCE1E9'
+    muted = '#58666F' if theme == 'light' else '#AFB7C6'
+    text = '#25333B' if theme == 'light' else '#DCE1E9'
+    highlight = 'rgba(232, 169, 75, .55)' if theme == 'light' else 'rgba(232, 169, 75, .32)'
+    for link in base.soup.select('a'):
+        selector = '#' + link['id']
+        for state in (None, 'hover', 'focus-visible'):
+            cascade = base if state is None else Cascade(palette_html, rules, theme, state=(selector, state))
+            node = cascade.node(selector)
+            values = {k: v[0] for k, v in cascade.computed[id(node)].items()}
+            button = link['id'] == 'primary'
+            expected = ('#fff' if theme == 'light' else '#2B2F36') if button else (text if state else muted) if link['id'] in secondary_ids else ink
+            assert color(values['color']) == color(expected), f'Ink/muted link color: {theme}/{selector}/{state}'
+            assert values['color'].lower() not in ('#3b5bdb', '#91aaff', '#2f4ac0', '#b1c2ff')
+            assert values['text-decoration'] == 'none'
+            assert 'color 150ms ease' in values['transition']
+            if state == 'focus-visible':
+                assert values['outline'] == '3px solid ' + base.prop(base.node('body'), 'color')[0], 'Keep the keyboard focus ring'
+            if button:
+                bg = ('#111111' if state else '#2B2F36') if theme == 'light' else ('#F1F3F6' if state else '#DCE1E9')
+                assert values['background-color'] == bg and values['border-color'] == bg
+                assert values['background-image'] == 'none', 'Buttons must not get marker backgrounds'
+            elif state:
+                assert values['background-image'] == f'linear-gradient(transparent 55%, {highlight} 55%)'
+                assert (values['background-repeat'], values['background-position'], values['background-size']) == ('no-repeat', '0 0', '100% 100%')
+                bg = namespace['composite'](color(highlight), cascade.background(node))
+                assert contrast(color(values['color']), bg) >= 4.5, 'Highlight must preserve text contrast'
+    for pseudo in ('hover', 'focus-within'):
+        row = Cascade(palette_html, rules, theme, state=('#row', pseudo))
+        assert color(row.prop(row.node('#list'), 'color')[0]) == color(ink)
+        assert row.prop(row.node('#list'), 'background-image')[0] == f'linear-gradient(transparent 55%, {highlight} 55%)'
+    tag = base.node('.tag')
+    tag_values = {k: v[0] for k, v in base.computed[id(tag)].items()}
+    for prop, value in {'display': 'inline-flex', 'align-items': 'center', 'min-height': '22px',
+                        'padding': '0 9px', 'border': '0', 'border-radius': '6px',
+                        'font-size': '12px', 'font-weight': '500'}.items():
+        assert tag_values[prop] == value, 'Tag sample mismatch: ' + prop
+    assert tag_values['background-color'] == ('#E6E3DC' if theme == 'light' else '#32353B')
+    assert tag_values['color'] == ('#5A6168' if theme == 'light' else '#C8CDD5')
+    sticky = base.node('#sticky')
+    assert base.prop(sticky, 'background-color')[0] == ('#FFF1C9' if theme == 'light' else '#3A3020')
+    assert base.prop(sticky, 'color')[0] == ('#2B2F36' if theme == 'light' else '#F3E6C8')
+    assert base.prop(sticky, 'border')[0] == '2px solid rgba(43, 47, 54, .85)'
+    if theme == 'dark':
+        assert base.prop(sticky, 'border-color')[0] == 'rgba(220, 225, 233, .75)'
+    assert base.prop(sticky, 'border-radius')[0] == '255px 15px 225px 15px / 15px 225px 15px 255px'
+    shadow = 'rgba(43, 47, 54, .18)' if theme == 'light' else 'rgba(220, 225, 233, .14)'
+    assert base.prop(sticky, 'box-shadow')[0] == '3px 3px 0 ' + shadow
+    assert base.prop(sticky, 'transform')[0] == 'rotate(-0.6deg)'
+    stamp = base.node('.stamp')
+    assert base.prop(stamp, 'color')[0] == '#D0574B' and base.prop(stamp, 'transform')[0] == 'rotate(-12deg)'
+    # The inherited checker deliberately excludes reduced-motion media. Enable
+    # only that exact query here, retaining all original cascade ordering.
+    reduced_rules = [(s, d, tuple(q for q in m if q != '(prefers-reduced-motion: reduce)')) for s, d, m in rules]
+    reduced = Cascade(palette_html, reduced_rules, theme, state=('#primary', 'hover'))
+    for selector in ('#sticky', '.stamp', '#primary'):
+        assert reduced.prop(reduced.node(selector), 'transform')[0] == 'none', 'Reduced motion must remove rotations/translation'
+    for selector in ('#sticky', '.stamp'):
+        assert reduced.prop(reduced.node(selector), 'animation')[0] == 'none'
+        assert reduced.prop(reduced.node(selector), 'transition')[0] == 'none'
+    shadow_selector = (':root[data-theme="dark"] ' if theme == 'dark' else '') + '.btn--primary::after'
+    shadow_rule = [d for s, d, m in rules if s == shadow_selector and not m][-1]
+    assert shadow_rule['box-shadow'] == ('0 8px 20px rgba(43, 47, 54, .20)' if theme == 'light' else '0 8px 20px rgba(220, 225, 233, .14)')
+# Keep brand blue confined to the preserved small navigation marker.
+assert [d for s, d, m in rules if s == '.nav__links a::after' and not m][-1]['background'] == 'var(--accent)'
+
 for route, (_, html, soup, _) in pages.items():
-    if not soup.select_one('.article-body'):
-        continue
     for theme in ('light', 'dark'):
         cascade = Cascade(html, rules, theme)
+        secondary = {id(node) for node in cascade.soup.select('.article-sources a, .footer__links a, .article-meta a, .notes-list__date a')}
+        for node in cascade.soup.select('a'):
+            expected = ('#fff' if theme == 'light' else '#2B2F36') if 'btn--primary' in node.get('class', []) else ('#58666F' if theme == 'light' else '#AFB7C6') if id(node) in secondary else ('#2B2F36' if theme == 'light' else '#DCE1E9')
+            assert color(cascade.prop(node, 'color')[0]) == color(expected), 'Rendered link palette: ' + route
+            assert cascade.prop(node, 'text-decoration')[0] == 'none'
         # Check every direct text-bearing element on real rendered reading surfaces.
         checked = set()
-        for node in cascade.soup.select('.article-body, .article-body *, .demo-warning, .article-meta, .article-meta *'):
+        for node in cascade.soup.select('.article-body, .article-body *, .demo-warning, .article-meta, .article-meta *, .tag, .article-sources, .article-sources a, .btn--primary'):
             if not any(str(part).strip() for part in node.find_all(string=True, recursive=False)):
                 continue
             fg = cascade.prop(node, 'color')[0]
@@ -164,19 +332,22 @@ for route, (_, html, soup, _) in pages.items():
             if key not in checked:
                 measurements.append((theme, route, label, fg, namespace['hex_color'](bg), ratio))
                 checked.add(key)
-        for selector in ('.article-body a', '.article-body blockquote a'):
+        for selector in ('.article-body a', '.article-body blockquote a', '.article-sources a', '.btn--primary'):
             if cascade.soup.select_one(selector):
-                hover = Cascade(html, rules, theme, state=(selector, 'hover'))
-                node = hover.node(selector)
-                fg, bg = hover.prop(node, 'color')[0], hover.background(node)
-                ratio = contrast(color(fg), bg)
-                assert ratio >= 4.5, f'Hover contrast below AA in {theme}: {selector}'
-                measurements.append((theme, route, selector + ':hover', fg, namespace['hex_color'](bg), ratio))
+                for state in ('hover', 'focus-visible'):
+                    hover = Cascade(html, rules, theme, state=(selector, state))
+                    node = hover.node(selector)
+                    fg, bg = hover.prop(node, 'color')[0], hover.background(node)
+                    measure(theme, route, selector + ':' + state, fg, bg)
+                    image = hover.computed[id(node)].get('background-image', ('none', ''))[0]
+                    if image != 'none':
+                        bg = namespace['composite'](color(hover.prop(node, '--link-highlight')[0]), bg)
+                        measure(theme, route, selector + ':' + state + ' highlight', fg, bg)
 
 if '--report' in sys.argv:
-    report = ['離線閱讀面對比度檢查（WCAG 2.x 相對亮度，門檻 4.5:1）',
-              '命令：npm test；取用實際輸出 DOM、CSS 層疊與透明色合成；無建置時間戳。',
-              '涵蓋正文、標題、連結/hover、blockquote 淺色提示框、行內/區塊程式碼、表頭/表格儲存格、日期與 demo 提醒。',
+    report = ['离线阅读面对比度检查（WCAG 2.x 相对亮度，门槛 4.5:1）',
+              '命令：npm test；取用实际输出 DOM、CSS 层叠与透明色合成；无构建时间戳。',
+              '涵盖正文、标题、链接 hover/focus 及荧光笔底、便利贴、标签、主按钮、代码、表格、日期、来源与 demo 提醒。',
               'theme | route | element | foreground | background | contrast']
     report += [f'{theme} | {route} | {label} | {fg} | {bg} | {ratio:.3f}:1'
                for theme, route, label, fg, bg, ratio in measurements]
@@ -185,7 +356,8 @@ if '--report' in sys.argv:
         report.append(f'PASS {theme} minimum = {minimum:.3f}:1 >= 4.5:1')
     report += [f'PASS {preserved} accepted visual-critical style comparisons across two themes / 1440, 375, 320px.',
                'PASS original CSS and all inline JS/scene JSON bytes preserved.',
-               '限制：沿用原檢查器的有限 CSS 層疊模型，非瀏覽器；未驗證繪製、動畫中間幀或實際操作觀感。',
-               '原 design-check.py 與歷史結果保留；其目錄外備份查詢未執行。']
+               'PASS ink/muted links and marker states, exact tags/sticky-note palette, demo-only decorations, reduced-motion transforms.',
+               '限制：沿用原检查器的有限 CSS 层叠模型，非浏览器；未验证绘制、动画中间帧或实际操作观感。',
+               '原 design-check.py 与历史结果保留；其目录外备份查询未执行。']
     (ROOT / 'tests/contrast-results.txt').write_text('\n'.join(report) + '\n')
 print(f'PASS local design/link checks: {len(pages)} pages, {links} internal links/assets, {preserved} preserved styles, {len(measurements)} AA contrast samples')

@@ -11,7 +11,7 @@ module.exports = class {
   }
   render({ site, category }) {
     return page(site, labels[category], `<div class="page-intro">
-      <p><a href="/#${category}">返回首頁 ${labels[category]}</a></p>
+      <p><a href="/#${category}">返回首页 ${labels[category]}</a></p>
       <h1 id="content-title">${labels[category]}</h1>
     </div>
     <section class="section" id="${category}" aria-labelledby="${category}-heading">

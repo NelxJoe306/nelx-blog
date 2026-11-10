@@ -47,7 +47,16 @@ function recentSection(html) {
   return section[1];
 }
 function hrefs(html) { return [...html.matchAll(/<a\b[^>]*\bhref="([^"]+)"/g)].map(match => match[1]); }
+function undecorated(base) {
+  for (const file of paths(base).filter(file => file.endsWith('.html'))) {
+    assert.doesNotMatch(fs.readFileSync(file, 'utf8'), /class="(?:stamp|marker|marker__text|marker__stroke|wavy-rule)"/, 'Production/approved details must omit demo decorations: ' + file);
+  }
+}
 function verifyLinks(base, report = false) {
+  for (const file of paths(base).filter(file => file.endsWith('.html'))) {
+    const brandHref = /<a class="nav__brand" href="([^"]+)">Nelx<\/a>/.exec(fs.readFileSync(file, 'utf8'))?.[1];
+    assert.equal(brandHref, path.relative(base, file) === 'index.html' ? '#top' : '/', `${file}: Logo must link to the top on home and to home elsewhere`);
+  }
   const result = command('python3', ['tests/design-check.py', path.relative(ROOT, base), ...(report ? ['--report'] : [])]);
   process.stdout.write(result.stdout);
 }
@@ -91,10 +100,11 @@ try {
   const prod = snapshot(production);
   const prodBytes = bytes(production);
   assert.ok(!prodBytes.includes('示例：'), 'Production must not select examples');
+  undecorated(production);
   assert.equal(Object.keys(prod).filter(name => name.endsWith('.html')).length, 4);
-  for (const type of ['blog', 'notes', 'projects']) assert.match(read(production, `${type}/index.html`), /尚無已核准的公開內容/);
+  for (const type of ['blog', 'notes', 'projects']) assert.match(read(production, `${type}/index.html`), /尚无已核准的公开内容/);
   const emptyRecent = recentSection(read(production, 'index.html'));
-  assert.match(emptyRecent, /尚無已核准的公開內容/);
+  assert.match(emptyRecent, /尚无已核准的公开内容/);
   assert.doesNotMatch(emptyRecent, /<(?:li|a|time)\b/);
   assert.ok(!read(production, 'rss.xml').includes('<item>'));
   verifyLinks(production);
@@ -118,11 +128,26 @@ try {
   }
   for (const file of paths(production).filter(file => file.endsWith('.html'))) {
     const html = fs.readFileSync(file, 'utf8');
-    assert.match(html, /DEMO／示例預覽/);
+    assert.match(html, /DEMO／示例预览/);
     assert.match(html, /\[DEMO 示例\]/);
   }
   assert.match(read(production, 'rss.xml'), /DEMO／示例/);
   assert.match(read(production, 'rss.xml'), /https:\/\/example\.invalid/);
+  const demoSources = read(production, 'blog/example-reading/index.html');
+  assert.match(demoSources, /<h1 id="content-title">示例：<span class="marker"><span class="marker__text">静态阅读<\/span>/);
+  assert.match(demoSources, /<span class="stamp" title="示例标记" aria-hidden="true">新<\/span>/);
+  assert.match(demoSources, /<\/blockquote>\s*<svg class="wavy-rule"[\s\S]*?<\/svg>\s*<h3 id="heading-2">示例代码<\/h3>/);
+  assert.ok(demoSources.includes('<ul class="tag-list" aria-label="文章标签"><li><span class="tag">示例</span></li><li><span class="tag">阅读</span></li></ul>'));
+  assert.match(demoSources, /<p class="article-meta"><time[^\n]*<\/time><\/p>/);
+  assert.doesNotMatch(/<p class="article-meta">([^\n]*)<\/p>/.exec(demoSources)[1], / \/ |class="tag"/);
+  for (const file of paths(production).filter(file => file.endsWith('.html'))) {
+    const html = fs.readFileSync(file, 'utf8');
+    const detail = /class="article-body"/.test(html);
+    assert.equal((html.match(/class="stamp"/g) || []).length, Number(detail));
+    if (file !== path.join(production, 'blog/example-reading/index.html')) assert.doesNotMatch(html, /class="(?:marker|marker__stroke|wavy-rule)"/);
+  }
+  assert.ok(demoSources.includes('<p class="article-sources">来源：<a href="https://example.com/reference-one" target="_blank" rel="noopener noreferrer">示例参考一</a>、<a href="https://example.com/reference-two" target="_blank" rel="noopener noreferrer">示例参考二</a></p>'));
+  assert.doesNotMatch(read(production, 'blog/example-workflow/index.html'), /class="article-sources"|来源：/);
   command('npm', ['run', 'build:demo']);
   assert.deepEqual(snapshot(production), demo);
   command('npm', ['run', 'build'], { DEMO_MODE: '1' });
@@ -134,6 +159,7 @@ try {
   fixtureBuild('approved', { INERT_ENV_CANARY: 'ENVIRONMENT_SECRET_CANARY_c91f' });
   const approvedSnapshot = snapshot(fixture);
   const publicBytes = bytes(fixture);
+  undecorated(fixture);
   for (const canary of ['PRIVATE_BODY_CANARY_b42e', 'PRIVATE_METADATA_CANARY_b42e', 'DRAFT_BODY_CANARY_b42e', 'DRAFT_METADATA_CANARY_b42e', 'INTERNAL_METADATA_CANARY', 'ENVIRONMENT_SECRET_CANARY_c91f', '/notes/private-canary/', '/projects/draft-canary/', 'content/blog/', '.verification/']) {
     assert.ok(!publicBytes.includes(canary), 'Excluded data leaked into some output: ' + canary);
   }
@@ -154,6 +180,41 @@ try {
   assert.match(read(fixture, 'rss.xml'), /&amp; &lt;safe&gt;/);
   verifyLinks(fixture);
   pass('isolated approved fixtures exercise list → Blog/Notes/Projects detail → back, timezone order, safe XML, inert HTML/template/code, and private/draft metadata/body exclusion in every output byte');
+
+  const decorationGate = makeCase('demo-decoration-gate');
+  const approvedReading = read(path.join(__dirname, 'fixtures/content'), 'blog/fixture-older.md')
+    .replace('id: "fixture-fixture-older"', 'id: "demo-blog-reading"')
+    .replace('slug: "fixture-older"', 'slug: "example-reading"')
+    .replace(/^title:.*$/m, 'title: "示例：静态阅读页"')
+    .replace(/\n---\n[\s\S]*$/, '\n---\n> 正式引文\n\n## 正式标题\n');
+  fs.writeFileSync(contentFile('demo-decoration-gate', 'blog', 'example-reading'), approvedReading);
+  fixtureBuild('demo-decoration-gate');
+  undecorated(decorationGate);
+  fixtureBuild('demo-decoration-gate', { DEMO_MODE: '1' });
+  undecorated(decorationGate);
+  pass('the reading demo id/slug/title alone cannot decorate approved articles in either production or mixed demo builds');
+
+  const sourcesFixture = makeCase('sources');
+  const sources = [
+    { title: '<b>First & "quoted" \'source\'</b>', url: 'https://example.com/reference-one?value="<one>"&quote=\'yes\'#part' },
+    { title: 'Second source', url: 'http://example.com/reference-two?b=2&a=1' },
+  ];
+  edit('sources', 'blog', 'fixture-older', s => s.replace('\n---\n', `\nsource_url: "https://www.wikipedia.org/wiki/Demo?x=1&y=2"\nsources: ${JSON.stringify(sources)}\n---\n`));
+  edit('sources', 'blog', 'fixture-older', s => s.replace('tags: ["fixture"]', 'tags: ["<b>tag</b>", "&tag"]'));
+  edit('sources', 'notes', 'fixture-note', s => s.replace('\n---\n', '\nsources: []\n---\n'));
+  fixtureBuild('sources');
+  const sourcesDetail = read(sourcesFixture, 'blog/fixture-older/index.html');
+  const sourcesLine = '<p class="article-sources">来源：<a href="https://example.com/reference-one?value=&quot;&lt;one&gt;&quot;&amp;quote=&#39;yes&#39;#part" target="_blank" rel="noopener noreferrer">&lt;b&gt;First &amp; &quot;quoted&quot; &#39;source&#39;&lt;/b&gt;</a>、<a href="http://example.com/reference-two?b=2&amp;a=1" target="_blank" rel="noopener noreferrer">Second source</a></p>';
+  assert.ok(sourcesDetail.includes(sourcesLine), 'Sources must escape titles/URLs, preserve order, use 、 and set target/rel on every link');
+  assert.equal(sourcesDetail.match(/class="article-sources"/g)?.length, 1);
+  assert.match(sourcesDetail, /<p class="article-meta">[^\n]*<\/p>\s*<p class="article-sources">[^\n]*<\/p>\s*<ul class="tag-list" aria-label="文章标签">[^\n]*<\/ul>\s*<\/header>\s*<div class="article-body">/);
+  assert.ok(sourcesDetail.includes('<li><span class="tag">&lt;b&gt;tag&lt;/b&gt;</span></li><li><span class="tag">&amp;tag</span></li>'), 'Header tag capsules must escape content');
+  assert.ok(sourcesDetail.includes('<p class="article-source"><a href="https://www.wikipedia.org/wiki/Demo?x=1&amp;y=2" rel="noopener noreferrer">公开来源</a></p>'), 'source_url must retain its existing markup and behavior alongside sources');
+  for (const route of ['blog/fixture-newer/index.html', 'notes/fixture-note/index.html', 'index.html', 'blog/index.html']) {
+    assert.doesNotMatch(read(sourcesFixture, route), /class="article-sources"|来源：/, 'Absent/empty sources and listings must omit the line: ' + route);
+  }
+  verifyLinks(sourcesFixture);
+  pass('sources render once directly below article-meta with ordered escaped HTTP(S) links; absent/empty sources omit the line and source_url stays unchanged');
 
   const recentFixture = makeCase('recent-order');
   const noteDate = '2026-01-01T09:00:00+08:00';
@@ -228,6 +289,25 @@ try {
   }
   failure('private-image', name => edit(name, 'blog', 'fixture-older', s => s + '\n![secret](file:///private/secret.png)\n'), /public hostname|public HTTP\(S\)/);
   failure('private-source-url', name => edit(name, 'blog', 'fixture-older', s => s.replace('status: "approved"', 'source_url: "https://notes.internal/secret"\nstatus: "approved"')), /public hostname/);
+  for (const [label, value] of [
+    ['null', null], ['string', 'source'], ['object', { title: 'Source', url: 'https://example.com/' }], ['number', 1], ['boolean', true],
+    ['null-item', [null]], ['string-item', ['source']], ['array-item', [[]]], ['number-item', [1]],
+    ['missing-title', [{ url: 'https://example.com/' }]], ['empty-title', [{ title: '', url: 'https://example.com/' }]],
+    ['blank-title', [{ title: ' \t ', url: 'https://example.com/' }]], ['number-title', [{ title: 1, url: 'https://example.com/' }]],
+    ['missing-url', [{ title: 'Source' }]],
+    ...[
+      ['javascript', 'javascript:alert(1)'], ['ftp', 'ftp://example.com/file'], ['data', 'data:text/html,bad'],
+      ['relative', '/reference'], ['network-relative', '//example.com/reference'], ['malformed', 'https://'],
+      ['empty-url', ''], ['null-url', null], ['number-url', 1], ['space-url', 'https://example.com/with space'],
+      ['backslash-url', 'https://example.com/\\path'],
+    ].map(([label, url]) => [label, [{ title: 'Source', url }]]),
+    ['later-item', [{ title: 'Valid', url: 'https://example.com/' }, { title: 'Invalid', url: 'ftp://example.com/' }]],
+  ]) {
+    failure('sources-' + label, name => edit(name, 'blog', 'fixture-older', s => s.replace('\n---\n', `\nsources: ${JSON.stringify(value)}\n---\n`)),
+      /content\/blog\/fixture-older\.md sources(?:\[\d+\](?:\.url)?)?: (?:must be|title must be|URL must be)/);
+  }
+  failure('private-sources', name => edit(name, 'notes', 'private-canary', s => s.replace('\n---\n', '\nsources: [{title: Source, url: "javascript:alert(1)"}]\n---\n')),
+    /content\/notes\/private-canary\.md sources\[0\]\.url: URL must be/);
   failure('javascript-frontmatter', name => edit(name, 'blog', 'fixture-older', () => '---javascript\n({title: require("node:fs").writeFileSync(".verification/EXECUTED", "bad")})\n---\nBODY\n'), /bare --- YAML frontmatter/);
   failure('ambiguous-frontmatter', name => edit(name, 'blog', 'fixture-older', s => s.replace('layout: INTERNAL_METADATA_CANARY', '---not-a-fence\nlayout: INTERNAL_METADATA_CANARY')), /unambiguous bare --- YAML frontmatter/);
   assert.ok(!fs.existsSync(path.join(SCRATCH, 'EXECUTED')));

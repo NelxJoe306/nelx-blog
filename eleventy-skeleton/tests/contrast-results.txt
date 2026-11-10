@@ -1,104 +1,177 @@
-離線閱讀面對比度檢查（WCAG 2.x 相對亮度，門檻 4.5:1）
-命令：npm test；取用實際輸出 DOM、CSS 層疊與透明色合成；無建置時間戳。
-涵蓋正文、標題、連結/hover、blockquote 淺色提示框、行內/區塊程式碼、表頭/表格儲存格、日期與 demo 提醒。
+离线阅读面对比度检查（WCAG 2.x 相对亮度，门槛 4.5:1）
+命令：npm test；取用实际输出 DOM、CSS 层叠与透明色合成；无构建时间戳。
+涵盖正文、标题、链接 hover/focus 及荧光笔底、便利贴、标签、主按钮、代码、表格、日期、来源与 demo 提醒。
 theme | route | element | foreground | background | contrast
 light | /blog/example-reading/ | aside.demo-warning | #49351b | #FFF4DA | 10.620:1
 light | /blog/example-reading/ | p.article-meta | #58666f | #F7F6F3 | 5.481:1
 light | /blog/example-reading/ | time.notes-list__date | #58666f | #F7F6F3 | 5.481:1
 light | /blog/example-reading/ | time | #58666f | #F7F6F3 | 5.481:1
+light | /blog/example-reading/ | p.article-sources | #58666f | #F7F6F3 | 5.481:1
+light | /blog/example-reading/ | a | #58666f | #F7F6F3 | 5.481:1
+light | /blog/example-reading/ | span.tag | #5A6168 | #E6E3DC | 4.899:1
 light | /blog/example-reading/ | p | #25333b | #F7F6F3 | 12.029:1
 light | /blog/example-reading/ | strong | #25333b | #F7F6F3 | 12.029:1
 light | /blog/example-reading/ | h2 | #25333b | #F7F6F3 | 12.029:1
-light | /blog/example-reading/ | a | #3B5BDB | #F7F6F3 | 5.244:1
-light | /blog/example-reading/ | p | #49351b | #FFF4DA | 10.620:1
-light | /blog/example-reading/ | a | #2947a3 | #FFF4DA | 7.607:1
+light | /blog/example-reading/ | a | #2B2F36 | #F7F6F3 | 12.435:1
+light | /blog/example-reading/ | p | #2B2F36 | #FFF1C9 | 11.953:1
+light | /blog/example-reading/ | a | #2B2F36 | #FFF1C9 | 11.953:1
 light | /blog/example-reading/ | h3 | #25333b | #F7F6F3 | 12.029:1
 light | /blog/example-reading/ | code.language-js | #25333b | #EDF2F0 | 11.490:1
 light | /blog/example-reading/ | th | #25333b | #EDF2F0 | 11.490:1
 light | /blog/example-reading/ | td | #25333b | #F7F6F3 | 12.029:1
 light | /blog/example-reading/ | td | #25333b | #EDF2F0 | 11.490:1
 light | /blog/example-reading/ | code | #25333b | #EDF2F0 | 11.490:1
-light | /blog/example-reading/ | .article-body a:hover | #2F4AC0 | #F7F6F3 | 6.791:1
-light | /blog/example-reading/ | .article-body blockquote a:hover | #203780 | #FFF4DA | 10.005:1
-dark | /blog/example-reading/ | aside.demo-warning | #49351b | #FFF4DA | 10.620:1
+light | /blog/example-reading/ | .article-body a:hover | #2B2F36 | #F7F6F3 | 12.435:1
+light | /blog/example-reading/ | .article-body a:hover highlight | #2B2F36 | #EFCC97 | 8.774:1
+light | /blog/example-reading/ | .article-body a:focus-visible | #2B2F36 | #F7F6F3 | 12.435:1
+light | /blog/example-reading/ | .article-body a:focus-visible highlight | #2B2F36 | #EFCC97 | 8.774:1
+light | /blog/example-reading/ | .article-body blockquote a:hover | #2B2F36 | #FFF1C9 | 11.953:1
+light | /blog/example-reading/ | .article-body blockquote a:hover highlight | #2B2F36 | #F2C984 | 8.647:1
+light | /blog/example-reading/ | .article-body blockquote a:focus-visible | #2B2F36 | #FFF1C9 | 11.953:1
+light | /blog/example-reading/ | .article-body blockquote a:focus-visible highlight | #2B2F36 | #F2C984 | 8.647:1
+light | /blog/example-reading/ | .article-sources a:hover | #25333b | #F7F6F3 | 12.029:1
+light | /blog/example-reading/ | .article-sources a:hover highlight | #25333b | #EFCC97 | 8.487:1
+light | /blog/example-reading/ | .article-sources a:focus-visible | #25333b | #F7F6F3 | 12.029:1
+light | /blog/example-reading/ | .article-sources a:focus-visible highlight | #25333b | #EFCC97 | 8.487:1
+dark | /blog/example-reading/ | aside.demo-warning | #f3deb6 | #332819 | 10.927:1
 dark | /blog/example-reading/ | p.article-meta | #afb7c6 | #1C1E23 | 8.267:1
 dark | /blog/example-reading/ | time.notes-list__date | #afb7c6 | #1C1E23 | 8.267:1
 dark | /blog/example-reading/ | time | #afb7c6 | #1C1E23 | 8.267:1
+dark | /blog/example-reading/ | p.article-sources | #afb7c6 | #1C1E23 | 8.267:1
+dark | /blog/example-reading/ | a | #afb7c6 | #1C1E23 | 8.267:1
+dark | /blog/example-reading/ | span.tag | #C8CDD5 | #32353B | 7.699:1
 dark | /blog/example-reading/ | p | #dce1e9 | #1C1E23 | 12.697:1
 dark | /blog/example-reading/ | strong | #dce1e9 | #1C1E23 | 12.697:1
 dark | /blog/example-reading/ | h2 | #dce1e9 | #1C1E23 | 12.697:1
-dark | /blog/example-reading/ | a | #91aaff | #1C1E23 | 7.462:1
-dark | /blog/example-reading/ | p | #49351b | #FFF4DA | 10.620:1
-dark | /blog/example-reading/ | a | #2947a3 | #FFF4DA | 7.607:1
+dark | /blog/example-reading/ | a | #dce1e9 | #1C1E23 | 12.697:1
+dark | /blog/example-reading/ | p | #F3E6C8 | #3A3020 | 10.449:1
+dark | /blog/example-reading/ | a | #dce1e9 | #3A3020 | 9.849:1
 dark | /blog/example-reading/ | h3 | #dce1e9 | #1C1E23 | 12.697:1
 dark | /blog/example-reading/ | code.language-js | #dce1e9 | #252830 | 11.222:1
 dark | /blog/example-reading/ | th | #dce1e9 | #252830 | 11.222:1
 dark | /blog/example-reading/ | td | #dce1e9 | #1C1E23 | 12.697:1
 dark | /blog/example-reading/ | td | #dce1e9 | #252830 | 11.222:1
 dark | /blog/example-reading/ | code | #dce1e9 | #252830 | 11.222:1
-dark | /blog/example-reading/ | .article-body a:hover | #b1c2ff | #1C1E23 | 9.553:1
-dark | /blog/example-reading/ | .article-body blockquote a:hover | #203780 | #FFF4DA | 10.005:1
+dark | /blog/example-reading/ | .article-body a:hover | #dce1e9 | #1C1E23 | 12.697:1
+dark | /blog/example-reading/ | .article-body a:hover highlight | #dce1e9 | #5D4A30 | 6.388:1
+dark | /blog/example-reading/ | .article-body a:focus-visible | #dce1e9 | #1C1E23 | 12.697:1
+dark | /blog/example-reading/ | .article-body a:focus-visible highlight | #dce1e9 | #5D4A30 | 6.388:1
+dark | /blog/example-reading/ | .article-body blockquote a:hover | #dce1e9 | #3A3020 | 9.849:1
+dark | /blog/example-reading/ | .article-body blockquote a:hover highlight | #dce1e9 | #72572E | 5.151:1
+dark | /blog/example-reading/ | .article-body blockquote a:focus-visible | #dce1e9 | #3A3020 | 9.849:1
+dark | /blog/example-reading/ | .article-body blockquote a:focus-visible highlight | #dce1e9 | #72572E | 5.151:1
+dark | /blog/example-reading/ | .article-sources a:hover | #dce1e9 | #1C1E23 | 12.697:1
+dark | /blog/example-reading/ | .article-sources a:hover highlight | #dce1e9 | #5D4A30 | 6.388:1
+dark | /blog/example-reading/ | .article-sources a:focus-visible | #dce1e9 | #1C1E23 | 12.697:1
+dark | /blog/example-reading/ | .article-sources a:focus-visible highlight | #dce1e9 | #5D4A30 | 6.388:1
 light | /blog/example-workflow/ | aside.demo-warning | #49351b | #FFF4DA | 10.620:1
 light | /blog/example-workflow/ | p.article-meta | #58666f | #F7F6F3 | 5.481:1
 light | /blog/example-workflow/ | time.notes-list__date | #58666f | #F7F6F3 | 5.481:1
 light | /blog/example-workflow/ | time | #58666f | #F7F6F3 | 5.481:1
+light | /blog/example-workflow/ | span.tag | #5A6168 | #E6E3DC | 4.899:1
 light | /blog/example-workflow/ | p | #25333b | #F7F6F3 | 12.029:1
 light | /blog/example-workflow/ | strong | #25333b | #F7F6F3 | 12.029:1
 light | /blog/example-workflow/ | h2 | #25333b | #F7F6F3 | 12.029:1
 light | /blog/example-workflow/ | li | #25333b | #F7F6F3 | 12.029:1
-light | /blog/example-workflow/ | a | #3B5BDB | #F7F6F3 | 5.244:1
-light | /blog/example-workflow/ | .article-body a:hover | #2F4AC0 | #F7F6F3 | 6.791:1
-dark | /blog/example-workflow/ | aside.demo-warning | #49351b | #FFF4DA | 10.620:1
+light | /blog/example-workflow/ | a | #2B2F36 | #F7F6F3 | 12.435:1
+light | /blog/example-workflow/ | .article-body a:hover | #2B2F36 | #F7F6F3 | 12.435:1
+light | /blog/example-workflow/ | .article-body a:hover highlight | #2B2F36 | #EFCC97 | 8.774:1
+light | /blog/example-workflow/ | .article-body a:focus-visible | #2B2F36 | #F7F6F3 | 12.435:1
+light | /blog/example-workflow/ | .article-body a:focus-visible highlight | #2B2F36 | #EFCC97 | 8.774:1
+dark | /blog/example-workflow/ | aside.demo-warning | #f3deb6 | #332819 | 10.927:1
 dark | /blog/example-workflow/ | p.article-meta | #afb7c6 | #1C1E23 | 8.267:1
 dark | /blog/example-workflow/ | time.notes-list__date | #afb7c6 | #1C1E23 | 8.267:1
 dark | /blog/example-workflow/ | time | #afb7c6 | #1C1E23 | 8.267:1
+dark | /blog/example-workflow/ | span.tag | #C8CDD5 | #32353B | 7.699:1
 dark | /blog/example-workflow/ | p | #dce1e9 | #1C1E23 | 12.697:1
 dark | /blog/example-workflow/ | strong | #dce1e9 | #1C1E23 | 12.697:1
 dark | /blog/example-workflow/ | h2 | #dce1e9 | #1C1E23 | 12.697:1
 dark | /blog/example-workflow/ | li | #dce1e9 | #1C1E23 | 12.697:1
-dark | /blog/example-workflow/ | a | #91aaff | #1C1E23 | 7.462:1
-dark | /blog/example-workflow/ | .article-body a:hover | #b1c2ff | #1C1E23 | 9.553:1
+dark | /blog/example-workflow/ | a | #dce1e9 | #1C1E23 | 12.697:1
+dark | /blog/example-workflow/ | .article-body a:hover | #dce1e9 | #1C1E23 | 12.697:1
+dark | /blog/example-workflow/ | .article-body a:hover highlight | #dce1e9 | #5D4A30 | 6.388:1
+dark | /blog/example-workflow/ | .article-body a:focus-visible | #dce1e9 | #1C1E23 | 12.697:1
+dark | /blog/example-workflow/ | .article-body a:focus-visible highlight | #dce1e9 | #5D4A30 | 6.388:1
+light | /blog/ | aside.demo-warning | #49351b | #FFF4DA | 10.620:1
+light | /blog/ | a.btn.btn--primary | #fff | #2B2F36 | 13.439:1
+light | /blog/ | .btn--primary:hover | #fff | #111111 | 18.883:1
+light | /blog/ | .btn--primary:focus-visible | #fff | #111111 | 18.883:1
+dark | /blog/ | aside.demo-warning | #f3deb6 | #332819 | 10.927:1
+dark | /blog/ | a.btn.btn--primary | #2B2F36 | #DCE1E9 | 10.233:1
+dark | /blog/ | .btn--primary:hover | #2B2F36 | #F1F3F6 | 12.090:1
+dark | /blog/ | .btn--primary:focus-visible | #2B2F36 | #F1F3F6 | 12.090:1
+light | / | aside.demo-warning | #49351b | #FFF4DA | 10.620:1
+light | / | a.btn.btn--primary.hero__primary | #fff | #2B2F36 | 13.439:1
+light | / | a.btn.btn--primary | #fff | #2B2F36 | 13.439:1
+light | / | .btn--primary:hover | #fff | #111111 | 18.883:1
+light | / | .btn--primary:focus-visible | #fff | #111111 | 18.883:1
+dark | / | aside.demo-warning | #f3deb6 | #332819 | 10.927:1
+dark | / | a.btn.btn--primary.hero__primary | #2B2F36 | #DCE1E9 | 10.233:1
+dark | / | a.btn.btn--primary | #2B2F36 | #DCE1E9 | 10.233:1
+dark | / | .btn--primary:hover | #2B2F36 | #F1F3F6 | 12.090:1
+dark | / | .btn--primary:focus-visible | #2B2F36 | #F1F3F6 | 12.090:1
 light | /notes/example-note/ | aside.demo-warning | #49351b | #FFF4DA | 10.620:1
 light | /notes/example-note/ | p.article-meta | #58666f | #F7F6F3 | 5.481:1
 light | /notes/example-note/ | time.notes-list__date | #58666f | #F7F6F3 | 5.481:1
 light | /notes/example-note/ | time | #58666f | #F7F6F3 | 5.481:1
+light | /notes/example-note/ | span.tag | #5A6168 | #E6E3DC | 4.899:1
 light | /notes/example-note/ | p | #25333b | #F7F6F3 | 12.029:1
 light | /notes/example-note/ | h2 | #25333b | #F7F6F3 | 12.029:1
 light | /notes/example-note/ | li | #25333b | #F7F6F3 | 12.029:1
-light | /notes/example-note/ | a | #3B5BDB | #F7F6F3 | 5.244:1
+light | /notes/example-note/ | a | #2B2F36 | #F7F6F3 | 12.435:1
 light | /notes/example-note/ | code | #25333b | #EDF2F0 | 11.490:1
 light | /notes/example-note/ | code.language-text | #25333b | #EDF2F0 | 11.490:1
-light | /notes/example-note/ | .article-body a:hover | #2F4AC0 | #F7F6F3 | 6.791:1
-dark | /notes/example-note/ | aside.demo-warning | #49351b | #FFF4DA | 10.620:1
+light | /notes/example-note/ | .article-body a:hover | #2B2F36 | #F7F6F3 | 12.435:1
+light | /notes/example-note/ | .article-body a:hover highlight | #2B2F36 | #EFCC97 | 8.774:1
+light | /notes/example-note/ | .article-body a:focus-visible | #2B2F36 | #F7F6F3 | 12.435:1
+light | /notes/example-note/ | .article-body a:focus-visible highlight | #2B2F36 | #EFCC97 | 8.774:1
+dark | /notes/example-note/ | aside.demo-warning | #f3deb6 | #332819 | 10.927:1
 dark | /notes/example-note/ | p.article-meta | #afb7c6 | #1C1E23 | 8.267:1
 dark | /notes/example-note/ | time.notes-list__date | #afb7c6 | #1C1E23 | 8.267:1
 dark | /notes/example-note/ | time | #afb7c6 | #1C1E23 | 8.267:1
+dark | /notes/example-note/ | span.tag | #C8CDD5 | #32353B | 7.699:1
 dark | /notes/example-note/ | p | #dce1e9 | #1C1E23 | 12.697:1
 dark | /notes/example-note/ | h2 | #dce1e9 | #1C1E23 | 12.697:1
 dark | /notes/example-note/ | li | #dce1e9 | #1C1E23 | 12.697:1
-dark | /notes/example-note/ | a | #91aaff | #1C1E23 | 7.462:1
+dark | /notes/example-note/ | a | #dce1e9 | #1C1E23 | 12.697:1
 dark | /notes/example-note/ | code | #dce1e9 | #252830 | 11.222:1
 dark | /notes/example-note/ | code.language-text | #dce1e9 | #252830 | 11.222:1
-dark | /notes/example-note/ | .article-body a:hover | #b1c2ff | #1C1E23 | 9.553:1
+dark | /notes/example-note/ | .article-body a:hover | #dce1e9 | #1C1E23 | 12.697:1
+dark | /notes/example-note/ | .article-body a:hover highlight | #dce1e9 | #5D4A30 | 6.388:1
+dark | /notes/example-note/ | .article-body a:focus-visible | #dce1e9 | #1C1E23 | 12.697:1
+dark | /notes/example-note/ | .article-body a:focus-visible highlight | #dce1e9 | #5D4A30 | 6.388:1
+light | /notes/ | aside.demo-warning | #49351b | #FFF4DA | 10.620:1
+dark | /notes/ | aside.demo-warning | #f3deb6 | #332819 | 10.927:1
 light | /projects/example-project/ | aside.demo-warning | #49351b | #FFF4DA | 10.620:1
 light | /projects/example-project/ | p.article-meta | #58666f | #F7F6F3 | 5.481:1
 light | /projects/example-project/ | time.notes-list__date | #58666f | #F7F6F3 | 5.481:1
 light | /projects/example-project/ | time | #58666f | #F7F6F3 | 5.481:1
+light | /projects/example-project/ | span.tag | #5A6168 | #E6E3DC | 4.899:1
 light | /projects/example-project/ | p | #25333b | #F7F6F3 | 12.029:1
 light | /projects/example-project/ | h2 | #25333b | #F7F6F3 | 12.029:1
-light | /projects/example-project/ | a | #3B5BDB | #F7F6F3 | 5.244:1
-light | /projects/example-project/ | .article-body a:hover | #2F4AC0 | #F7F6F3 | 6.791:1
-dark | /projects/example-project/ | aside.demo-warning | #49351b | #FFF4DA | 10.620:1
+light | /projects/example-project/ | a | #2B2F36 | #F7F6F3 | 12.435:1
+light | /projects/example-project/ | .article-body a:hover | #2B2F36 | #F7F6F3 | 12.435:1
+light | /projects/example-project/ | .article-body a:hover highlight | #2B2F36 | #EFCC97 | 8.774:1
+light | /projects/example-project/ | .article-body a:focus-visible | #2B2F36 | #F7F6F3 | 12.435:1
+light | /projects/example-project/ | .article-body a:focus-visible highlight | #2B2F36 | #EFCC97 | 8.774:1
+dark | /projects/example-project/ | aside.demo-warning | #f3deb6 | #332819 | 10.927:1
 dark | /projects/example-project/ | p.article-meta | #afb7c6 | #1C1E23 | 8.267:1
 dark | /projects/example-project/ | time.notes-list__date | #afb7c6 | #1C1E23 | 8.267:1
 dark | /projects/example-project/ | time | #afb7c6 | #1C1E23 | 8.267:1
+dark | /projects/example-project/ | span.tag | #C8CDD5 | #32353B | 7.699:1
 dark | /projects/example-project/ | p | #dce1e9 | #1C1E23 | 12.697:1
 dark | /projects/example-project/ | h2 | #dce1e9 | #1C1E23 | 12.697:1
-dark | /projects/example-project/ | a | #91aaff | #1C1E23 | 7.462:1
-dark | /projects/example-project/ | .article-body a:hover | #b1c2ff | #1C1E23 | 9.553:1
-PASS light minimum = 5.244:1 >= 4.5:1
-PASS dark minimum = 7.462:1 >= 4.5:1
+dark | /projects/example-project/ | a | #dce1e9 | #1C1E23 | 12.697:1
+dark | /projects/example-project/ | .article-body a:hover | #dce1e9 | #1C1E23 | 12.697:1
+dark | /projects/example-project/ | .article-body a:hover highlight | #dce1e9 | #5D4A30 | 6.388:1
+dark | /projects/example-project/ | .article-body a:focus-visible | #dce1e9 | #1C1E23 | 12.697:1
+dark | /projects/example-project/ | .article-body a:focus-visible highlight | #dce1e9 | #5D4A30 | 6.388:1
+light | /projects/ | aside.demo-warning | #49351b | #FFF4DA | 10.620:1
+dark | /projects/ | aside.demo-warning | #f3deb6 | #332819 | 10.927:1
+PASS light minimum = 4.899:1 >= 4.5:1
+PASS dark minimum = 5.151:1 >= 4.5:1
 PASS 102 accepted visual-critical style comparisons across two themes / 1440, 375, 320px.
 PASS original CSS and all inline JS/scene JSON bytes preserved.
-限制：沿用原檢查器的有限 CSS 層疊模型，非瀏覽器；未驗證繪製、動畫中間幀或實際操作觀感。
-原 design-check.py 與歷史結果保留；其目錄外備份查詢未執行。
+PASS ink/muted links and marker states, exact tags/sticky-note palette, demo-only decorations, reduced-motion transforms.
+限制：沿用原检查器的有限 CSS 层叠模型，非浏览器；未验证绘制、动画中间帧或实际操作观感。
+原 design-check.py 与历史结果保留；其目录外备份查询未执行。

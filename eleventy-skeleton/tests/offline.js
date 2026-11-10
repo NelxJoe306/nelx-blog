@@ -90,7 +90,22 @@ function verifyOutput(base, fixture = false) {
     if (name.endsWith('.css')) for (const ref of cssReferences(read(base, name))) resolve(base, name, ref, true);
     if (!name.endsWith('.html')) continue;
     const html = read(base, name);
-    assert.match(html, /DEMO／示例預覽/);
+    const markup = tags(html);
+    const countClass = value => markup.filter(tag => (tag.attrs.class || '').split(/\s+/).includes(value)).length;
+    const example = /<p class="article-meta">[^\n]*示例日期/.test(html);
+    const readingDemo = !fixture && name === 'blog/example-reading/index.html';
+    assert.equal(countClass('stamp'), Number(example), 'Only example details get a demo stamp: ' + name);
+    assert.equal(countClass('marker'), Number(readingDemo), 'Marker is limited to the reading demo: ' + name);
+    assert.equal(countClass('wavy-rule'), Number(readingDemo), 'Wave is limited to the reading demo: ' + name);
+    if (countClass('article-body')) {
+      assert.equal(countClass('tag-list'), 1);
+      assert.ok(countClass('tag') > 0);
+      assert.doesNotMatch(/<p class="article-meta">([^\n]*)<\/p>/.exec(html)[1], / \/ |class="tag"/);
+    } else assert.equal(countClass('tag'), 0, 'Tag capsules belong only in detail headers');
+    const brandHref = tags(html).find(tag => tag.name === 'a' && tag.attrs.class === 'nav__brand')?.attrs.href;
+    assert.equal(name === 'index.html' ? brandHref : resolve(base, name, brandHref),
+      name === 'index.html' ? '#top' : path.join(base, 'index.html'), `${name}: Logo must link to the top on home and to the existing root index.html elsewhere`);
+    assert.match(html, /DEMO／示例预览/);
     assert.match(html, /\[DEMO 示例\]/);
     for (const tag of tags(html)) {
       assert.notEqual(tag.name, 'base');
@@ -115,7 +130,7 @@ function verifyOutput(base, fixture = false) {
     'source_path', 'review_fields', 'date_source', '.verification/', 'content/blog/', ...(!fixture ? ['TEST FIXTURE ONLY'] : [])];
   for (const file of all) for (const canary of excluded) assert.ok(!fs.readFileSync(file).includes(Buffer.from(canary)), `${file} leaks ${canary}`);
   assert.match(read(base, 'rss.xml'), /DEMO／示例/);
-  assert.match(read(base, 'sitemap.xml'), /DEMO 示例預覽/);
+  assert.match(read(base, 'sitemap.xml'), /DEMO 示例预览/);
   return all.filter(file => file.endsWith('.html')).length;
 }
 
@@ -240,7 +255,15 @@ try {
   assert.deepEqual(snapshot(OUTPUT), first);
   assert.deepEqual(snapshot(HTTP), httpSnapshot);
   assert.deepEqual(Object.keys(first), Object.keys(httpSnapshot));
+  for (const file of ['styles.css', 'body.css']) assert.equal(read(OUTPUT, file), read(HTTP, file), 'Offline palette bytes must match HTTP output');
   for (const [file, hash] of Object.entries(first)) if (!/\.(html|css)$/.test(file)) assert.equal(hash, httpSnapshot[file], file);
+  const demoSources = /<p class="article-sources">[^\n]*<\/p>/.exec(read(HTTP, 'blog/example-reading/index.html'))?.[0];
+  assert.ok(demoSources, 'Demo must exercise sources in the offline build');
+  assert.ok(read(OUTPUT, 'blog/example-reading/index.html').includes(demoSources), 'Offline demo must retain the sources line and external URLs byte-for-byte');
+  for (const pattern of [/<div class="title-row">[^\n]*<\/div>/, /<svg class="wavy-rule"[^\n]*<\/svg>/, /<ul class="tag-list"[^\n]*<\/ul>/]) {
+    const fragment = pattern.exec(read(HTTP, 'blog/example-reading/index.html'))?.[0];
+    assert.ok(fragment && read(OUTPUT, 'blog/example-reading/index.html').includes(fragment), 'Offline title annotations, divider and tags must preserve exact HTTP markup');
+  }
   pass('two clean offline demo builds are byte-identical (17 files / 8 HTML); stale output removed; HTTP dist and copied assets/XML unchanged');
 
   const preferences = [{ saved: 'light', dark: true }, { saved: 'dark', dark: false }, { saved: 'invalid', dark: true },
@@ -277,6 +300,11 @@ try {
 
   const caseName = 'offline-public', root = makeCase(caseName), fixtureOutput = path.join(root, 'offline-dist');
   const older = path.join(root, 'content/blog/fixture-older.md');
+  const sourceLinks = [
+    { title: 'First & "source"', url: 'https://example.com/reference-one?value="<one>"&quote=\'yes\'#part' },
+    { title: 'Second source', url: 'http://example.com/reference-two?b=2&a=1' },
+  ];
+  fs.writeFileSync(older, fs.readFileSync(older, 'utf8').replace('\n---\n', `\nsources: ${JSON.stringify(sourceLinks)}\n---\n`));
   fs.appendFileSync(older, '\n[Home](/#about) [Recent](/#recent) [Category](/notes/#notes)\n\n![Local banner](/assets/sky.png)\n\n[External](https://www.wikipedia.org/wiki/Demo?x=1&y=2#part)\n\n```html\n<a href="/notes/">assets/sky.png {{ literal }}</a>\n```\n');
   for (const [slug, status, visibility, canary] of [
     ['review-only', 'review', 'public', 'OFFLINE_REVIEW_CANARY'], ['rejected-only', 'rejected', 'public', 'OFFLINE_REJECTED_CANARY'],
@@ -297,6 +325,10 @@ try {
   assert.ok(detail.includes('href="../../index.html#recent"'));
   assert.ok(detail.includes('href="../../notes/index.html#notes"'));
   assert.ok(detail.includes('https://www.wikipedia.org/wiki/Demo?x=1&amp;y=2#part'));
+  const sourcesLine = /<p class="article-sources">([^\n]*)<\/p>/.exec(detail)?.[1];
+  assert.ok(sourcesLine, 'Offline fixture must render its sources');
+  assert.equal(sourcesLine, '来源：<a href="https://example.com/reference-one?value=&quot;&lt;one&gt;&quot;&amp;quote=&#39;yes&#39;#part" target="_blank" rel="noopener noreferrer">First &amp; &quot;source&quot;</a>、<a href="http://example.com/reference-two?b=2&amp;a=1" target="_blank" rel="noopener noreferrer">Second source</a>');
+  assert.deepEqual(tags(sourcesLine).filter(tag => tag.name === 'a').map(tag => tag.attrs), sourceLinks.map(source => ({ href: source.url, target: '_blank', rel: 'noopener noreferrer' })), 'Offline sources must retain original external URLs, queries, fragments and target/rel');
   for (const type of ['blog', 'notes', 'projects']) {
     const slug = type === 'blog' ? 'fixture-older' : type === 'notes' ? 'fixture-note' : 'fixture-project';
     assert.ok(read(fixtureOutput, `${type}/index.html`).includes(`href="${slug}/index.html"`));

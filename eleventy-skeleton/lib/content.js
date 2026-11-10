@@ -40,12 +40,17 @@ function isoDate(value, context, field) {
   return parsed;
 }
 
-// No DNS/network requests. Conservatively disallow IP literals, intranet names,
-// credentials and reserved local suffixes. This checks URL syntax, not provenance.
-function publicURL(value, context, placeholder = false) {
+function httpURL(value, context) {
   if (typeof value !== 'string' || !/^https?:\/\//i.test(value) || /[\s\u0000-\u001f\u007f\\]/.test(value)) fail(context, 'URL must be an absolute public HTTP(S) URL');
   let url;
   try { url = new URL(value); } catch { fail(context, 'URL must be an absolute public HTTP(S) URL'); }
+  return url;
+}
+
+// No DNS/network requests. Conservatively disallow IP literals, intranet names,
+// credentials and reserved local suffixes. This checks URL syntax, not provenance.
+function publicURL(value, context, placeholder = false) {
+  const url = httpURL(value, context);
   const host = url.hostname.toLowerCase();
   const reserved = /(?:^|\.)(?:localhost|local|internal|intranet|private|corp|lan|home|onion|test|invalid|example|arpa)$/;
   const domain = /^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/;
@@ -92,13 +97,23 @@ function readRecord(filename, type) {
   for (const field of ['title', 'summary']) text(data[field], context, field, field === 'title' ? 160 : 500);
   if (!Array.isArray(data.tags) || data.tags.length > 20 || new Set(data.tags).size !== data.tags.length) fail(context, 'tags must be a unique string array (max 20)');
   for (const tag of data.tags) text(tag, context, 'tag', 40);
-  if (typeof data.lang !== 'string' || !/^[a-z]{2,3}(?:-[A-Za-z0-9]{2,8})*$/.test(data.lang)) fail(context, 'lang must be a language tag such as zh-Hant or en');
+  if (typeof data.lang !== 'string' || !/^[a-z]{2,3}(?:-[A-Za-z0-9]{2,8})*$/.test(data.lang)) fail(context, 'lang must be a language tag such as zh-Hans or en');
   if (!STATUS.includes(data.status)) fail(context, 'invalid status');
   if (!['public', 'private'].includes(data.visibility)) fail(context, 'visibility must be public or private');
   const published = isoDate(data.published_at, context, 'published_at');
   const updated = isoDate(data.updated_at, context, 'updated_at');
   if (updated < published) fail(context, 'updated_at cannot precede published_at');
   if (Object.hasOwn(data, 'source_url')) publicURL(data.source_url, context);
+  if (Object.hasOwn(data, 'sources')) {
+    const sourceContext = `${path.relative(ROOT, filename)} sources`;
+    if (!Array.isArray(data.sources)) fail(sourceContext, 'must be a list of {title, url}');
+    data.sources.forEach((source, index) => {
+      const itemContext = `${sourceContext}[${index}]`;
+      if (!source || typeof source !== 'object' || Array.isArray(source)) fail(itemContext, 'must be a mapping with title and url');
+      if (typeof source.title !== 'string' || !source.title.trim()) fail(itemContext, 'title must be a nonempty string');
+      httpURL(source.url, `${itemContext}.url`);
+    });
+  }
   return { data, body: parsed.content, context, published };
 }
 
@@ -154,7 +169,7 @@ function renderBody(body, entry, targets, routes, assets, links) {
       const open = state.push('link_open', 'a', 1);
       open.attrSet('href', target.url);
       const label = state.push('text', '', 0);
-      label.content = (embed ? '參照：' : '') + (alias.length ? alias.join('|') : target.title);
+      label.content = (embed ? '参照：' : '') + (alias.length ? alias.join('|') : target.title);
       state.push('link_close', 'a', -1);
     }
     state.pos = end + 2;
@@ -203,6 +218,7 @@ function loadSite() {
     id: data.id, type: data.type, title: data.title, slug: data.slug, summary: data.summary,
     tags: Object.freeze([...data.tags]), lang: data.lang, published_at: data.published_at, updated_at: data.updated_at,
     ...(data.source_url ? { source_url: publicURL(data.source_url, `${data.type}/${data.slug}`).href } : {}),
+    ...(data.sources ? { sources: Object.freeze(data.sources.map(({ title, url }) => Object.freeze({ title, url }))) } : {}),
     url: `/${data.type}/${data.slug}/`, example: data.status === 'demo',
   }));
   const routes = new Set([...BASE_ROUTES, ...entries.map(e => e.url)]), assets = assetPaths();
