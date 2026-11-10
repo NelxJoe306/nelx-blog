@@ -2,6 +2,46 @@
 命令：npm test；取用实际输出 DOM、CSS 层叠与透明色合成；无构建时间戳。
 涵盖正文、标题、链接 hover/focus 及荧光笔底、便利贴、标签、主按钮、代码、表格、日期、来源与 demo 提醒。
 theme | route | element | foreground | background | contrast
+light | /blog/ai-critical-thinking/ | aside.demo-warning | #49351b | #FFF4DA | 10.620:1
+light | /blog/ai-critical-thinking/ | p.article-meta | #58666f | #F7F6F3 | 5.481:1
+light | /blog/ai-critical-thinking/ | time.notes-list__date | #58666f | #F7F6F3 | 5.481:1
+light | /blog/ai-critical-thinking/ | time | #58666f | #F7F6F3 | 5.481:1
+light | /blog/ai-critical-thinking/ | p.article-sources | #58666f | #F7F6F3 | 5.481:1
+light | /blog/ai-critical-thinking/ | a | #58666f | #F7F6F3 | 5.481:1
+light | /blog/ai-critical-thinking/ | span.tag | #5A6168 | #E6E3DC | 4.899:1
+light | /blog/ai-critical-thinking/ | p | #25333b | #F7F6F3 | 12.029:1
+light | /blog/ai-critical-thinking/ | a | #2B2F36 | #F7F6F3 | 12.435:1
+light | /blog/ai-critical-thinking/ | strong | #25333b | #F7F6F3 | 12.029:1
+light | /blog/ai-critical-thinking/ | li | #25333b | #F7F6F3 | 12.029:1
+light | /blog/ai-critical-thinking/ | h2 | #25333b | #F7F6F3 | 12.029:1
+light | /blog/ai-critical-thinking/ | .article-body a:hover | #2B2F36 | #F7F6F3 | 12.435:1
+light | /blog/ai-critical-thinking/ | .article-body a:hover highlight | #2B2F36 | #EFCC97 | 8.774:1
+light | /blog/ai-critical-thinking/ | .article-body a:focus-visible | #2B2F36 | #F7F6F3 | 12.435:1
+light | /blog/ai-critical-thinking/ | .article-body a:focus-visible highlight | #2B2F36 | #EFCC97 | 8.774:1
+light | /blog/ai-critical-thinking/ | .article-sources a:hover | #25333b | #F7F6F3 | 12.029:1
+light | /blog/ai-critical-thinking/ | .article-sources a:hover highlight | #25333b | #EFCC97 | 8.487:1
+light | /blog/ai-critical-thinking/ | .article-sources a:focus-visible | #25333b | #F7F6F3 | 12.029:1
+light | /blog/ai-critical-thinking/ | .article-sources a:focus-visible highlight | #25333b | #EFCC97 | 8.487:1
+dark | /blog/ai-critical-thinking/ | aside.demo-warning | #f3deb6 | #332819 | 10.927:1
+dark | /blog/ai-critical-thinking/ | p.article-meta | #afb7c6 | #1C1E23 | 8.267:1
+dark | /blog/ai-critical-thinking/ | time.notes-list__date | #afb7c6 | #1C1E23 | 8.267:1
+dark | /blog/ai-critical-thinking/ | time | #afb7c6 | #1C1E23 | 8.267:1
+dark | /blog/ai-critical-thinking/ | p.article-sources | #afb7c6 | #1C1E23 | 8.267:1
+dark | /blog/ai-critical-thinking/ | a | #afb7c6 | #1C1E23 | 8.267:1
+dark | /blog/ai-critical-thinking/ | span.tag | #C8CDD5 | #32353B | 7.699:1
+dark | /blog/ai-critical-thinking/ | p | #dce1e9 | #1C1E23 | 12.697:1
+dark | /blog/ai-critical-thinking/ | a | #dce1e9 | #1C1E23 | 12.697:1
+dark | /blog/ai-critical-thinking/ | strong | #dce1e9 | #1C1E23 | 12.697:1
+dark | /blog/ai-critical-thinking/ | li | #dce1e9 | #1C1E23 | 12.697:1
+dark | /blog/ai-critical-thinking/ | h2 | #dce1e9 | #1C1E23 | 12.697:1
+dark | /blog/ai-critical-thinking/ | .article-body a:hover | #dce1e9 | #1C1E23 | 12.697:1
+dark | /blog/ai-critical-thinking/ | .article-body a:hover highlight | #dce1e9 | #5D4A30 | 6.388:1
+dark | /blog/ai-critical-thinking/ | .article-body a:focus-visible | #dce1e9 | #1C1E23 | 12.697:1
+dark | /blog/ai-critical-thinking/ | .article-body a:focus-visible highlight | #dce1e9 | #5D4A30 | 6.388:1
+dark | /blog/ai-critical-thinking/ | .article-sources a:hover | #dce1e9 | #1C1E23 | 12.697:1
+dark | /blog/ai-critical-thinking/ | .article-sources a:hover highlight | #dce1e9 | #5D4A30 | 6.388:1
+dark | /blog/ai-critical-thinking/ | .article-sources a:focus-visible | #dce1e9 | #1C1E23 | 12.697:1
+dark | /blog/ai-critical-thinking/ | .article-sources a:focus-visible highlight | #dce1e9 | #5D4A30 | 6.388:1
 light | /blog/example-reading/ | aside.demo-warning | #49351b | #FFF4DA | 10.620:1
 light | /blog/example-reading/ | p.article-meta | #58666f | #F7F6F3 | 5.481:1
 light | /blog/example-reading/ | time.notes-list__date | #58666f | #F7F6F3 | 5.481:1
@@ -142,6 +182,46 @@ dark | /notes/example-note/ | .article-body a:focus-visible | #dce1e9 | #1C1E23 
 dark | /notes/example-note/ | .article-body a:focus-visible highlight | #dce1e9 | #5D4A30 | 6.388:1
 light | /notes/ | aside.demo-warning | #49351b | #FFF4DA | 10.620:1
 dark | /notes/ | aside.demo-warning | #f3deb6 | #332819 | 10.927:1
+light | /notes/workflow-for-ai-coding/ | aside.demo-warning | #49351b | #FFF4DA | 10.620:1
+light | /notes/workflow-for-ai-coding/ | p.article-meta | #58666f | #F7F6F3 | 5.481:1
+light | /notes/workflow-for-ai-coding/ | time.notes-list__date | #58666f | #F7F6F3 | 5.481:1
+light | /notes/workflow-for-ai-coding/ | time | #58666f | #F7F6F3 | 5.481:1
+light | /notes/workflow-for-ai-coding/ | p.article-sources | #58666f | #F7F6F3 | 5.481:1
+light | /notes/workflow-for-ai-coding/ | a | #58666f | #F7F6F3 | 5.481:1
+light | /notes/workflow-for-ai-coding/ | span.tag | #5A6168 | #E6E3DC | 4.899:1
+light | /notes/workflow-for-ai-coding/ | p | #25333b | #F7F6F3 | 12.029:1
+light | /notes/workflow-for-ai-coding/ | a | #2B2F36 | #F7F6F3 | 12.435:1
+light | /notes/workflow-for-ai-coding/ | h2 | #25333b | #F7F6F3 | 12.029:1
+light | /notes/workflow-for-ai-coding/ | h3 | #25333b | #F7F6F3 | 12.029:1
+light | /notes/workflow-for-ai-coding/ | code | #25333b | #EDF2F0 | 11.490:1
+light | /notes/workflow-for-ai-coding/ | .article-body a:hover | #2B2F36 | #F7F6F3 | 12.435:1
+light | /notes/workflow-for-ai-coding/ | .article-body a:hover highlight | #2B2F36 | #EFCC97 | 8.774:1
+light | /notes/workflow-for-ai-coding/ | .article-body a:focus-visible | #2B2F36 | #F7F6F3 | 12.435:1
+light | /notes/workflow-for-ai-coding/ | .article-body a:focus-visible highlight | #2B2F36 | #EFCC97 | 8.774:1
+light | /notes/workflow-for-ai-coding/ | .article-sources a:hover | #25333b | #F7F6F3 | 12.029:1
+light | /notes/workflow-for-ai-coding/ | .article-sources a:hover highlight | #25333b | #EFCC97 | 8.487:1
+light | /notes/workflow-for-ai-coding/ | .article-sources a:focus-visible | #25333b | #F7F6F3 | 12.029:1
+light | /notes/workflow-for-ai-coding/ | .article-sources a:focus-visible highlight | #25333b | #EFCC97 | 8.487:1
+dark | /notes/workflow-for-ai-coding/ | aside.demo-warning | #f3deb6 | #332819 | 10.927:1
+dark | /notes/workflow-for-ai-coding/ | p.article-meta | #afb7c6 | #1C1E23 | 8.267:1
+dark | /notes/workflow-for-ai-coding/ | time.notes-list__date | #afb7c6 | #1C1E23 | 8.267:1
+dark | /notes/workflow-for-ai-coding/ | time | #afb7c6 | #1C1E23 | 8.267:1
+dark | /notes/workflow-for-ai-coding/ | p.article-sources | #afb7c6 | #1C1E23 | 8.267:1
+dark | /notes/workflow-for-ai-coding/ | a | #afb7c6 | #1C1E23 | 8.267:1
+dark | /notes/workflow-for-ai-coding/ | span.tag | #C8CDD5 | #32353B | 7.699:1
+dark | /notes/workflow-for-ai-coding/ | p | #dce1e9 | #1C1E23 | 12.697:1
+dark | /notes/workflow-for-ai-coding/ | a | #dce1e9 | #1C1E23 | 12.697:1
+dark | /notes/workflow-for-ai-coding/ | h2 | #dce1e9 | #1C1E23 | 12.697:1
+dark | /notes/workflow-for-ai-coding/ | h3 | #dce1e9 | #1C1E23 | 12.697:1
+dark | /notes/workflow-for-ai-coding/ | code | #dce1e9 | #252830 | 11.222:1
+dark | /notes/workflow-for-ai-coding/ | .article-body a:hover | #dce1e9 | #1C1E23 | 12.697:1
+dark | /notes/workflow-for-ai-coding/ | .article-body a:hover highlight | #dce1e9 | #5D4A30 | 6.388:1
+dark | /notes/workflow-for-ai-coding/ | .article-body a:focus-visible | #dce1e9 | #1C1E23 | 12.697:1
+dark | /notes/workflow-for-ai-coding/ | .article-body a:focus-visible highlight | #dce1e9 | #5D4A30 | 6.388:1
+dark | /notes/workflow-for-ai-coding/ | .article-sources a:hover | #dce1e9 | #1C1E23 | 12.697:1
+dark | /notes/workflow-for-ai-coding/ | .article-sources a:hover highlight | #dce1e9 | #5D4A30 | 6.388:1
+dark | /notes/workflow-for-ai-coding/ | .article-sources a:focus-visible | #dce1e9 | #1C1E23 | 12.697:1
+dark | /notes/workflow-for-ai-coding/ | .article-sources a:focus-visible highlight | #dce1e9 | #5D4A30 | 6.388:1
 light | /projects/example-project/ | aside.demo-warning | #49351b | #FFF4DA | 10.620:1
 light | /projects/example-project/ | p.article-meta | #58666f | #F7F6F3 | 5.481:1
 light | /projects/example-project/ | time.notes-list__date | #58666f | #F7F6F3 | 5.481:1

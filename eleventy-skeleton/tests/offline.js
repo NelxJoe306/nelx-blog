@@ -250,7 +250,8 @@ try {
   fs.mkdirSync(OUTPUT, { recursive: true }); fs.writeFileSync(path.join(OUTPUT, 'stale-private.html'), 'STALE_PRIVATE_CANARY_OFFLINE');
   command(['--offline'], { DEMO_MODE: '0' });
   const first = snapshot(OUTPUT);
-  assert.equal(verifyOutput(OUTPUT), 8);
+  assert.equal(verifyOutput(OUTPUT), 10);
+  assert.equal(Object.keys(first).length, 19);
   command(['--offline']);
   assert.deepEqual(snapshot(OUTPUT), first);
   assert.deepEqual(snapshot(HTTP), httpSnapshot);
@@ -264,7 +265,7 @@ try {
     const fragment = pattern.exec(read(HTTP, 'blog/example-reading/index.html'))?.[0];
     assert.ok(fragment && read(OUTPUT, 'blog/example-reading/index.html').includes(fragment), 'Offline title annotations, divider and tags must preserve exact HTTP markup');
   }
-  pass('two clean offline demo builds are byte-identical (17 files / 8 HTML); stale output removed; HTTP dist and copied assets/XML unchanged');
+  pass('two clean offline demo builds are byte-identical (19 files / 10 HTML); stale output removed; HTTP dist and copied assets/XML unchanged');
 
   const preferences = [{ saved: 'light', dark: true }, { saved: 'dark', dark: false }, { saved: 'invalid', dark: true },
     { saved: null, dark: false }, { throws: true, dark: false }, { throws: true, dark: true }, { getterThrows: true, dark: true }];
@@ -379,8 +380,23 @@ try {
   assert.deepEqual(snapshot(path.join(ROOT, 'src')), sourceTemplates);
   assert.deepEqual(snapshot(path.join(ROOT, 'assets')), sourceAssets);
   for (const [file, bytes] of Object.entries(protectedFiles)) assert.deepEqual(fs.readFileSync(path.join(ROOT, file)), bytes);
-  for (const file of files(path.join(ROOT, 'content'))) assert.match(fs.readFileSync(file, 'utf8'), /^status: demo$/m);
-  pass('original root files/assets/templates/loader/settings and all demo source statuses preserved; final dist is HTTP demo and offline-dist is standalone demo');
+  const contentRoot = path.join(ROOT, 'content');
+  const demoSourceFiles = ['blog/example-reading.md', 'blog/example-workflow.md', 'notes/example-note.md', 'projects/example-project.md'];
+  const importedSourceFiles = ['blog/ai-critical-thinking.md', 'notes/workflow-for-ai-coding.md'];
+  const contentNames = files(contentRoot).map(file => path.relative(contentRoot, file).split(path.sep).join('/')).sort();
+  assert.deepEqual(contentNames, [...demoSourceFiles, ...importedSourceFiles].sort());
+  for (const name of demoSourceFiles) {
+    const text = fs.readFileSync(path.join(contentRoot, name), 'utf8');
+    assert.match(text, /^status: demo$/m, name + ' must remain a demo example source');
+    assert.match(text, /^visibility: public$/m);
+  }
+  for (const name of importedSourceFiles) {
+    const text = fs.readFileSync(path.join(contentRoot, name), 'utf8');
+    assert.match(text, /^status: approved$/m, name + ' must remain an approved imported article');
+    assert.match(text, /^visibility: public$/m);
+    assert.doesNotMatch(text, /^status: (?:demo|candidate)$/m);
+  }
+  pass('original root files/assets/templates/loader/settings and demo/approved source statuses preserved; final dist is HTTP demo and offline-dist is standalone demo');
   console.log(`PASS ${groups} offline behavior groups; ${references} resolved references; ${runtimeCases} Node runtime cases. No browser rendering/interaction tested.`);
 } catch (error) {
   console.error(error.stack || error.message);

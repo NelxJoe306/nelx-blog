@@ -101,16 +101,31 @@ try {
   const prodBytes = bytes(production);
   assert.ok(!prodBytes.includes('示例：'), 'Production must not select examples');
   undecorated(production);
-  assert.equal(Object.keys(prod).filter(name => name.endsWith('.html')).length, 4);
-  for (const type of ['blog', 'notes', 'projects']) assert.match(read(production, `${type}/index.html`), /尚无已核准的公开内容/);
-  const emptyRecent = recentSection(read(production, 'index.html'));
-  assert.match(emptyRecent, /尚无已核准的公开内容/);
-  assert.doesNotMatch(emptyRecent, /<(?:li|a|time)\b/);
-  assert.ok(!read(production, 'rss.xml').includes('<item>'));
+  assert.equal(Object.keys(prod).filter(name => name.endsWith('.html')).length, 6);
+  assert.ok(prod['blog/ai-critical-thinking/index.html']);
+  assert.ok(prod['notes/workflow-for-ai-coding/index.html']);
+  for (const unpublished of ['blog/example-workflow/index.html', 'blog/example-reading/index.html', 'notes/example-note/index.html', 'projects/example-project/index.html']) {
+    assert.ok(!prod[unpublished], 'Demo examples must stay out of production: ' + unpublished);
+  }
+  assert.match(read(production, 'blog/index.html'), /href="\/blog\/ai-critical-thinking\/"/);
+  assert.doesNotMatch(read(production, 'blog/index.html'), /尚无已核准的公开内容|example-workflow|example-reading/);
+  assert.match(read(production, 'notes/index.html'), /href="\/notes\/workflow-for-ai-coding\/"/);
+  assert.doesNotMatch(read(production, 'notes/index.html'), /尚无已核准的公开内容|example-note/);
+  assert.match(read(production, 'projects/index.html'), /尚无已核准的公开内容/);
+  const productionRecent = recentSection(read(production, 'index.html'));
+  assert.deepEqual(hrefs(productionRecent), ['/blog/ai-critical-thinking/', '/notes/workflow-for-ai-coding/']);
+  assert.doesNotMatch(productionRecent, /尚无已核准的公开内容|示例日期|example-/);
+  const productionRss = read(production, 'rss.xml');
+  assert.match(productionRss, /<item>/);
+  assert.match(productionRss, /\/blog\/ai-critical-thinking\//);
+  assert.match(productionRss, /\/notes\/workflow-for-ai-coding\//);
+  assert.doesNotMatch(productionRss, /example-workflow|example-reading|example-note|example-project|示例：/);
+  assert.ok(read(production, 'blog/ai-critical-thinking/index.html').includes('<p class="article-sources">来源：<a href="https://x.com/addyosmani/status/2117512471930167377" target="_blank" rel="noopener noreferrer">Addy Osmani 原帖</a></p>'));
+  assert.ok(read(production, 'notes/workflow-for-ai-coding/index.html').includes('<p class="article-sources">来源：<a href="https://www.youtube.com/watch?v=-QFHIoCo-Ko" target="_blank" rel="noopener noreferrer">Matt Pocock 工作坊录像 (YouTube)</a>、<a href="https://ai.engineer/talks/-QFHIoCo-Ko-ai-coding-workflow" target="_blank" rel="noopener noreferrer">AI Engineer 官方页面</a>、<a href="https://www.aihero.dev/skills-setup-matt-pocock-skills" target="_blank" rel="noopener noreferrer">Matt Pocock《The /setup-matt-pocock-skills Skill》(AI Hero)</a>、<a href="https://github.com/mattpocock/skills" target="_blank" rel="noopener noreferrer">mattpocock/skills (GitHub)</a></p>'));
   verifyLinks(production);
   command('npm', ['run', 'build']);
   assert.deepEqual(snapshot(production), prod);
-  pass('two clean production builds are byte-identical; example records stay unpublished and lists/feed are empty');
+  pass('two clean production builds are byte-identical; approved articles appear in lists, details, recent and RSS with sources; demo examples stay unpublished and Projects remains empty');
 
   command('npm', ['run', 'build:demo']);
   const demo = snapshot(production);
@@ -118,13 +133,23 @@ try {
   assert.ok(home.indexOf('href="/blog/example-workflow/"') < home.indexOf('href="/blog/example-reading/"'));
   assert.ok(home.includes('href="/blog/example-reading/"'));
   const demoRecent = recentSection(home);
-  assert.deepEqual(hrefs(demoRecent), ['/blog/example-workflow/', '/notes/example-note/', '/blog/example-reading/']);
+  assert.deepEqual(hrefs(demoRecent), [
+    '/blog/ai-critical-thinking/',
+    '/blog/example-workflow/',
+    '/notes/example-note/',
+    '/blog/example-reading/',
+    '/notes/workflow-for-ai-coding/',
+  ]);
   const demoRows = [...demoRecent.matchAll(/<li>([\s\S]*?)<\/li>/g)].map(match => match[1]);
-  for (const [i, [type, date]] of [
-    ['Blog', '2026-11-01'], ['Notes', '2026-10-30T10:00:00+08:00'], ['Blog', '2026-10-28T09:00:00+08:00'],
+  for (const [i, [type, date, example]] of [
+    ['Blog', '2026-11-04', false],
+    ['Blog', '2026-11-01', true],
+    ['Notes', '2026-10-30T10:00:00+08:00', true],
+    ['Blog', '2026-10-28T09:00:00+08:00', true],
+    ['Notes', '2026-08-07', false],
   ].entries()) {
     assert.ok(demoRows[i].includes(`<span class="plain-list__meta">${type}</span>`));
-    assert.ok(demoRows[i].includes(`datetime="${date}">${date.slice(0, 10)}（示例日期）</time>`));
+    assert.ok(demoRows[i].includes(`datetime="${date}">${date.slice(0, 10)}${example ? '（示例日期）' : ''}</time>`));
   }
   for (const file of paths(production).filter(file => file.endsWith('.html'))) {
     const html = fs.readFileSync(file, 'utf8');
@@ -142,8 +167,8 @@ try {
   assert.doesNotMatch(/<p class="article-meta">([^\n]*)<\/p>/.exec(demoSources)[1], / \/ |class="tag"/);
   for (const file of paths(production).filter(file => file.endsWith('.html'))) {
     const html = fs.readFileSync(file, 'utf8');
-    const detail = /class="article-body"/.test(html);
-    assert.equal((html.match(/class="stamp"/g) || []).length, Number(detail));
+    const example = /<p class="article-meta">[^\n]*示例日期/.test(html);
+    assert.equal((html.match(/class="stamp"/g) || []).length, Number(example), 'Only demo example details get a stamp: ' + file);
     if (file !== path.join(production, 'blog/example-reading/index.html')) assert.doesNotMatch(html, /class="(?:marker|marker__stroke|wavy-rule)"/);
   }
   assert.ok(demoSources.includes('<p class="article-sources">来源：<a href="https://example.com/reference-one" target="_blank" rel="noopener noreferrer">示例参考一</a>、<a href="https://example.com/reference-two" target="_blank" rel="noopener noreferrer">示例参考二</a></p>'));
