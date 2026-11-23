@@ -47,6 +47,10 @@ function recentSection(html) {
   return section[1];
 }
 function hrefs(html) { return [...html.matchAll(/<a\b[^>]*\bhref="([^"]+)"/g)].map(match => match[1]); }
+function zhDate(iso) {
+  const [year, month, day] = String(iso).slice(0, 10).split('-').map(Number);
+  return `${year}年${month}月${day}日`;
+}
 function undecorated(base) {
   for (const file of paths(base).filter(file => file.endsWith('.html'))) {
     assert.doesNotMatch(fs.readFileSync(file, 'utf8'), /class="(?:stamp|marker|marker__text|marker__stroke|wavy-rule)"/, 'Production/approved details must omit demo decorations: ' + file);
@@ -101,24 +105,51 @@ try {
   const prodBytes = bytes(production);
   assert.ok(!prodBytes.includes('示例：'), 'Production must not select examples');
   undecorated(production);
-  assert.equal(Object.keys(prod).filter(name => name.endsWith('.html')).length, 6);
-  assert.ok(prod['blog/ai-critical-thinking/index.html']);
-  assert.ok(prod['notes/workflow-for-ai-coding/index.html']);
+  assert.equal(Object.keys(prod).filter(name => name.endsWith('.html')).length, 16);
+  const productionPages = [
+    'blog/ai-critical-thinking/index.html',
+    'blog/agent-trajectory-data/index.html',
+    'blog/fragmented-learning/index.html',
+    'notes/workflow-for-ai-coding/index.html',
+    'notes/agent-tools-and-verification/index.html',
+    'notes/wwdc26-design-principles/index.html',
+    'notes/tau-agent-architecture/index.html',
+    'notes/tau-agent-loop/index.html',
+    'notes/tau-agent-session/index.html',
+    'notes/tau-agent-network/index.html',
+    'notes/tau-agent-tools/index.html',
+    'notes/tau-agent-safeguards/index.html',
+  ];
+  for (const page of productionPages) assert.ok(prod[page], 'Production must include ' + page);
   for (const unpublished of ['blog/example-workflow/index.html', 'blog/example-reading/index.html', 'notes/example-note/index.html', 'projects/example-project/index.html']) {
     assert.ok(!prod[unpublished], 'Demo examples must stay out of production: ' + unpublished);
   }
   assert.match(read(production, 'blog/index.html'), /href="\/blog\/ai-critical-thinking\/"/);
+  assert.match(read(production, 'blog/index.html'), /href="\/blog\/agent-trajectory-data\/"/);
+  assert.match(read(production, 'blog/index.html'), /href="\/blog\/fragmented-learning\/"/);
   assert.doesNotMatch(read(production, 'blog/index.html'), /尚无已核准的公开内容|example-workflow|example-reading/);
   assert.match(read(production, 'notes/index.html'), /href="\/notes\/workflow-for-ai-coding\/"/);
+  assert.match(read(production, 'notes/index.html'), /href="\/notes\/tau-agent-architecture\/"/);
   assert.doesNotMatch(read(production, 'notes/index.html'), /尚无已核准的公开内容|example-note/);
   assert.match(read(production, 'projects/index.html'), /尚无已核准的公开内容/);
   const productionRecent = recentSection(read(production, 'index.html'));
-  assert.deepEqual(hrefs(productionRecent), ['/blog/ai-critical-thinking/', '/notes/workflow-for-ai-coding/']);
+  assert.deepEqual(hrefs(productionRecent), [
+    '/blog/agent-trajectory-data/',
+    '/blog/fragmented-learning/',
+    '/blog/ai-critical-thinking/',
+    '/notes/agent-tools-and-verification/',
+    '/notes/wwdc26-design-principles/',
+    '/notes/tau-agent-architecture/',
+  ]);
   assert.doesNotMatch(productionRecent, /尚无已核准的公开内容|示例日期|example-/);
   const productionRss = read(production, 'rss.xml');
   assert.match(productionRss, /<item>/);
-  assert.match(productionRss, /\/blog\/ai-critical-thinking\//);
-  assert.match(productionRss, /\/notes\/workflow-for-ai-coding\//);
+  for (const slug of [
+    '/blog/ai-critical-thinking/', '/blog/agent-trajectory-data/', '/blog/fragmented-learning/',
+    '/notes/workflow-for-ai-coding/', '/notes/agent-tools-and-verification/', '/notes/wwdc26-design-principles/',
+    '/notes/tau-agent-architecture/', '/notes/tau-agent-loop/', '/notes/tau-agent-session/',
+    '/notes/tau-agent-network/', '/notes/tau-agent-tools/', '/notes/tau-agent-safeguards/',
+  ]) assert.match(productionRss, new RegExp(slug.replaceAll('/', '\\/')));
   assert.doesNotMatch(productionRss, /example-workflow|example-reading|example-note|example-project|示例：/);
   assert.ok(read(production, 'blog/ai-critical-thinking/index.html').includes('<p class="article-sources">来源：<a href="https://x.com/addyosmani/status/2117512471930167377" target="_blank" rel="noopener noreferrer">Addy Osmani 原帖</a></p>'));
   assert.ok(read(production, 'notes/workflow-for-ai-coding/index.html').includes('<p class="article-sources">来源：<a href="https://www.youtube.com/watch?v=-QFHIoCo-Ko" target="_blank" rel="noopener noreferrer">Matt Pocock 工作坊录像 (YouTube)</a>、<a href="https://ai.engineer/talks/-QFHIoCo-Ko-ai-coding-workflow" target="_blank" rel="noopener noreferrer">AI Engineer 官方页面</a>、<a href="https://www.aihero.dev/skills-setup-matt-pocock-skills" target="_blank" rel="noopener noreferrer">Matt Pocock《The /setup-matt-pocock-skills Skill》(AI Hero)</a>、<a href="https://github.com/mattpocock/skills" target="_blank" rel="noopener noreferrer">mattpocock/skills (GitHub)</a></p>'));
@@ -134,22 +165,26 @@ try {
   assert.ok(home.includes('href="/blog/example-reading/"'));
   const demoRecent = recentSection(home);
   assert.deepEqual(hrefs(demoRecent), [
+    '/blog/agent-trajectory-data/',
+    '/blog/fragmented-learning/',
     '/blog/ai-critical-thinking/',
     '/blog/example-workflow/',
     '/notes/example-note/',
     '/blog/example-reading/',
-    '/notes/workflow-for-ai-coding/',
   ]);
   const demoRows = [...demoRecent.matchAll(/<li>([\s\S]*?)<\/li>/g)].map(match => match[1]);
-  for (const [i, [type, date, example]] of [
-    ['Blog', '2026-11-04', false],
-    ['Blog', '2026-11-01', true],
-    ['Notes', '2026-10-30T10:00:00+08:00', true],
-    ['Blog', '2026-10-28T09:00:00+08:00', true],
-    ['Notes', '2026-08-07', false],
+  for (const [i, [date, example]] of [
+    ['2026-11-15', false],
+    ['2026-11-15', false],
+    ['2026-11-04', false],
+    ['2026-11-01', true],
+    ['2026-10-30T10:00:00+08:00', true],
+    ['2026-10-28T09:00:00+08:00', true],
   ].entries()) {
-    assert.ok(demoRows[i].includes(`<span class="plain-list__meta">${type}</span>`));
-    assert.ok(demoRows[i].includes(`datetime="${date}">${date.slice(0, 10)}${example ? '（示例日期）' : ''}</time>`));
+    assert.ok(demoRows[i].includes('class="list-row"') || demoRows[i].includes('class="list-row '));
+    assert.doesNotMatch(demoRows[i], /plain-list__meta|阅读文章|link-arrow/);
+    assert.ok(demoRows[i].includes(`datetime="${date}">${zhDate(date)}${example ? '（示例日期）' : ''}</time>`));
+    assert.ok(demoRows[i].includes('list-row__arrow'));
   }
   for (const file of paths(production).filter(file => file.endsWith('.html'))) {
     const html = fs.readFileSync(file, 'utf8');
@@ -266,7 +301,7 @@ try {
     '/notes/fixture-note/', '/blog/fixture-newer/', '/blog/fixture-older/',
     '/notes/recent-1/', '/notes/recent-2/', '/notes/recent-3/',
   ], 'Recent must take six Blog/Notes entries in global published-at timestamp order');
-  assert.ok(recent.includes(`datetime="${latestNote}">2025-12-31</time>`));
+  assert.ok(recent.includes(`datetime="${latestNote}">2025年12月31日</time>`));
   assert.match(recent, /&amp; &lt;safe&gt;/);
   assert.doesNotMatch(recent, /示例日期|Projects|private-canary|draft-canary|recent-draft/);
   const recentBytes = bytes(recentFixture);
@@ -274,7 +309,7 @@ try {
     assert.ok(!recentBytes.includes(excluded), 'Recent fixture leaked excluded data: ' + excluded);
   }
   verifyLinks(recentFixture);
-  pass('recent merges Blog/Notes by actual timestamp across types, caps at six, labels dates/types, allows its anchors, and excludes projects/private/draft entries');
+  pass('recent merges Blog/Notes by actual timestamp across types, caps at six, uses compact date/title rows, allows its anchors, and excludes projects/private/draft entries');
 
   const templates = snapshot(path.join(ROOT, 'src'));
   const source = contentFile('approved', 'blog', 'fixture-older');

@@ -1,6 +1,6 @@
 'use strict';
 
-const { escape, page, items, dates, hero, labels } = require('./_includes/render');
+const { page, items, listRow, hero, labels } = require('./_includes/render');
 
 module.exports = class {
   data() { return { permalink: '/index.html' }; }
@@ -12,10 +12,8 @@ module.exports = class {
     const recentEntries = site.entries.filter(entry => entry.type === 'blog' || entry.type === 'notes').slice(0, 6);
     const recent = `<section class="section" id="recent" aria-labelledby="recent-heading">
       <h2 id="recent-heading">最近文章</h2>
-      ${recentEntries.length ? `<ul class="plain-list notes-list">${recentEntries.map(entry => `<li>
-        <span class="plain-list__meta">${labels[entry.type]}</span>
-        <a href="${entry.url}">${escape(entry.title)}</a>
-        ${dates(entry)}
+      ${recentEntries.length ? `<ul class="plain-list">${recentEntries.map(entry => `<li>
+        ${listRow(entry)}
       </li>`).join('\n')}</ul>` : '<p class="prose">尚无已核准的公开内容。</p>'}
     </section>`;
     const sections = site.types.map(type => `<section class="section" id="${type}" aria-labelledby="${type}-heading">

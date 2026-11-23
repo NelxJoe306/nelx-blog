@@ -222,30 +222,6 @@ a.btn--primary:is(:hover, :focus-visible) {
   box-shadow: 1px 1px 0 rgba(208, 87, 75, .25);
 }
 
-/* Match Projects cards on the home and category lists; leave #recent alone. */
-#blog,
-#notes {
-  --entry-surface: #eeedeb;
-}
-
-:root[data-theme="dark"] #blog,
-:root[data-theme="dark"] #notes {
-  --entry-surface: var(--soft);
-}
-
-#blog > .featured-item,
-#notes > .plain-list > li {
-  padding: 22px;
-  border: 1px solid var(--line);
-  border-radius: 18px;
-  background: var(--entry-surface);
-}
-
-#blog > .featured-item + .featured-item,
-#notes > .plain-list > li + li {
-  margin-top: 14px;
-}
-
 .demo-warning {
   margin-top: 24px;
   padding: 12px 18px;
@@ -391,6 +367,169 @@ a.btn--primary:is(:hover, :focus-visible) {
 .article-source,
 .return-link {
   margin-top: 32px;
+}
+
+
+/* Independent rounded list rows (Blog, Notes, homepage recent). */
+#recent,
+#blog,
+#notes {
+  --row-wash: #EFECE6;
+  --row-title-hover: #4A6B80;
+}
+
+:root[data-theme="dark"] #recent,
+:root[data-theme="dark"] #blog,
+:root[data-theme="dark"] #notes {
+  --row-wash: #252830;
+  --row-title-hover: #8FA8B8;
+}
+
+#recent > .plain-list > li,
+#blog > .plain-list > li,
+#notes > .plain-list > li {
+  display: block;
+  padding: 0;
+  border: 0;
+  border-bottom: 0;
+  grid-template-columns: none;
+  gap: 0;
+}
+
+#recent > .plain-list > li + li,
+#blog > .plain-list > li + li,
+#notes > .plain-list > li + li {
+  margin-top: 20px;
+  padding-top: 0;
+  border-top: 0;
+}
+
+#recent .list-row,
+#blog .list-row,
+#notes .list-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 58px;
+  padding: 0 24px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background-color: var(--page);
+  color: var(--text);
+  text-decoration: none;
+  background-image: none;
+  transition: color 200ms ease, background-color 200ms ease;
+}
+
+#recent .list-row__date,
+#blog .list-row__date,
+#notes .list-row__date {
+  flex: none;
+  justify-self: start;
+  color: var(--muted);
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+#recent .list-row__title,
+#blog .list-row__title,
+#notes .list-row__title {
+  flex: 1 1 auto;
+  min-width: 0;
+  color: var(--text);
+  font-weight: 400;
+  line-height: 1.45;
+}
+
+#recent .list-row__arrow,
+#blog .list-row__arrow,
+#notes .list-row__arrow {
+  flex: none;
+  color: var(--text);
+  font-size: 18px;
+  line-height: 1;
+  transition: color 200ms ease, transform 200ms ease;
+}
+
+#recent .list-row__arrow::before,
+#blog .list-row__arrow::before,
+#notes .list-row__arrow::before {
+  content: "›";
+}
+
+#notes .list-row--rich {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    "date title arrow"
+    ". summary .";
+  align-items: center;
+  column-gap: 16px;
+  row-gap: 4px;
+  padding-top: 12px;
+  padding-bottom: 12px;
+}
+
+#notes .list-row--rich .list-row__date {
+  grid-area: date;
+}
+
+#notes .list-row--rich .list-row__title {
+  grid-area: title;
+}
+
+#notes .list-row--rich .list-row__arrow {
+  grid-area: arrow;
+}
+
+#notes .list-row--rich .list-row__summary,
+#notes .list-row--rich .notes-list__summary {
+  grid-area: summary;
+  margin: 0;
+}
+
+#recent .list-row:is(:hover, :focus-visible),
+#blog .list-row:is(:hover, :focus-visible),
+#notes .list-row:is(:hover, :focus-visible) {
+  background-color: var(--row-wash);
+  background-image: none;
+  color: var(--text);
+  text-decoration: none;
+}
+
+#recent .list-row:is(:hover, :focus-visible) .list-row__title,
+#recent .list-row:is(:hover, :focus-visible) .list-row__arrow,
+#blog .list-row:is(:hover, :focus-visible) .list-row__title,
+#blog .list-row:is(:hover, :focus-visible) .list-row__arrow,
+#notes .list-row:is(:hover, :focus-visible) .list-row__title,
+#notes .list-row:is(:hover, :focus-visible) .list-row__arrow {
+  color: var(--row-title-hover);
+  background-image: none;
+  text-decoration: none;
+}
+
+#recent .list-row:is(:hover, :focus-visible) .list-row__arrow,
+#blog .list-row:is(:hover, :focus-visible) .list-row__arrow,
+#notes .list-row:is(:hover, :focus-visible) .list-row__arrow {
+  transform: translateX(3px);
+}
+
+#recent .list-row:is(:hover, :focus-visible) .list-row__arrow::before,
+#blog .list-row:is(:hover, :focus-visible) .list-row__arrow::before,
+#notes .list-row:is(:hover, :focus-visible) .list-row__arrow::before {
+  content: "→";
+}
+
+#recent .list-row:is(:hover, :focus-visible) .list-row__date,
+#blog .list-row:is(:hover, :focus-visible) .list-row__date,
+#notes .list-row:is(:hover, :focus-visible) .list-row__date,
+#notes .list-row:is(:hover, :focus-visible) .list-row__summary,
+#notes .list-row:is(:hover, :focus-visible) .notes-list__summary {
+  color: var(--muted);
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -43,9 +43,11 @@ rules = parse_css(css + '\n' + (ROOT / 'src/body.css').read_text())
 old_rules = parse_css(css)
 assert rules[:len(old_rules)] == old_rules, 'Existing CSS declarations must remain exact'
 card_selectors = {
-    '#blog', '#notes', ':root[data-theme="dark"] #blog', ':root[data-theme="dark"] #notes',
-    '#blog > .featured-item', '#notes > .plain-list > li',
-    '#blog > .featured-item + .featured-item', '#notes > .plain-list > li + li',
+    '#blog', '#notes', '#recent',
+    ':root[data-theme="dark"] #blog', ':root[data-theme="dark"] #notes',
+    ':root[data-theme="dark"] #recent',
+    '#recent > .plain-list > li', '#blog > .plain-list > li', '#notes > .plain-list > li',
+    '#recent > .plain-list > li + li', '#blog > .plain-list > li + li', '#notes > .plain-list > li + li',
 }
 footer_link_selectors = {
     '.footer__links a', '.footer__links a:hover', ':root[data-theme="dark"] .footer__links a:hover',
@@ -73,7 +75,7 @@ palette_selectors = {
     ':root[data-theme="dark"] .wavy-rule path',
 }
 for selector, _, _ in rules[len(old_rules):]:
-    assert selector in card_selectors | footer_link_selectors | source_selectors | palette_selectors or any(scope in selector for scope in ('.article-body', '.page-intro', '.article-meta', '.listing-link', '.demo-warning', '.article-source', '.return-link')), 'New CSS must be scoped to added content, cards or the approved palette selectors'
+    assert selector in card_selectors | footer_link_selectors | source_selectors | palette_selectors or any(scope in selector for scope in ('.article-body', '.page-intro', '.article-meta', '.listing-link', '.demo-warning', '.article-source', '.return-link', '.list-row')), 'New CSS must be scoped to added content, cards or the approved palette selectors'
 
 for block in blocks:
     opening, body = block.split('>', 1)
@@ -189,12 +191,11 @@ for theme in ('light', 'dark'):
                 old_node, new_node = old.node(selector), new.node(selector)
                 before = {key: value[0] for key, value in old.computed[id(old_node)].items()}
                 after = {key: value[0] for key, value in new.computed[id(new_node)].items()}
-                if selector == '.notes-list__summary' and new_node in new.soup.select('#notes > .plain-list > li > .notes-list__summary'):
-                    # Notes card descendants inherit the new surface variable.
-                    # Only allow that variable, with the accepted Projects value.
-                    assert '--entry-surface' not in before
-                    expected_surface = old.prop(old.node('#projects > .plain-list > li'), '--entry-surface')[0]
-                    assert after.pop('--entry-surface') == expected_surface, 'Notes card surface must match Projects'
+                if selector == '.notes-list__summary':
+                    # Summaries now live inside the shared list-row card.
+                    ignore = {'--entry-surface', '--link-ink', '--link-highlight', 'display', 'grid-area', 'grid-column', 'margin-top'}
+                    before = {k: v for k, v in before.items() if k not in ignore}
+                    after = {k: v for k, v in after.items() if k not in ignore}
                 if selector == '#projects .plain-list > li':
                     # The accepted list has three cards; fixtures may have one.
                     # Compare actual card geometry/surface declarations, excluding
@@ -212,6 +213,10 @@ for theme in ('light', 'dark'):
                         changed |= {'background-color', 'background-image', 'border-color'}
                     before = {k: v for k, v in before.items() if k not in changed}
                     after = {k: v for k, v in after.items() if k not in changed}
+                # List-row tokens may inherit onto preserved notes markup.
+                row_keys = {'--row-wash', '--row-title-hover'}
+                before = {k: v for k, v in before.items() if k not in row_keys}
+                after = {k: v for k, v in after.items() if k not in row_keys}
                 assert before == after, f'Visual-critical style changed: {theme}/{width} {selector}'
                 preserved += 1
 
@@ -240,7 +245,9 @@ palette_html = '''<html><body>
 <p class="article-source"><a id="source">公开来源</a></p>
 <p class="return-link"><a id="return">返回首页</a></p>
 <ul class="footer__links"><li><a id="footer">RSS</a></li></ul>
-<span class="stamp">新</span></body></html>'''
+<span class="stamp">新</span>
+<section id="recent"><ul class="plain-list"><li><a class="list-row" id="joye-row" href="#recent"><time class="list-row__date notes-list__date">2026年9月14日</time><span class="list-row__title" id="joye-title">标题</span><span class="list-row__arrow" id="joye-arrow"></span></a></li></ul></section>
+</body></html>'''
 secondary_ids = {'date', 'note-date', 'sources', 'footer'}
 for theme in ('light', 'dark'):
     base = Cascade(palette_html, rules, theme)
@@ -255,17 +262,23 @@ for theme in ('light', 'dark'):
             node = cascade.node(selector)
             values = {k: v[0] for k, v in cascade.computed[id(node)].items()}
             button = link['id'] == 'primary'
-            expected = ('#fff' if theme == 'light' else '#2B2F36') if button else (text if state else muted) if link['id'] in secondary_ids else ink
+            row = 'list-row' in link.get('class', [])
+            expected = ('#fff' if theme == 'light' else '#2B2F36') if button else (text if state else muted) if link['id'] in secondary_ids else text if row else ink
             assert color(values['color']) == color(expected), f'Ink/muted link color: {theme}/{selector}/{state}'
             assert values['color'].lower() not in ('#3b5bdb', '#91aaff', '#2f4ac0', '#b1c2ff')
             assert values['text-decoration'] == 'none'
-            assert 'color 150ms ease' in values['transition']
+            if row:
+                assert 'color 200ms ease' in values['transition']
+            else:
+                assert 'color 150ms ease' in values['transition']
             if state == 'focus-visible':
                 assert values['outline'] == '3px solid ' + base.prop(base.node('body'), 'color')[0], 'Keep the keyboard focus ring'
             if button:
                 bg = ('#111111' if state else '#2B2F36') if theme == 'light' else ('#F1F3F6' if state else '#DCE1E9')
                 assert values['background-color'] == bg and values['border-color'] == bg
                 assert values['background-image'] == 'none', 'Buttons must not get marker backgrounds'
+            elif row:
+                assert values.get('background-image', 'none') == 'none', 'List rows must not get highlighter washes'
             elif state:
                 assert values['background-image'] == f'linear-gradient(transparent 55%, {highlight} 55%)'
                 assert (values['background-repeat'], values['background-position'], values['background-size']) == ('no-repeat', '0 0', '100% 100%')
@@ -275,6 +288,23 @@ for theme in ('light', 'dark'):
         row = Cascade(palette_html, rules, theme, state=('#row', pseudo))
         assert color(row.prop(row.node('#list'), 'color')[0]) == color(ink)
         assert row.prop(row.node('#list'), 'background-image')[0] == f'linear-gradient(transparent 55%, {highlight} 55%)'
+    joye_rest = base.node('#joye-row')
+    assert color(base.prop(joye_rest, 'background-color')[0]) == color('#F7F6F3' if theme == 'light' else '#1C1E23')
+    assert base.prop(joye_rest, 'border-radius')[0] == '14px'
+    assert base.prop(joye_rest, 'background-image')[0] == 'none'
+    joye = Cascade(palette_html, rules, theme, state=('#joye-row', 'hover'))
+    joye_row = joye.node('#joye-row')
+    wash = '#EFECE6' if theme == 'light' else '#252830'
+    title_hover = '#4A6B80' if theme == 'light' else '#8FA8B8'
+    assert color(joye.prop(joye_row, 'background-color')[0]) == color(wash)
+    assert joye.prop(joye_row, 'background-image')[0] == 'none'
+    assert 'linear-gradient' not in joye.prop(joye_row, 'background-image')[0]
+    assert color(joye.prop(joye.node('#joye-title'), 'color')[0]) == color(title_hover)
+    assert color(joye.prop(joye.node('#joye-arrow'), 'color')[0]) == color(title_hover)
+    assert color(joye.prop(joye.node('.list-row__date'), 'color')[0]) == color(muted)
+    assert joye.prop(joye.node('#joye-title'), 'text-decoration')[0] == 'none'
+    measure(theme, '/palette', 'list-row title hover', joye.prop(joye.node('#joye-title'), 'color')[0], joye.background(joye_row))
+    measure(theme, '/palette', 'list-row date hover', joye.prop(joye.node('.list-row__date'), 'color')[0], joye.background(joye_row))
     tag = base.node('.tag')
     tag_values = {k: v[0] for k, v in base.computed[id(tag)].items()}
     for prop, value in {'display': 'inline-flex', 'align-items': 'center', 'min-height': '22px',
@@ -315,7 +345,15 @@ for route, (_, html, soup, _) in pages.items():
         cascade = Cascade(html, rules, theme)
         secondary = {id(node) for node in cascade.soup.select('.article-sources a, .footer__links a, .article-meta a, .notes-list__date a')}
         for node in cascade.soup.select('a'):
-            expected = ('#fff' if theme == 'light' else '#2B2F36') if 'btn--primary' in node.get('class', []) else ('#58666F' if theme == 'light' else '#AFB7C6') if id(node) in secondary else ('#2B2F36' if theme == 'light' else '#DCE1E9')
+            classes = node.get('class', [])
+            if 'btn--primary' in classes:
+                expected = '#fff' if theme == 'light' else '#2B2F36'
+            elif id(node) in secondary:
+                expected = '#58666F' if theme == 'light' else '#AFB7C6'
+            elif 'list-row' in classes:
+                expected = '#25333B' if theme == 'light' else '#DCE1E9'
+            else:
+                expected = '#2B2F36' if theme == 'light' else '#DCE1E9'
             assert color(cascade.prop(node, 'color')[0]) == color(expected), 'Rendered link palette: ' + route
             assert cascade.prop(node, 'text-decoration')[0] == 'none'
         # Check every direct text-bearing element on real rendered reading surfaces.
@@ -343,6 +381,16 @@ for route, (_, html, soup, _) in pages.items():
                     if image != 'none':
                         bg = namespace['composite'](color(hover.prop(node, '--link-highlight')[0]), bg)
                         measure(theme, route, selector + ':' + state + ' highlight', fg, bg)
+        if cascade.soup.select_one('.list-row'):
+            hover = Cascade(html, rules, theme, state=('.list-row', 'hover'))
+            row = hover.node('.list-row')
+            title = hover.node('.list-row__title')
+            date = hover.node('.list-row__date')
+            bg = hover.background(row)
+            measure(theme, route, '.list-row:hover title', hover.prop(title, 'color')[0], bg)
+            measure(theme, route, '.list-row:hover date', hover.prop(date, 'color')[0], bg)
+            assert hover.prop(row, 'background-image')[0] == 'none'
+            assert hover.prop(title, 'text-decoration')[0] == 'none'
 
 if '--report' in sys.argv:
     report = ['离线阅读面对比度检查（WCAG 2.x 相对亮度，门槛 4.5:1）',

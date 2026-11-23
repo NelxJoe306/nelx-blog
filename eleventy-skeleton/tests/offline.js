@@ -250,8 +250,8 @@ try {
   fs.mkdirSync(OUTPUT, { recursive: true }); fs.writeFileSync(path.join(OUTPUT, 'stale-private.html'), 'STALE_PRIVATE_CANARY_OFFLINE');
   command(['--offline'], { DEMO_MODE: '0' });
   const first = snapshot(OUTPUT);
-  assert.equal(verifyOutput(OUTPUT), 10);
-  assert.equal(Object.keys(first).length, 19);
+  assert.equal(verifyOutput(OUTPUT), 20);
+  assert.equal(Object.keys(first).length, 29);
   command(['--offline']);
   assert.deepEqual(snapshot(OUTPUT), first);
   assert.deepEqual(snapshot(HTTP), httpSnapshot);
@@ -265,7 +265,7 @@ try {
     const fragment = pattern.exec(read(HTTP, 'blog/example-reading/index.html'))?.[0];
     assert.ok(fragment && read(OUTPUT, 'blog/example-reading/index.html').includes(fragment), 'Offline title annotations, divider and tags must preserve exact HTTP markup');
   }
-  pass('two clean offline demo builds are byte-identical (19 files / 10 HTML); stale output removed; HTTP dist and copied assets/XML unchanged');
+  pass('two clean offline demo builds are byte-identical (29 files / 20 HTML); stale output removed; HTTP dist and copied assets/XML unchanged');
 
   const preferences = [{ saved: 'light', dark: true }, { saved: 'dark', dark: false }, { saved: 'invalid', dark: true },
     { saved: null, dark: false }, { throws: true, dark: false }, { throws: true, dark: true }, { getterThrows: true, dark: true }];
@@ -382,7 +382,20 @@ try {
   for (const [file, bytes] of Object.entries(protectedFiles)) assert.deepEqual(fs.readFileSync(path.join(ROOT, file)), bytes);
   const contentRoot = path.join(ROOT, 'content');
   const demoSourceFiles = ['blog/example-reading.md', 'blog/example-workflow.md', 'notes/example-note.md', 'projects/example-project.md'];
-  const importedSourceFiles = ['blog/ai-critical-thinking.md', 'notes/workflow-for-ai-coding.md'];
+  const importedSourceFiles = [
+    'blog/ai-critical-thinking.md',
+    'blog/agent-trajectory-data.md',
+    'blog/fragmented-learning.md',
+    'notes/workflow-for-ai-coding.md',
+    'notes/agent-tools-and-verification.md',
+    'notes/wwdc26-design-principles.md',
+    'notes/tau-agent-architecture.md',
+    'notes/tau-agent-loop.md',
+    'notes/tau-agent-session.md',
+    'notes/tau-agent-network.md',
+    'notes/tau-agent-tools.md',
+    'notes/tau-agent-safeguards.md',
+  ];
   const contentNames = files(contentRoot).map(file => path.relative(contentRoot, file).split(path.sep).join('/')).sort();
   assert.deepEqual(contentNames, [...demoSourceFiles, ...importedSourceFiles].sort());
   for (const name of demoSourceFiles) {
