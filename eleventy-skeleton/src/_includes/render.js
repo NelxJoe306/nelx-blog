@@ -59,6 +59,8 @@ function page(site, title, body, { home = false, category, lang = 'zh-Hans' } = 
   <meta name="description" content="静态内容站点骨架；个人简介待补充。${site.demo ? escape(demoWarning) : ''}" />
   <link rel="stylesheet" href="/styles.css" />
   <link rel="stylesheet" href="/body.css" />
+  <link rel="icon" href="/assets/avatar.jpg" type="image/jpeg" />
+  <link rel="apple-touch-icon" href="/assets/avatar.jpg" />
   <link rel="alternate" type="application/rss+xml" title="${site.demo ? 'DEMO 示例 RSS' : 'RSS'}${site.placeholder ? '（example.invalid 占位域名）' : ''}" href="/rss.xml" />
 </head>
 <body>

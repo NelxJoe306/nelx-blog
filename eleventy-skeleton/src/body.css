@@ -540,3 +540,60 @@ a.btn--primary:is(:hover, :focus-visible) {
     animation: none;
   }
 }
+
+
+/* Local site avatar: nav mark, homepage hero portrait, no hover effects. */
+.nav__brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.nav__avatar,
+.hero__avatar {
+  display: block;
+  box-sizing: border-box;
+  border-radius: 50%;
+  object-fit: cover;
+  flex: none;
+  border: 1px solid color-mix(in srgb, var(--text) 13%, transparent);
+}
+
+.nav__avatar {
+  width: 32px;
+  height: 32px;
+}
+
+.hero {
+  display: grid;
+  grid-template-columns: var(--label-width) minmax(0, 1fr);
+  align-items: center;
+  padding-left: 0;
+}
+
+.hero__avatar {
+  grid-column: 1;
+  justify-self: start;
+  width: 88px;
+  height: 88px;
+}
+
+.hero__copy {
+  grid-column: 2;
+  min-width: 0;
+}
+
+@media (max-width: 580px) {
+  .hero {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .hero__avatar,
+  .hero__copy {
+    grid-column: 1;
+  }
+
+  .hero__avatar {
+    margin-bottom: 16px;
+  }
+}

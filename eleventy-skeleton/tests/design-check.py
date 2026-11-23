@@ -25,7 +25,7 @@ assert re.findall(r'<script\b.*?</script>', scripts, re.S) == blocks
 css = (ROOT / 'styles.css').read_text()
 assert (OUT / 'styles.css').read_text() == css
 assert (OUT / 'body.css').read_bytes() == (ROOT / 'src/body.css').read_bytes()
-assert hashlib.sha256((ROOT / 'src/_includes/hero.html').read_bytes()).hexdigest() == '7a8ee8ea9e256f39f144878a5339a2987850daf9bf186e5f236546b086fce460', 'Accepted hero changed'
+assert hashlib.sha256((ROOT / 'src/_includes/hero.html').read_bytes()).hexdigest() == 'e93fe882400d9c9bdbad7bf43dce5de21ddf6d97d0ee81d86a8a3109ac553365', 'Accepted hero changed'
 
 # Reuse only the pure parser/cascade definitions. The original main and its
 # external BACKUP lookup are never executed. Preserve that historical file.
@@ -74,8 +74,12 @@ palette_selectors = {
     '.marker', '.marker__text', '.marker__stroke', '.stamp', '.wavy-rule',
     ':root[data-theme="dark"] .wavy-rule path',
 }
+avatar_selectors = {
+    '.nav__brand', '.nav__avatar', '.hero', '.hero__avatar', '.hero__copy',
+    '.nav__avatar, .hero__avatar', '.hero__avatar, .hero__copy',
+}
 for selector, _, _ in rules[len(old_rules):]:
-    assert selector in card_selectors | footer_link_selectors | source_selectors | palette_selectors or any(scope in selector for scope in ('.article-body', '.page-intro', '.article-meta', '.listing-link', '.demo-warning', '.article-source', '.return-link', '.list-row')), 'New CSS must be scoped to added content, cards or the approved palette selectors'
+    assert selector in card_selectors | footer_link_selectors | source_selectors | palette_selectors | avatar_selectors or any(scope in selector for scope in ('.article-body', '.page-intro', '.article-meta', '.listing-link', '.demo-warning', '.article-source', '.return-link', '.list-row', '.nav__avatar', '.hero__avatar', '.hero__copy')), 'New CSS must be scoped to added content, cards or the approved palette selectors'
 
 for block in blocks:
     opening, body = block.split('>', 1)
@@ -211,8 +215,16 @@ for theme in ('light', 'dark'):
                                'background-repeat', 'background-position', 'background-size'}
                     if selector == '.hero__primary':
                         changed |= {'background-color', 'background-image', 'border-color'}
+                    if selector == '.nav__brand':
+                        # Local nav avatar sits beside the name with a 10px gap.
+                        changed |= {'display', 'align-items', 'gap'}
                     before = {k: v for k, v in before.items() if k not in changed}
                     after = {k: v for k, v in after.items() if k not in changed}
+                if selector == '.hero':
+                    # Homepage portrait uses the label column; typography stays in the content column.
+                    layout = {'display', 'grid-template-columns', 'align-items', 'padding-left', 'padding'}
+                    before = {k: v for k, v in before.items() if k not in layout}
+                    after = {k: v for k, v in after.items() if k not in layout}
                 # List-row tokens may inherit onto preserved notes markup.
                 row_keys = {'--row-wash', '--row-title-hover'}
                 before = {k: v for k, v in before.items() if k not in row_keys}

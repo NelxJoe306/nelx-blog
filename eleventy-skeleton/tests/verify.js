@@ -58,8 +58,13 @@ function undecorated(base) {
 }
 function verifyLinks(base, report = false) {
   for (const file of paths(base).filter(file => file.endsWith('.html'))) {
-    const brandHref = /<a class="nav__brand" href="([^"]+)">Nelx<\/a>/.exec(fs.readFileSync(file, 'utf8'))?.[1];
-    assert.equal(brandHref, path.relative(base, file) === 'index.html' ? '#top' : '/', `${file}: Logo must link to the top on home and to home elsewhere`);
+    const html = fs.readFileSync(file, 'utf8');
+    const brand = /<a class="nav__brand" href="([^"]+)">([\s\S]*?)<\/a>/.exec(html);
+    assert.ok(brand, `${file}: Missing nav brand link`);
+    assert.equal(brand[1], path.relative(base, file) === 'index.html' ? '#top' : '/', `${file}: Logo must link to the top on home and to home elsewhere`);
+    assert.doesNotMatch(brand[0], /github|avatars\.githubusercontent\.com/i, `${file}: Brand must not link to or hotlink GitHub`);
+    assert.match(brand[2], /<img class="nav__avatar"[^>]*src="\/assets\/avatar\.jpg"/, `${file}: Brand must include the local nav avatar`);
+    assert.match(brand[2], />Nelx$/, `${file}: Brand text must remain Nelx`);
   }
   const result = command('python3', ['tests/design-check.py', path.relative(ROOT, base), ...(report ? ['--report'] : [])]);
   process.stdout.write(result.stdout);

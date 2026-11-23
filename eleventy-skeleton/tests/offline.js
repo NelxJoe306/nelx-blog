@@ -251,7 +251,7 @@ try {
   command(['--offline'], { DEMO_MODE: '0' });
   const first = snapshot(OUTPUT);
   assert.equal(verifyOutput(OUTPUT), 20);
-  assert.equal(Object.keys(first).length, 29);
+  assert.equal(Object.keys(first).length, 30);
   command(['--offline']);
   assert.deepEqual(snapshot(OUTPUT), first);
   assert.deepEqual(snapshot(HTTP), httpSnapshot);
@@ -265,7 +265,7 @@ try {
     const fragment = pattern.exec(read(HTTP, 'blog/example-reading/index.html'))?.[0];
     assert.ok(fragment && read(OUTPUT, 'blog/example-reading/index.html').includes(fragment), 'Offline title annotations, divider and tags must preserve exact HTTP markup');
   }
-  pass('two clean offline demo builds are byte-identical (29 files / 20 HTML); stale output removed; HTTP dist and copied assets/XML unchanged');
+  pass('two clean offline demo builds are byte-identical (30 files / 20 HTML); stale output removed; HTTP dist and copied assets/XML unchanged');
 
   const preferences = [{ saved: 'light', dark: true }, { saved: 'dark', dark: false }, { saved: 'invalid', dark: true },
     { saved: null, dark: false }, { throws: true, dark: false }, { throws: true, dark: true }, { getterThrows: true, dark: true }];
