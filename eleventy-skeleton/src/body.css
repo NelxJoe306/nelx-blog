@@ -549,6 +549,22 @@ a.btn--primary:is(:hover, :focus-visible) {
   gap: 10px;
 }
 
+/* Brand + portrait stay static: no highlighter, color shift, underline, or motion. */
+.nav a.nav__brand:is(:hover, :focus-visible),
+.nav a.nav__brand:is(:hover, :focus-visible) .nav__avatar {
+  color: var(--link-ink);
+  text-decoration: none;
+  background-image: none;
+  transition: none;
+}
+
+.nav__avatar,
+.hero__avatar,
+.nav a.nav__brand:is(:hover, :focus-visible) .nav__avatar {
+  transform: none;
+  filter: none;
+}
+
 .nav__avatar,
 .hero__avatar {
   display: block;

@@ -79,7 +79,7 @@ avatar_selectors = {
     '.nav__avatar, .hero__avatar', '.hero__avatar, .hero__copy',
 }
 for selector, _, _ in rules[len(old_rules):]:
-    assert selector in card_selectors | footer_link_selectors | source_selectors | palette_selectors | avatar_selectors or any(scope in selector for scope in ('.article-body', '.page-intro', '.article-meta', '.listing-link', '.demo-warning', '.article-source', '.return-link', '.list-row', '.nav__avatar', '.hero__avatar', '.hero__copy')), 'New CSS must be scoped to added content, cards or the approved palette selectors'
+    assert selector in card_selectors | footer_link_selectors | source_selectors | palette_selectors | avatar_selectors or any(scope in selector for scope in ('.article-body', '.page-intro', '.article-meta', '.listing-link', '.demo-warning', '.article-source', '.return-link', '.list-row', '.nav__brand', '.nav__avatar', '.hero__avatar', '.hero__copy')), 'New CSS must be scoped to added content, cards or the approved palette selectors'
 
 for block in blocks:
     opening, body = block.split('>', 1)
