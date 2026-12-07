@@ -15,6 +15,7 @@ concurrency:
 jobs:
   code-review:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     container:
       image: ghcr.io/astral-sh/uv:python3.12-bookworm
 

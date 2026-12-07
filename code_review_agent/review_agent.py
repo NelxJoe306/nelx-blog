@@ -172,7 +172,14 @@ async def git_only_run_command_hook(data: types.ToolCall) -> types.HookResult:
     return types.HookResult(allow=True)
 
 
-def build_agent_config(api_key: str, workspace: Path = REPO_ROOT) -> LocalAgentConfig:
+DEFAULT_REVIEW_MODEL = "gemini-2.5-flash"
+
+
+def build_agent_config(
+    api_key: str,
+    workspace: Path = REPO_ROOT,
+    model: str | None = None,
+) -> LocalAgentConfig:
     """Construct the read-only LocalAgentConfig with default-deny policies."""
     policies = [
         policy.deny_all(),
@@ -184,13 +191,24 @@ def build_agent_config(api_key: str, workspace: Path = REPO_ROOT) -> LocalAgentC
         policy.allow(types.BuiltinTools.FINISH.value),
     ]
 
+    selected_model = (
+        model or os.environ.get("REVIEW_MODEL") or DEFAULT_REVIEW_MODEL
+    ).strip()
+
     return LocalAgentConfig(
         api_key=api_key,
+        model=selected_model,
         workspaces=[str(workspace)],
         skills_paths=[str(SKILLS_DIR)],
         policies=policies,
         hooks=[git_only_run_command_hook],
         response_schema=CodeReviewReport,
+        retry_config=types.RetryConfig(
+            api_retry=types.ModelAPIRetryConfig(
+                max_retries=4,
+                initial_sleep_duration_ms=2000,
+            )
+        ),
         system_instructions=(
             "You are an automated, read-only code review agent. "
             "Follow the `code-review-and-quality` skill loaded in your skills directory. "
