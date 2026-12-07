@@ -1,0 +1,4 @@
+code_review.md
+code_review_agent/.venv/
+**/__pycache__/
+*.pyc
