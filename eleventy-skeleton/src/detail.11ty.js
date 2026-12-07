@@ -31,6 +31,6 @@ module.exports = class {
       <div class="article-body">${body}</div>
       ${entry.source_url ? `<p class="article-source"><a href="${escape(entry.source_url)}" rel="noopener noreferrer">公开来源</a></p>` : ''}
       <p class="return-link">${back} · <a href="/#${entry.type}">返回首页</a></p>
-    </article>`, { category: entry.type, lang: entry.lang });
+    </article>`, { category: entry.type, lang: entry.lang, description: entry.summary });
   }
 };

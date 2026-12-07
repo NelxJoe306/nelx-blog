@@ -49,14 +49,14 @@ function httpURL(value, context) {
 
 // No DNS/network requests. Conservatively disallow IP literals, intranet names,
 // credentials and reserved local suffixes. This checks URL syntax, not provenance.
-function publicURL(value, context, placeholder = false) {
+function publicURL(value, context, placeholder = false, allowExample = false) {
   const url = httpURL(value, context);
   const host = url.hostname.toLowerCase();
   const reserved = /(?:^|\.)(?:localhost|local|internal|intranet|private|corp|lan|home|onion|test|invalid|example|arpa)$/;
   const domain = /^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/;
   if (!['https:', 'http:'].includes(url.protocol) || url.username || url.password || url.port || !domain.test(host) ||
       (reserved.test(host) && !(placeholder && (host === 'example.invalid' || host.endsWith('.example.invalid')))) ||
-      /(?:^|\.)(?:example\.(?:com|org|net))$/.test(host)) {
+      (!allowExample && /(?:^|\.)(?:example\.(?:com|org|net))$/.test(host))) {
     fail(context, 'URL must use a public hostname and HTTP(S), without credentials, IP literals or local/reserved hosts');
   }
   return url;
@@ -111,7 +111,7 @@ function readRecord(filename, type) {
       const itemContext = `${sourceContext}[${index}]`;
       if (!source || typeof source !== 'object' || Array.isArray(source)) fail(itemContext, 'must be a mapping with title and url');
       if (typeof source.title !== 'string' || !source.title.trim()) fail(itemContext, 'title must be a nonempty string');
-      httpURL(source.url, `${itemContext}.url`);
+      publicURL(source.url, `${itemContext}.url`, false, data.status === 'demo');
     });
   }
   return { data, body: parsed.content, context, published };

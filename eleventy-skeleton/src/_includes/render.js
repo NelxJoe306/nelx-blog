@@ -47,16 +47,20 @@ function items(entries, type) {
   </li>`).join('\n')}</ul>`;
 }
 
-function page(site, title, body, { home = false, category, lang = 'zh-Hans' } = {}) {
-  const nav = `<ul class="nav__links">${['about', 'blog', 'notes', 'projects'].map(type => `<li><a href="${home ? '' : '/'}#${type}"${category === type ? ' aria-current="page"' : ''}>${type === 'about' ? 'About' : labels[type]}</a></li>`).join('')}</ul>`;
+function page(site, title, body, { home = false, category, lang = 'zh-Hans', description } = {}) {
+  const navHref = type => (home ? `#${type}` : type === 'about' ? '/#about' : `/${type}/`);
+  const nav = `<ul class="nav__links">${['about', 'blog', 'notes', 'projects'].map(type => `<li><a href="${navHref(type)}"${category === type ? ' aria-current="page"' : ''}>${type === 'about' ? 'About' : labels[type]}</a></li>`).join('')}</ul>`;
+  const metaDesc = (description || 'Nelx 的个人博客：笔记、文章与实践记录。') + (site.demo ? ` ${demoWarning}` : '');
   return `<!DOCTYPE html>
-<html lang="${escape(lang)}" data-theme="light">
+<html lang="${escape(lang)}">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="light dark" />
   <base href="/" />
   <title>${site.demo ? '[DEMO 示例] ' : ''}${escape(title)} — Nelx</title>
-  <meta name="description" content="静态内容站点骨架；个人简介待补充。${site.demo ? escape(demoWarning) : ''}" />
+  <meta name="description" content="${escape(metaDesc)}" />
+  <script>(function(){var r=document.documentElement,t;try{t=localStorage.getItem("nelx-theme");}catch(e){}if(t!=="light"&&t!=="dark"){t=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";}r.setAttribute("data-theme",t);})();</script>
   <link rel="stylesheet" href="/styles.css" />
   <link rel="stylesheet" href="/body.css" />
   <link rel="icon" href="/assets/avatar.jpg" type="image/jpeg" />

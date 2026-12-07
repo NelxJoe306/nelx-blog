@@ -302,10 +302,10 @@ try {
   const caseName = 'offline-public', root = makeCase(caseName), fixtureOutput = path.join(root, 'offline-dist');
   const older = path.join(root, 'content/blog/fixture-older.md');
   const sourceLinks = [
-    { title: 'First & "source"', url: 'https://example.com/reference-one?value="<one>"&quote=\'yes\'#part' },
-    { title: 'Second source', url: 'http://example.com/reference-two?b=2&a=1' },
+    { title: 'First & "source"', url: 'https://www.wikipedia.org/wiki/Reference_one?value="<one>"&quote=\'yes\'#part' },
+    { title: 'Second source', url: 'http://www.wikipedia.org/wiki/Reference_two?b=2&a=1' },
   ];
-  fs.writeFileSync(older, fs.readFileSync(older, 'utf8').replace('\n---\n', `\nsources: ${JSON.stringify(sourceLinks)}\n---\n`));
+  fs.writeFileSync(older, fs.readFileSync(older, 'utf8').replace(/\r?\n---\r?\n/, `\nsources: ${JSON.stringify(sourceLinks)}\n---\n`));
   fs.appendFileSync(older, '\n[Home](/#about) [Recent](/#recent) [Category](/notes/#notes)\n\n![Local banner](/assets/sky.png)\n\n[External](https://www.wikipedia.org/wiki/Demo?x=1&y=2#part)\n\n```html\n<a href="/notes/">assets/sky.png {{ literal }}</a>\n```\n');
   for (const [slug, status, visibility, canary] of [
     ['review-only', 'review', 'public', 'OFFLINE_REVIEW_CANARY'], ['rejected-only', 'rejected', 'public', 'OFFLINE_REJECTED_CANARY'],
@@ -313,7 +313,7 @@ try {
   ]) {
     const record = read(root, 'content/notes/fixture-note.md').replaceAll('fixture-note', slug)
       .replace('status: "approved"', `status: "${status}"`).replace('visibility: "public"', `visibility: "${visibility}"`)
-      .replace(/\n---\n[\s\S]*$/, `\n---\n${canary}\n[[unavailable-excluded-body]]\n`);
+      .replace(/\r?\n---\r?\n[\s\S]*$/, `\n---\n${canary}\n[[unavailable-excluded-body]]\n`);
     fs.writeFileSync(path.join(root, 'content/notes', slug + '.md'), record);
   }
   fs.mkdirSync(path.join(root, 'dist')); fs.writeFileSync(path.join(root, 'dist/untouched.txt'), 'FIXTURE_HTTP_UNTOUCHED');
@@ -328,7 +328,7 @@ try {
   assert.ok(detail.includes('https://www.wikipedia.org/wiki/Demo?x=1&amp;y=2#part'));
   const sourcesLine = /<p class="article-sources">([^\n]*)<\/p>/.exec(detail)?.[1];
   assert.ok(sourcesLine, 'Offline fixture must render its sources');
-  assert.equal(sourcesLine, '来源：<a href="https://example.com/reference-one?value=&quot;&lt;one&gt;&quot;&amp;quote=&#39;yes&#39;#part" target="_blank" rel="noopener noreferrer">First &amp; &quot;source&quot;</a>、<a href="http://example.com/reference-two?b=2&amp;a=1" target="_blank" rel="noopener noreferrer">Second source</a>');
+  assert.equal(sourcesLine, '来源：<a href="https://www.wikipedia.org/wiki/Reference_one?value=&quot;&lt;one&gt;&quot;&amp;quote=&#39;yes&#39;#part" target="_blank" rel="noopener noreferrer">First &amp; &quot;source&quot;</a>、<a href="http://www.wikipedia.org/wiki/Reference_two?b=2&amp;a=1" target="_blank" rel="noopener noreferrer">Second source</a>');
   assert.deepEqual(tags(sourcesLine).filter(tag => tag.name === 'a').map(tag => tag.attrs), sourceLinks.map(source => ({ href: source.url, target: '_blank', rel: 'noopener noreferrer' })), 'Offline sources must retain original external URLs, queries, fragments and target/rel');
   for (const type of ['blog', 'notes', 'projects']) {
     const slug = type === 'blog' ? 'fixture-older' : type === 'notes' ? 'fixture-note' : 'fixture-project';
@@ -356,7 +356,7 @@ try {
   failure('unchanged query policy', () => fs.appendFileSync(older, '\n[query](/notes/?x=1)\n'), /selected public route/);
   failure('offline remote image', () => fs.appendFileSync(older, '\n![remote](https://www.wikipedia.org/pixel.png)\n'), /Offline resources must be local files/);
   const privateFile = path.join(root, 'content/notes/private-canary.md'), privateBefore = fs.readFileSync(privateFile);
-  try { failure('private structural validation', () => fs.writeFileSync(privateFile, privateBefore.toString().replace(/^title:.*\n/m, '')), /missing required field title/); }
+  try { failure('private structural validation', () => fs.writeFileSync(privateFile, privateBefore.toString().replace(/^title:.*\r?\n/m, '')), /missing required field title/); }
   finally { fs.writeFileSync(privateFile, privateBefore); fs.writeFileSync(older, valid); }
   fs.writeFileSync(path.join(OUTPUT, 'stale-private.html'), 'STALE_PRIVATE_CANARY_OFFLINE');
   const invalidOrigin = command(['--offline'], { SITE_URL: 'not-an-origin' }, false);

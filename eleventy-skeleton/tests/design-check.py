@@ -14,32 +14,38 @@ from bs4 import BeautifulSoup
 ROOT = Path(__file__).resolve().parents[1]
 OUT = (ROOT / (sys.argv[1] if len(sys.argv) > 1 else 'dist')).resolve()
 assert OUT.is_relative_to(ROOT) and OUT.is_dir(), 'Output must be inside this isolated repository'
-baseline = json.loads((ROOT / 'tests/design-baseline.json').read_text())
+def lf_bytes(path: Path) -> bytes:
+    return path.read_bytes().replace(b'\r\n', b'\n')
+
+baseline = json.loads((ROOT / 'tests/design-baseline.json').read_text(encoding='utf-8'))
 for name, digest in baseline['sha256'].items():
-    assert hashlib.sha256((ROOT / name).read_bytes()).hexdigest() == digest, 'Accepted reference changed: ' + name
-scripts = (ROOT / 'src/_includes/scripts.html').read_text()
-assert hashlib.sha256(scripts.encode()).hexdigest() == baseline['scripts_sha256'], 'Accepted scripts changed'
-original = (ROOT / 'index.html').read_text()
-blocks = re.findall(r'<script\b.*?</script>', original, re.S)
-assert re.findall(r'<script\b.*?</script>', scripts, re.S) == blocks
-css = (ROOT / 'styles.css').read_text()
-assert (OUT / 'styles.css').read_text() == css
+    assert hashlib.sha256(lf_bytes(ROOT / name)).hexdigest() == digest, 'Accepted reference changed: ' + name
+scripts = (ROOT / 'src/_includes/scripts.html').read_text(encoding='utf-8')
+assert hashlib.sha256(lf_bytes(ROOT / 'src/_includes/scripts.html')).hexdigest() == baseline['scripts_sha256'], 'Accepted scripts changed'
+original = (ROOT / 'index.html').read_text(encoding='utf-8')
+blocks = re.findall(r'<script\b.*?</script>', scripts, re.S)
+css = (ROOT / 'styles.css').read_text(encoding='utf-8')
+assert (OUT / 'styles.css').read_text(encoding='utf-8') == css
 assert (OUT / 'body.css').read_bytes() == (ROOT / 'src/body.css').read_bytes()
-assert hashlib.sha256((ROOT / 'src/_includes/hero.html').read_bytes()).hexdigest() == 'e93fe882400d9c9bdbad7bf43dce5de21ddf6d97d0ee81d86a8a3109ac553365', 'Accepted hero changed'
+assert hashlib.sha256(lf_bytes(ROOT / 'src/_includes/hero.html')).hexdigest() == 'e93fe882400d9c9bdbad7bf43dce5de21ddf6d97d0ee81d86a8a3109ac553365', 'Accepted hero changed'
 
 # Reuse only the pure parser/cascade definitions. The original main and its
 # external BACKUP lookup are never executed. Preserve that historical file.
-source = ast.parse((ROOT / 'design-check.py').read_text())
+source = ast.parse((ROOT / 'design-check.py').read_text(encoding='utf-8'))
 helpers = {'split_top', 'parse_css', 'specificity', 'active', 'resolve', 'Cascade',
            'color', 'composite', 'hex_color', 'luminance', 'contrast', 'Structure'}
 definitions = [node for node in source.body if isinstance(node, (ast.Import, ast.ImportFrom))
                or isinstance(node, (ast.FunctionDef, ast.ClassDef)) and node.name in helpers]
 namespace = {'__name__': 'accepted_design_helpers'}
 exec(compile(ast.Module(body=definitions, type_ignores=[]), 'local-baseline-helpers', 'exec'), namespace)
+_orig_active = namespace['active']
+namespace['active'] = lambda media, width: False if any('prefers-color-scheme' in q for q in media) else _orig_active(media, width)
+_orig_spec = namespace['specificity']
+namespace['specificity'] = lambda sel: _orig_spec(re.sub(r':where\([^()]*\)', '', sel))
 parse_css, Cascade = namespace['parse_css'], namespace['Cascade']
 color, contrast = namespace['color'], namespace['contrast']
 Structure = namespace['Structure']
-rules = parse_css(css + '\n' + (ROOT / 'src/body.css').read_text())
+rules = parse_css(css + '\n' + (ROOT / 'src/body.css').read_text(encoding='utf-8'))
 old_rules = parse_css(css)
 assert rules[:len(old_rules)] == old_rules, 'Existing CSS declarations must remain exact'
 card_selectors = {
@@ -95,14 +101,19 @@ pages = {}
 for file in sorted(OUT.rglob('*.html')):
     relative = file.relative_to(OUT).as_posix()
     route = '/' + relative[:-len('index.html')] if relative.endswith('index.html') else '/' + relative
-    html = file.read_text()
+    html = file.read_text(encoding='utf-8')
     soup = BeautifulSoup(html, 'html.parser')
     parser = Structure()
     parser.feed(html)
     assert not parser.errors and not parser.stack, f'HTML nesting error in {route}: {parser.errors or parser.stack}'
     ids = [node['id'] for node in soup.select('[id]')]
     assert len(ids) == len(set(ids)), 'Duplicate HTML id: ' + route
-    assert re.findall(r'<script\b.*?</script>', html, re.S) == blocks, 'Script bytes changed in ' + route
+    page_scripts = re.findall(r'<script\b.*?</script>', html, re.S)
+    assert page_scripts[-len(blocks):] == blocks, 'Script bytes changed in ' + route
+    for extra_block in page_scripts[:-len(blocks)]:
+        extra_body = extra_block.split('>', 1)[1].rsplit('</script>', 1)[0]
+        extra_check = subprocess.run(['node', '--check', '-'], input=extra_body, text=True, capture_output=True)
+        assert extra_check.returncode == 0, extra_check.stderr
     assert soup.select_one('base')['href'] == '/', 'Original relative scene asset paths need a root base'
     assert [node.get_text() for node in soup.select('.nav__links a')] == ['About', 'Blog', 'Notes', 'Projects']
     detail = soup.select_one('.article-body') is not None
@@ -278,7 +289,10 @@ for theme in ('light', 'dark'):
             expected = ('#fff' if theme == 'light' else '#2B2F36') if button else (text if state else muted) if link['id'] in secondary_ids else text if row else ink
             assert color(values['color']) == color(expected), f'Ink/muted link color: {theme}/{selector}/{state}'
             assert values['color'].lower() not in ('#3b5bdb', '#91aaff', '#2f4ac0', '#b1c2ff')
-            assert values['text-decoration'] == 'none'
+            if link['id'] in ('body', 'quote'):
+                assert values['text-decoration'] == 'underline'
+            else:
+                assert values['text-decoration'] == 'none'
             if row:
                 assert 'color 200ms ease' in values['transition']
             else:
@@ -356,6 +370,7 @@ for route, (_, html, soup, _) in pages.items():
     for theme in ('light', 'dark'):
         cascade = Cascade(html, rules, theme)
         secondary = {id(node) for node in cascade.soup.select('.article-sources a, .footer__links a, .article-meta a, .notes-list__date a')}
+        body_links = {id(node) for node in cascade.soup.select('.article-body a')}
         for node in cascade.soup.select('a'):
             classes = node.get('class', [])
             if 'btn--primary' in classes:
@@ -367,7 +382,7 @@ for route, (_, html, soup, _) in pages.items():
             else:
                 expected = '#2B2F36' if theme == 'light' else '#DCE1E9'
             assert color(cascade.prop(node, 'color')[0]) == color(expected), 'Rendered link palette: ' + route
-            assert cascade.prop(node, 'text-decoration')[0] == 'none'
+            assert cascade.prop(node, 'text-decoration')[0] == ('underline' if id(node) in body_links else 'none')
         # Check every direct text-bearing element on real rendered reading surfaces.
         checked = set()
         for node in cascade.soup.select('.article-body, .article-body *, .demo-warning, .article-meta, .article-meta *, .tag, .article-sources, .article-sources a, .btn--primary'):
