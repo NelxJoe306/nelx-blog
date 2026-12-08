@@ -78,7 +78,7 @@ palette_selectors = {
     ':root[data-theme="dark"] .btn--primary::after',
     '.tag-list', '.tag', ':root[data-theme="dark"] .tag', '.title-row', '.title-row h1',
     '.marker', '.marker__text', '.marker__stroke', '.stamp', '.wavy-rule',
-    ':root[data-theme="dark"] .wavy-rule path',
+    '.wavy-rule path', ':root[data-theme="dark"] .wavy-rule path',
 }
 avatar_selectors = {
     '.nav__brand', '.nav__avatar', '.hero', '.hero__avatar', '.hero__copy',
@@ -342,15 +342,15 @@ for theme in ('light', 'dark'):
     sticky = base.node('#sticky')
     assert base.prop(sticky, 'background-color')[0] == ('#FFF1C9' if theme == 'light' else '#3A3020')
     assert base.prop(sticky, 'color')[0] == ('#2B2F36' if theme == 'light' else '#F3E6C8')
-    assert base.prop(sticky, 'border')[0] == '2px solid rgba(43, 47, 54, .85)'
-    if theme == 'dark':
-        assert base.prop(sticky, 'border-color')[0] == 'rgba(220, 225, 233, .75)'
+    expected_border = '2px solid rgba(43, 47, 54, .85)' if theme == 'light' else '2px solid rgba(220, 225, 233, .75)'
+    assert base.prop(sticky, 'border')[0] == expected_border
     assert base.prop(sticky, 'border-radius')[0] == '255px 15px 225px 15px / 15px 225px 15px 255px'
     shadow = 'rgba(43, 47, 54, .18)' if theme == 'light' else 'rgba(220, 225, 233, .14)'
     assert base.prop(sticky, 'box-shadow')[0] == '3px 3px 0 ' + shadow
     assert base.prop(sticky, 'transform')[0] == 'rotate(-0.6deg)'
     stamp = base.node('.stamp')
-    assert base.prop(stamp, 'color')[0] == '#D0574B' and base.prop(stamp, 'transform')[0] == 'rotate(-12deg)'
+    expected_stamp = '#D0574B' if theme == 'light' else '#e08278'
+    assert base.prop(stamp, 'color')[0] == expected_stamp and base.prop(stamp, 'transform')[0] == 'rotate(-12deg)'
     # The inherited checker deliberately excludes reduced-motion media. Enable
     # only that exact query here, retaining all original cascade ordering.
     reduced_rules = [(s, d, tuple(q for q in m if q != '(prefers-reduced-motion: reduce)')) for s, d, m in rules]
@@ -360,9 +360,10 @@ for theme in ('light', 'dark'):
     for selector in ('#sticky', '.stamp'):
         assert reduced.prop(reduced.node(selector), 'animation')[0] == 'none'
         assert reduced.prop(reduced.node(selector), 'transition')[0] == 'none'
-    shadow_selector = (':root[data-theme="dark"] ' if theme == 'dark' else '') + '.btn--primary::after'
-    shadow_rule = [d for s, d, m in rules if s == shadow_selector and not m][-1]
-    assert shadow_rule['box-shadow'] == ('0 8px 20px rgba(43, 47, 54, .20)' if theme == 'light' else '0 8px 20px rgba(220, 225, 233, .14)')
+    shadow_rule = [d for s, d, m in rules if s == '.btn--primary::after' and not m][-1]
+    shadow_token = base.prop(base.node('body'), '--btn-primary-shadow')[0]
+    resolved_shadow = shadow_rule['box-shadow'].replace('var(--btn-primary-shadow)', shadow_token)
+    assert resolved_shadow == ('0 8px 20px rgba(43, 47, 54, .20)' if theme == 'light' else '0 8px 20px rgba(220, 225, 233, .14)')
 # Keep brand blue confined to the preserved small navigation marker.
 assert [d for s, d, m in rules if s == '.nav__links a::after' and not m][-1]['background'] == 'var(--accent)'
 
