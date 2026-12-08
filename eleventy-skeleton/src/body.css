@@ -50,7 +50,6 @@ a,
 }
 
 a:is(:hover, :focus-visible),
-.nav a:is(:hover, :focus-visible),
 .hero__meta .hero__link:is(:hover, :focus-visible),
 .featured-item__title a:is(:hover, :focus-visible),
 .plain-list a:is(:hover, :focus-visible),
@@ -64,6 +63,13 @@ a:is(:hover, :focus-visible),
   color: var(--link-ink);
   text-decoration: none;
   background-image: linear-gradient(transparent 55%, var(--link-highlight) 55%);
+}
+
+/* Top navbar links use the underline indicator only (no yellow highlighter). */
+.nav a:is(:hover, :focus-visible) {
+  color: var(--link-ink);
+  text-decoration: none;
+  background-image: none;
 }
 
 /* Keep in-body prose links distinguishable from plain text at rest (WCAG 1.4.1). */
