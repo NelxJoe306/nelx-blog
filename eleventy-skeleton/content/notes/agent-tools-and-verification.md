@@ -32,6 +32,8 @@ Resend Inboxes 和 pstack 出现在同一份笔记里，恰好能帮助区分两
 
 [Resend Inboxes](https://resend.com/docs/dashboard/inboxes/introduction) 让邮件可以按收件箱、文件夹和线程组织，并提供不同的访问入口。接入 MCP 或 API，意味着外部程序可以参与处理这些对象；它不自动说明这个程序被允许做哪些动作。
 
+![Resend Inboxes 发布推文截图：按 Urgent、High 分组的收件箱与标签线程界面](/assets/images/agent-tools-and-verification/01-resend-inboxes-tweet.png)
+
 这里有一个容易混淆的边界。根据 [Resend 内置 Agent 文档](https://resend.com/docs/guides/inboxes/agent)，内置 agent 不会发送邮件，回复和转发形成草稿。这是对该内置产品行为的描述。
 
 不能据此推出“任何接入 Resend 的 agent 都不会发送”。自建程序能做什么，仍取决于授予它的工具和权限。一个产品的安全承诺，不能未经检查就套到另一层自动化上。
