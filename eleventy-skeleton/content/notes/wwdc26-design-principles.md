@@ -30,6 +30,8 @@ Apple 在 [WWDC26《Principles of great design》](https://developer.apple.com/v
 
 讲座把目的作为起点，后面的简洁和层级都可以从这里理解。简洁不是把所有东西压成相同重量，而是让重要的内容先被理解，让次要内容在需要时找得到。
 
+![在视频播放/暂停按钮旁加入进度条与剩余时间（5m），提供决策所需上下文](/assets/images/wwdc26-design-principles/06-playpause.jpg)
+
 **作者反思**：我更愿意用“是否减少了理解和决策的负担”评价简洁，而不只用“是否减少了元素”。前者允许保留必要的说明、反馈和撤销。后者容易把有用的信息也删掉。
 
 ## 掌控感不是提供更多设置
@@ -37,6 +39,8 @@ Apple 在 [WWDC26《Principles of great design》](https://developer.apple.com/v
 Agency 在这里译成“掌控感”。它不只是允许用户配置产品，还包括知道自己的操作产生了什么结果，以及在结果不符合预期时能做什么。
 
 一个可以撤销的操作，与一个需要先读完长警告才能继续的操作，给人的控制方式不同。撤销允许人先行动，再修正；警告则要求人在行动前承担判断成本。哪种更合适，取决于错误是否可逆、损失是否可控，而不是某种交互形式永远更好。
+
+![Keynote 退出演示确认框示例：说明不可撤销后果并将安全选项「Keep Going」作为默认按钮](/assets/images/wwdc26-design-principles/01-confirm.jpg)
 
 “责任”与此相连。产品需要数据，不代表可以默认索取一切；产品希望人继续使用，也不代表每一次打断都有充分理由。
 
@@ -46,7 +50,15 @@ Agency 在这里译成“掌控感”。它不只是允许用户配置产品，�
 
 熟悉的模式能让人用已有经验理解新界面，但熟悉不等于照搬。一个控件在别处常见，不代表它在这里有清楚的含义。
 
+![Inspector（检查器）隐喻的光谱：左端具象（Literal），右端抽象（Abstract），好的隐喻落在两者之间](/assets/images/wwdc26-design-principles/02-inspector.jpg)
+
+![反例：用废纸篓图标表示 Archive（归档），与用户既有认知冲突](/assets/images/wwdc26-design-principles/03-trash-archive.jpg)
+
 灵活性则提醒我们，不同的人未必以同样的方式、在同样的环境里使用产品。把唯一的一条路径做得流畅，不代表其他合理路径也被照顾到。
+
+![听音乐的三种情境：在家（沙发）、跑步、开车](/assets/images/wwdc26-design-principles/04-contexts.jpg)
+
+![讲座演示：用户可拖拽或重排工具栏控件，按自己的工作流定制界面](/assets/images/wwdc26-design-principles/05-controls.jpg)
 
 这两条原则之间有张力。高度一致可能压缩选择，过多选择又可能增加学习负担。讲座提供了观察这些取舍的角度，而不是替每个产品给出统一答案。
 

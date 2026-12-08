@@ -86,7 +86,7 @@ function verifyOutput(base, fixture = false) {
   const all = files(base);
   for (const file of all) {
     const name = path.relative(base, file).split(path.sep).join('/');
-    assert.match(name, /^(?:index\.html|(?:blog|notes|projects)\/(?:[a-z0-9-]+\/)?index\.html|(?:styles|body)\.css|(?:rss|sitemap)\.xml|assets\/[^/]+)$/);
+    assert.match(name, /^(?:index\.html|(?:blog|notes|projects)\/(?:[a-z0-9-]+\/)?index\.html|(?:styles|body)\.css|(?:rss|sitemap)\.xml|assets\/(?:[^/]+\/)*[^/]+)$/);
     if (name.endsWith('.css')) for (const ref of cssReferences(read(base, name))) resolve(base, name, ref, true);
     if (!name.endsWith('.html')) continue;
     const html = read(base, name);
@@ -251,7 +251,7 @@ try {
   command(['--offline'], { DEMO_MODE: '0' });
   const first = snapshot(OUTPUT);
   assert.equal(verifyOutput(OUTPUT), 33);
-  assert.equal(Object.keys(first).length, 43);
+  assert.equal(Object.keys(first).length, 60);
   command(['--offline']);
   assert.deepEqual(snapshot(OUTPUT), first);
   assert.deepEqual(snapshot(HTTP), httpSnapshot);
