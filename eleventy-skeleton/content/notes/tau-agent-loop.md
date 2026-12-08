@@ -64,7 +64,7 @@ async def run_agent_loop(
 ### 为什么必须写成异步生成器（`AsyncIterator`）？
 如果写成普通的 `async def run(...) -> AssistantMessage`，调用者必须等待整个任务（可能耗时数分钟）彻底结束才能拿到最终对象，期间界面完全卡死。
 
-Tau 将每一次状态跃迁解构成细颗粒度的**领域事件（Domain Events）**向外 `yield`：
+Tau 将每一次状态跃迁解构成细颗粒度的**领域事件（Domain Events）** 向外 `yield`：
 - `AssistantStartEvent`：大模型开始思考；
 - `TextDeltaEvent`：大模型吐出一个字符碎片（驱动打字机屏幕实时打印）；
 - `ToolCallStartEvent`：大模型决定发起工具调用；

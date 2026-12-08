@@ -52,12 +52,12 @@ isinstance(rest,Link)
 
 ### Order of growth notation
 =时间复杂度
-**Space
+**Space**
 ___
 
 ### Modular Design 模块化设计
 
-**separation of concerns
+**separation of concerns**
  
 *review it again
 
