@@ -1,0 +1,61 @@
+name: Automated Code Review
+
+on:
+  pull_request:
+    types: [opened, synchronize]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: code-review-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  code-review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    container:
+      image: ghcr.io/astral-sh/uv:python3.12-bookworm
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Install code review agent dependencies
+        working-directory: code_review_agent
+        run: uv sync --frozen --no-dev
+
+      - name: Run Antigravity code review agent
+        working-directory: code_review_agent
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GITHUB_BASE_REF: ${{ github.base_ref }}
+          OUTPUT_PATH: ${{ github.workspace }}/code_review.md
+        run: uv run --no-sync python review_agent.py
+
+      - name: Post code review comment on PR
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('node:fs');
+            const path = require('node:path');
+            const reportPath = path.join(process.env.GITHUB_WORKSPACE, 'code_review.md');
+            if (!fs.existsSync(reportPath)) {
+              core.setFailed(`Expected review output at ${reportPath}, but file was not created.`);
+              return;
+            }
+            let body = fs.readFileSync(reportPath, 'utf8').trim();
+            const MAX_LEN = 65000;
+            if (body.length > MAX_LEN) {
+              body = body.slice(0, MAX_LEN) + '\n\n*(truncated to fit GitHub comment limit)*';
+            }
+            await github.rest.issues.createComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.issue.number,
+              body,
+            });
