@@ -250,8 +250,8 @@ try {
   fs.mkdirSync(OUTPUT, { recursive: true }); fs.writeFileSync(path.join(OUTPUT, 'stale-private.html'), 'STALE_PRIVATE_CANARY_OFFLINE');
   command(['--offline'], { DEMO_MODE: '0' });
   const first = snapshot(OUTPUT);
-  assert.equal(verifyOutput(OUTPUT), 20);
-  assert.equal(Object.keys(first).length, 30);
+  assert.equal(verifyOutput(OUTPUT), 33);
+  assert.equal(Object.keys(first).length, 43);
   command(['--offline']);
   assert.deepEqual(snapshot(OUTPUT), first);
   assert.deepEqual(snapshot(HTTP), httpSnapshot);
@@ -265,7 +265,7 @@ try {
     const fragment = pattern.exec(read(HTTP, 'blog/example-reading/index.html'))?.[0];
     assert.ok(fragment && read(OUTPUT, 'blog/example-reading/index.html').includes(fragment), 'Offline title annotations, divider and tags must preserve exact HTTP markup');
   }
-  pass('two clean offline demo builds are byte-identical (30 files / 20 HTML); stale output removed; HTTP dist and copied assets/XML unchanged');
+  pass('two clean offline demo builds are byte-identical (43 files / 33 HTML); stale output removed; HTTP dist and copied assets/XML unchanged');
 
   const preferences = [{ saved: 'light', dark: true }, { saved: 'dark', dark: false }, { saved: 'invalid', dark: true },
     { saved: null, dark: false }, { throws: true, dark: false }, { throws: true, dark: true }, { getterThrows: true, dark: true }];
@@ -386,6 +386,7 @@ try {
     'blog/ai-critical-thinking.md',
     'blog/agent-trajectory-data.md',
     'blog/fragmented-learning.md',
+    'blog/testdev-aspects.md',
     'notes/workflow-for-ai-coding.md',
     'notes/agent-tools-and-verification.md',
     'notes/wwdc26-design-principles.md',
@@ -395,6 +396,18 @@ try {
     'notes/tau-agent-network.md',
     'notes/tau-agent-tools.md',
     'notes/tau-agent-safeguards.md',
+    'notes/obsidian-self-study-vault.md',
+    'notes/mysql-brocode-full-course.md',
+    'notes/java-6092-index.md',
+    'notes/java-6092-basics.md',
+    'notes/java-6092-loops-arrays-classes.md',
+    'notes/cs61a-index.md',
+    'notes/cs61a-recursion.md',
+    'notes/cs61a-sequences-abstraction-trees.md',
+    'notes/cs61a-mutability-iterators-objects.md',
+    'notes/cs61a-inheritance-representation.md',
+    'notes/cs61a-linked-lists-efficiency.md',
+    'notes/cs61a-scheme.md',
   ];
   const contentNames = files(contentRoot).map(file => path.relative(contentRoot, file).split(path.sep).join('/')).sort();
   assert.deepEqual(contentNames, [...demoSourceFiles, ...importedSourceFiles].sort());

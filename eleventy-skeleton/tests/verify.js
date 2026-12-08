@@ -119,13 +119,16 @@ try {
   command('npm', ['run', 'build']);
   const prod = snapshot(production);
   const prodBytes = bytes(production);
-  assert.ok(!prodBytes.includes('示例：'), 'Production must not select examples');
+  for (const demoMarker of ['DEMO／示例预览', '示例日期', '示例：静态阅读', '示例：公开写作', '示例：从笔记到发布', '示例：个人项目']) {
+    assert.ok(!prodBytes.includes(demoMarker), 'Production must not select examples: ' + demoMarker);
+  }
   undecorated(production);
-  assert.equal(Object.keys(prod).filter(name => name.endsWith('.html')).length, 16);
+  assert.equal(Object.keys(prod).filter(name => name.endsWith('.html')).length, 29);
   const productionPages = [
     'blog/ai-critical-thinking/index.html',
     'blog/agent-trajectory-data/index.html',
     'blog/fragmented-learning/index.html',
+    'blog/testdev-aspects/index.html',
     'notes/workflow-for-ai-coding/index.html',
     'notes/agent-tools-and-verification/index.html',
     'notes/wwdc26-design-principles/index.html',
@@ -135,6 +138,18 @@ try {
     'notes/tau-agent-network/index.html',
     'notes/tau-agent-tools/index.html',
     'notes/tau-agent-safeguards/index.html',
+    'notes/obsidian-self-study-vault/index.html',
+    'notes/mysql-brocode-full-course/index.html',
+    'notes/java-6092-index/index.html',
+    'notes/java-6092-basics/index.html',
+    'notes/java-6092-loops-arrays-classes/index.html',
+    'notes/cs61a-index/index.html',
+    'notes/cs61a-recursion/index.html',
+    'notes/cs61a-sequences-abstraction-trees/index.html',
+    'notes/cs61a-mutability-iterators-objects/index.html',
+    'notes/cs61a-inheritance-representation/index.html',
+    'notes/cs61a-linked-lists-efficiency/index.html',
+    'notes/cs61a-scheme/index.html',
   ];
   for (const page of productionPages) assert.ok(prod[page], 'Production must include ' + page);
   for (const unpublished of ['blog/example-workflow/index.html', 'blog/example-reading/index.html', 'notes/example-note/index.html', 'projects/example-project/index.html']) {
@@ -152,19 +167,24 @@ try {
   assert.deepEqual(hrefs(productionRecent), [
     '/blog/agent-trajectory-data/',
     '/blog/fragmented-learning/',
+    '/blog/testdev-aspects/',
     '/blog/ai-critical-thinking/',
     '/notes/agent-tools-and-verification/',
     '/notes/wwdc26-design-principles/',
-    '/notes/tau-agent-architecture/',
   ]);
   assert.doesNotMatch(productionRecent, /尚无已核准的公开内容|示例日期|example-/);
   const productionRss = read(production, 'rss.xml');
   assert.match(productionRss, /<item>/);
   for (const slug of [
-    '/blog/ai-critical-thinking/', '/blog/agent-trajectory-data/', '/blog/fragmented-learning/',
+    '/blog/ai-critical-thinking/', '/blog/agent-trajectory-data/', '/blog/fragmented-learning/', '/blog/testdev-aspects/',
     '/notes/workflow-for-ai-coding/', '/notes/agent-tools-and-verification/', '/notes/wwdc26-design-principles/',
     '/notes/tau-agent-architecture/', '/notes/tau-agent-loop/', '/notes/tau-agent-session/',
     '/notes/tau-agent-network/', '/notes/tau-agent-tools/', '/notes/tau-agent-safeguards/',
+    '/notes/obsidian-self-study-vault/', '/notes/mysql-brocode-full-course/',
+    '/notes/java-6092-index/', '/notes/java-6092-basics/', '/notes/java-6092-loops-arrays-classes/',
+    '/notes/cs61a-index/', '/notes/cs61a-recursion/', '/notes/cs61a-sequences-abstraction-trees/',
+    '/notes/cs61a-mutability-iterators-objects/', '/notes/cs61a-inheritance-representation/',
+    '/notes/cs61a-linked-lists-efficiency/', '/notes/cs61a-scheme/',
   ]) assert.match(productionRss, new RegExp(slug.replaceAll('/', '\\/')));
   assert.doesNotMatch(productionRss, /example-workflow|example-reading|example-note|example-project|示例：/);
   assert.ok(read(production, 'blog/ai-critical-thinking/index.html').includes('<p class="article-sources">来源：<a href="https://x.com/addyosmani/status/2117512471930167377" target="_blank" rel="noopener noreferrer">Addy Osmani 原帖</a></p>'));
@@ -177,25 +197,24 @@ try {
   command('npm', ['run', 'build:demo']);
   const demo = snapshot(production);
   let home = read(production, 'index.html');
-  assert.ok(home.indexOf('href="/blog/example-workflow/"') < home.indexOf('href="/blog/example-reading/"'));
-  assert.ok(home.includes('href="/blog/example-reading/"'));
+  assert.ok(home.indexOf('href="/blog/testdev-aspects/"') < home.indexOf('href="/blog/ai-critical-thinking/"'));
   const demoRecent = recentSection(home);
   assert.deepEqual(hrefs(demoRecent), [
     '/blog/agent-trajectory-data/',
     '/blog/fragmented-learning/',
+    '/blog/testdev-aspects/',
     '/blog/ai-critical-thinking/',
     '/blog/example-workflow/',
     '/notes/example-note/',
-    '/blog/example-reading/',
   ]);
   const demoRows = [...demoRecent.matchAll(/<li>([\s\S]*?)<\/li>/g)].map(match => match[1]);
   for (const [i, [date, example]] of [
     ['2026-11-15', false],
     ['2026-11-15', false],
+    ['2026-11-11', false],
     ['2026-11-04', false],
     ['2026-11-01', true],
     ['2026-10-30T10:00:00+08:00', true],
-    ['2026-10-28T09:00:00+08:00', true],
   ].entries()) {
     assert.ok(demoRows[i].includes('class="list-row"') || demoRows[i].includes('class="list-row '));
     assert.doesNotMatch(demoRows[i], /plain-list__meta|阅读文章|link-arrow/);
