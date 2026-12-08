@@ -205,8 +205,10 @@ def build_agent_config(
         response_schema=CodeReviewReport,
         retry_config=types.RetryConfig(
             api_retry=types.ModelAPIRetryConfig(
-                max_retries=4,
-                initial_sleep_duration_ms=2000,
+                max_retries=5,
+                initial_sleep_duration_ms=10000,
+                exponential_multiplier=2.0,
+                jitter_range=0.2,
             )
         ),
         system_instructions=(
@@ -214,6 +216,9 @@ def build_agent_config(
             "Follow the `code-review-and-quality` skill loaded in your skills directory. "
             "Inspect only the diff for the current branch against the base branch using "
             "read-only `git` commands (`git diff`, `git log`, `git show`) and file reading tools. "
+            "Be token- and turn-efficient: inspect `git diff --stat` and the filtered `git diff` "
+            "(excluding lockfiles and vendored skill docs), do not read lockfiles or vendored "
+            "third-party skill reference files, and keep tool calls minimal. "
             "Cite exact file paths and line numbers for every finding. "
             "Do not fabricate issues; if no material issues exist, return an empty findings list "
             "and verdict='approve'."
@@ -293,13 +298,20 @@ async def run_review() -> Path:
     ).resolve()
 
     config = build_agent_config(api_key=api_key, workspace=REPO_ROOT)
+    diff_excludes = (
+        "-- ':(exclude)*.lock' ':(exclude)*-lock.*' ':(exclude)code_review_agent/skills/*'"
+    )
     prompt = (
         f"Review the changes on the current branch relative to `{base_ref}`.\n"
-        f"1. Run `git diff origin/{base_ref}...HEAD` (or `git diff {base_ref}...HEAD` if `origin/{base_ref}` is unavailable) "
-        f"and `git log --oneline origin/{base_ref}..HEAD` to inspect all commits and diffs.\n"
-        "2. Read surrounding context in changed files as needed using read-only file tools.\n"
-        "3. Apply the `code-review-and-quality` skill (bugs, security, performance, maintainability, accessibility).\n"
-        "4. Return a structured CodeReviewReport with exact file paths and line numbers."
+        f"1. First run `git diff --stat origin/{base_ref}...HEAD` and `git log --oneline origin/{base_ref}..HEAD` "
+        f"(omit `origin/` if unavailable) to see the changed files and commits.\n"
+        f"2. Run the filtered diff excluding lockfiles and vendored skills:\n"
+        f"   `git diff origin/{base_ref}...HEAD {diff_excludes}`\n"
+        "3. Do NOT read lockfiles (`*.lock`, `*-lock.*`) or vendored skill docs (`code_review_agent/skills/*`). "
+        "Only read surrounding context in changed source/workflow files if strictly needed to verify a finding. "
+        "Keep total tool calls minimal (aim for 2-4 calls).\n"
+        "4. Apply the `code-review-and-quality` skill (bugs, security, performance, maintainability, accessibility) "
+        "and return a structured CodeReviewReport with exact file paths and line numbers."
     )
 
     async with Agent(config) as agent:
