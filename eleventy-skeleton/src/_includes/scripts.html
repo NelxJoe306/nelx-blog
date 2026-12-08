@@ -4,14 +4,22 @@
       var key = "nelx-theme";
       var btn = document.getElementById("theme-toggle");
 
-      function preferred() {
+      var colorScheme = window.matchMedia
+        ? window.matchMedia("(prefers-color-scheme: dark)")
+        : null;
+
+      function savedTheme() {
         try {
           var saved = localStorage.getItem(key);
           if (saved === "light" || saved === "dark") return saved;
         } catch (e) {}
-        return window.matchMedia("(prefers-color-scheme: dark)").matches
-          ? "dark"
-          : "light";
+        return null;
+      }
+
+      function preferred() {
+        var saved = savedTheme();
+        if (saved) return saved;
+        return colorScheme && colorScheme.matches ? "dark" : "light";
       }
 
       function apply(theme) {
@@ -54,20 +62,23 @@
         });
       }
 
+      var ids = links
+        .map(function (link) {
+          return link.getAttribute("href").slice(1);
+        })
+        .filter(function (id) {
+          return sectionById[id];
+        });
+
       function updateCurrentFromScroll() {
-        var ids = links
-          .map(function (link) {
-            return link.getAttribute("href").slice(1);
-          })
-          .filter(function (id) {
-            return sectionById[id];
-          });
         if (!ids.length) return;
 
-        // At the very bottom, keep the last nav section active.
+        // At the very bottom of a scrollable page, keep the last nav section active.
         if (
+          window.scrollY > 0 &&
+          document.documentElement.scrollHeight > window.innerHeight + 2 &&
           window.innerHeight + window.scrollY >=
-          document.documentElement.scrollHeight - 2
+            document.documentElement.scrollHeight - 2
         ) {
           setCurrent(ids[ids.length - 1]);
           return;
@@ -114,13 +125,39 @@
         setCurrent(crossed);
       }
 
-      window.addEventListener("scroll", updateCurrentFromScroll, {
-        passive: true,
-      });
-      window.addEventListener("resize", updateCurrentFromScroll);
-      updateCurrentFromScroll();
+      var spyTicking = false;
+      function scheduleCurrentUpdate() {
+        if (!spyTicking) {
+          spyTicking = true;
+          requestAnimationFrame(function () {
+            spyTicking = false;
+            updateCurrentFromScroll();
+          });
+        }
+      }
+
+      if (ids.length) {
+        window.addEventListener("scroll", scheduleCurrentUpdate, {
+          passive: true,
+        });
+        window.addEventListener("resize", scheduleCurrentUpdate);
+        updateCurrentFromScroll();
+      }
 
       apply(preferred());
+
+      function onSystemThemeChange(event) {
+        if (!savedTheme()) {
+          apply(event.matches ? "dark" : "light");
+        }
+      }
+      if (colorScheme) {
+        if (colorScheme.addEventListener) {
+          colorScheme.addEventListener("change", onSystemThemeChange);
+        } else if (colorScheme.addListener) {
+          colorScheme.addListener(onSystemThemeChange);
+        }
+      }
 
       if (btn) {
         btn.addEventListener("click", function () {
@@ -277,6 +314,7 @@
         // height only reveals more sky (never a solid band).
         const w = stage.clientWidth;
         const h = stage.clientHeight;
+        if (!w || !h) return;
         const s = w / config.crop.width;
         const centerX = window.matchMedia('(max-width:640px)').matches
           ? 1008 : config.crop.centerX;
@@ -341,9 +379,18 @@
       var lastY = window.scrollY;
       var ticking = false;
 
+      function hasKeyboardFocus() {
+        var active = document.activeElement;
+        if (!active || !nav.contains(active)) return false;
+        try {
+          return active.matches(":focus-visible");
+        } catch (e) {
+          return false;
+        }
+      }
       function show() { nav.classList.remove("nav--hidden"); }
       function hide() {
-        if (nav.contains(document.activeElement)) return;
+        if (hasKeyboardFocus()) return;
         nav.classList.add("nav--hidden");
       }
 

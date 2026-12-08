@@ -22,7 +22,8 @@ function command(executable, args, env = {}, success = true) {
   const stdout = fs.openSync(stdoutPath, 'w'), stderr = fs.openSync(stderrPath, 'w');
   let result;
   try {
-    result = spawnSync(executable, args, { cwd: ROOT, env: { ...baseEnv, ...env }, stdio: ['ignore', stdout, stderr] });
+    const winNpm = process.platform === 'win32' && executable === 'npm';
+    result = spawnSync(winNpm ? 'npm.cmd' : executable, args, { cwd: ROOT, env: { ...baseEnv, ...env }, stdio: ['ignore', stdout, stderr], shell: winNpm });
   } finally { fs.closeSync(stdout); fs.closeSync(stderr); }
   result.stdout = fs.readFileSync(stdoutPath, 'utf8');
   result.stderr = fs.readFileSync(stderrPath, 'utf8');
@@ -35,7 +36,7 @@ function paths(base) {
     .flatMap(item => item.isDirectory() ? paths(path.join(base, item.name)) : [path.join(base, item.name)]);
 }
 function snapshot(base) {
-  return Object.fromEntries(paths(base).map(file => [path.relative(base, file), crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex')]));
+  return Object.fromEntries(paths(base).map(file => [path.relative(base, file).split(path.sep).join('/'), crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex')]));
 }
 function bytes(base) { return paths(base).map(file => fs.readFileSync(file).toString('utf8')).join('\n'); }
 function read(base, name) { return fs.readFileSync(path.join(base, name), 'utf8'); }
@@ -56,6 +57,16 @@ function undecorated(base) {
     assert.doesNotMatch(fs.readFileSync(file, 'utf8'), /class="(?:stamp|marker|marker__text|marker__stroke|wavy-rule)"/, 'Production/approved details must omit demo decorations: ' + file);
   }
 }
+function pythonCommand() {
+  if (process.env.PYTHON) return process.env.PYTHON;
+  for (const candidate of ['python3', 'python']) {
+    const probe = spawnSync(candidate, ['--version'], { stdio: 'ignore' });
+    if (!probe.error && probe.status === 0) return candidate;
+  }
+  return 'python3';
+}
+const PYTHON = pythonCommand();
+
 function verifyLinks(base, report = false) {
   for (const file of paths(base).filter(file => file.endsWith('.html'))) {
     const html = fs.readFileSync(file, 'utf8');
@@ -66,7 +77,7 @@ function verifyLinks(base, report = false) {
     assert.match(brand[2], /<img class="nav__avatar"[^>]*src="\/assets\/avatar\.jpg"/, `${file}: Brand must include the local nav avatar`);
     assert.match(brand[2], />Nelx$/, `${file}: Brand text must remain Nelx`);
   }
-  const result = command('python3', ['tests/design-check.py', path.relative(ROOT, base), ...(report ? ['--report'] : [])]);
+  const result = command(PYTHON, ['tests/design-check.py', path.relative(ROOT, base), ...(report ? ['--report'] : [])]);
   process.stdout.write(result.stdout);
 }
 function caseRoot(name) { return path.join(SCRATCH, name); }
@@ -251,7 +262,7 @@ try {
     .replace('id: "fixture-fixture-older"', 'id: "demo-blog-reading"')
     .replace('slug: "fixture-older"', 'slug: "example-reading"')
     .replace(/^title:.*$/m, 'title: "示例：静态阅读页"')
-    .replace(/\n---\n[\s\S]*$/, '\n---\n> 正式引文\n\n## 正式标题\n');
+    .replace(/\r?\n---\r?\n[\s\S]*$/, '\n---\n> 正式引文\n\n## 正式标题\n');
   fs.writeFileSync(contentFile('demo-decoration-gate', 'blog', 'example-reading'), approvedReading);
   fixtureBuild('demo-decoration-gate');
   undecorated(decorationGate);
@@ -261,15 +272,15 @@ try {
 
   const sourcesFixture = makeCase('sources');
   const sources = [
-    { title: '<b>First & "quoted" \'source\'</b>', url: 'https://example.com/reference-one?value="<one>"&quote=\'yes\'#part' },
-    { title: 'Second source', url: 'http://example.com/reference-two?b=2&a=1' },
+    { title: '<b>First & "quoted" \'source\'</b>', url: 'https://www.wikipedia.org/wiki/Reference_one?value="<one>"&quote=\'yes\'#part' },
+    { title: 'Second source', url: 'http://www.wikipedia.org/wiki/Reference_two?b=2&a=1' },
   ];
-  edit('sources', 'blog', 'fixture-older', s => s.replace('\n---\n', `\nsource_url: "https://www.wikipedia.org/wiki/Demo?x=1&y=2"\nsources: ${JSON.stringify(sources)}\n---\n`));
+  edit('sources', 'blog', 'fixture-older', s => s.replace(/\r?\n---\r?\n/, `\nsource_url: "https://www.wikipedia.org/wiki/Demo?x=1&y=2"\nsources: ${JSON.stringify(sources)}\n---\n`));
   edit('sources', 'blog', 'fixture-older', s => s.replace('tags: ["fixture"]', 'tags: ["<b>tag</b>", "&tag"]'));
-  edit('sources', 'notes', 'fixture-note', s => s.replace('\n---\n', '\nsources: []\n---\n'));
+  edit('sources', 'notes', 'fixture-note', s => s.replace(/\r?\n---\r?\n/, '\nsources: []\n---\n'));
   fixtureBuild('sources');
   const sourcesDetail = read(sourcesFixture, 'blog/fixture-older/index.html');
-  const sourcesLine = '<p class="article-sources">来源：<a href="https://example.com/reference-one?value=&quot;&lt;one&gt;&quot;&amp;quote=&#39;yes&#39;#part" target="_blank" rel="noopener noreferrer">&lt;b&gt;First &amp; &quot;quoted&quot; &#39;source&#39;&lt;/b&gt;</a>、<a href="http://example.com/reference-two?b=2&amp;a=1" target="_blank" rel="noopener noreferrer">Second source</a></p>';
+  const sourcesLine = '<p class="article-sources">来源：<a href="https://www.wikipedia.org/wiki/Reference_one?value=&quot;&lt;one&gt;&quot;&amp;quote=&#39;yes&#39;#part" target="_blank" rel="noopener noreferrer">&lt;b&gt;First &amp; &quot;quoted&quot; &#39;source&#39;&lt;/b&gt;</a>、<a href="http://www.wikipedia.org/wiki/Reference_two?b=2&amp;a=1" target="_blank" rel="noopener noreferrer">Second source</a></p>';
   assert.ok(sourcesDetail.includes(sourcesLine), 'Sources must escape titles/URLs, preserve order, use 、 and set target/rel on every link');
   assert.equal(sourcesDetail.match(/class="article-sources"/g)?.length, 1);
   assert.match(sourcesDetail, /<p class="article-meta">[^\n]*<\/p>\s*<p class="article-sources">[^\n]*<\/p>\s*<ul class="tag-list" aria-label="文章标签">[^\n]*<\/ul>\s*<\/header>\s*<div class="article-body">/);
@@ -332,8 +343,8 @@ try {
 
   failure('duplicate-slug', name => edit(name, 'notes', 'private-canary', s => s.replace('slug: "private-canary"', 'slug: "fixture-older"')), /duplicate slug globally/);
   failure('duplicate-id', name => edit(name, 'notes', 'fixture-note', s => s.replace('id: "fixture-fixture-note"', 'id: "fixture-fixture-older"')), /duplicate id globally/);
-  failure('missing-required', name => edit(name, 'blog', 'fixture-older', s => s.replace(/^summary:.*\n/m, '')), /missing required field summary/);
-  failure('private-structure', name => edit(name, 'notes', 'private-canary', s => s.replace(/^title:.*\n/m, '')), /missing required field title/);
+  failure('missing-required', name => edit(name, 'blog', 'fixture-older', s => s.replace(/^summary:.*\r?\n/m, '')), /missing required field summary/);
+  failure('private-structure', name => edit(name, 'notes', 'private-canary', s => s.replace(/^title:.*\r?\n/m, '')), /missing required field title/);
   failure('type-mismatch', name => edit(name, 'blog', 'fixture-older', s => s.replace('type: "blog"', 'type: "notes"')), /type does not match candidate directory/);
   failure('unsafe-slug', name => edit(name, 'blog', 'fixture-older', s => s.replace('slug: "fixture-older"', 'slug: "../escape"')), /slug must be a safe/);
   failure('unsafe-id', name => edit(name, 'blog', 'fixture-older', s => s.replace('id: "fixture-fixture-older"', 'id: "../escape"')), /id must be a safe/);
@@ -365,20 +376,30 @@ try {
       ['relative', '/reference'], ['network-relative', '//example.com/reference'], ['malformed', 'https://'],
       ['empty-url', ''], ['null-url', null], ['number-url', 1], ['space-url', 'https://example.com/with space'],
       ['backslash-url', 'https://example.com/\\path'],
+      ['localhost-url', 'http://localhost/secret'], ['loopback-url', 'https://127.0.0.1/secret'],
+      ['internal-url', 'https://notes.internal/secret'],
     ].map(([label, url]) => [label, [{ title: 'Source', url }]]),
-    ['later-item', [{ title: 'Valid', url: 'https://example.com/' }, { title: 'Invalid', url: 'ftp://example.com/' }]],
+    ['later-item', [{ title: 'Valid', url: 'https://www.wikipedia.org/' }, { title: 'Invalid', url: 'ftp://example.com/' }]],
   ]) {
-    failure('sources-' + label, name => edit(name, 'blog', 'fixture-older', s => s.replace('\n---\n', `\nsources: ${JSON.stringify(value)}\n---\n`)),
-      /content\/blog\/fixture-older\.md sources(?:\[\d+\](?:\.url)?)?: (?:must be|title must be|URL must be)/);
+    failure('sources-' + label, name => edit(name, 'blog', 'fixture-older', s => s.replace(/\r?\n---\r?\n/, `\nsources: ${JSON.stringify(value)}\n---\n`)),
+      /content[\\/]blog[\\/]fixture-older\.md sources(?:\[\d+\](?:\.url)?)?: (?:must be|title must be|URL must be|URL must use)/);
   }
-  failure('private-sources', name => edit(name, 'notes', 'private-canary', s => s.replace('\n---\n', '\nsources: [{title: Source, url: "javascript:alert(1)"}]\n---\n')),
-    /content\/notes\/private-canary\.md sources\[0\]\.url: URL must be/);
+  failure('private-sources', name => edit(name, 'notes', 'private-canary', s => s.replace(/\r?\n---\r?\n/, '\nsources: [{title: Source, url: "javascript:alert(1)"}]\n---\n')),
+    /content[\\/]notes[\\/]private-canary\.md sources\[0\]\.url: URL must be/);
   failure('javascript-frontmatter', name => edit(name, 'blog', 'fixture-older', () => '---javascript\n({title: require("node:fs").writeFileSync(".verification/EXECUTED", "bad")})\n---\nBODY\n'), /bare --- YAML frontmatter/);
   failure('ambiguous-frontmatter', name => edit(name, 'blog', 'fixture-older', s => s.replace('layout: INTERNAL_METADATA_CANARY', '---not-a-fence\nlayout: INTERNAL_METADATA_CANARY')), /unambiguous bare --- YAML frontmatter/);
   assert.ok(!fs.existsSync(path.join(SCRATCH, 'EXECUTED')));
   failure('yaml-executable-tag', name => edit(name, 'blog', 'fixture-older', s => s.replace('title: "TEST FIXTURE ONLY: fixture-older & <safe>"', 'title: !!js/function "function() { return 1; }"')), /invalid YAML/);
   failure('yaml-duplicate-key', name => edit(name, 'blog', 'fixture-older', s => s.replace('status: "approved"', 'status: "approved"\nstatus: "demo"')), /invalid YAML/);
-  failure('candidate-symlink', name => fs.symlinkSync('fixture-older.md', contentFile(name, 'blog', 'linked')), /symlinks are forbidden/);
+  try {
+    failure('candidate-symlink', name => fs.symlinkSync('fixture-older.md', contentFile(name, 'blog', 'linked')), /symlinks are forbidden/);
+  } catch (err) {
+    if (process.platform === 'win32' && err && err.code === 'EPERM') {
+      console.log('SKIP candidate-symlink (Windows symlink privilege required)');
+    } else {
+      throw err;
+    }
+  }
 
   const modeOutput = makeCase('mode-target');
   const modeTarget = read(path.join(__dirname, 'fixtures/content'), 'notes/fixture-note.md')
