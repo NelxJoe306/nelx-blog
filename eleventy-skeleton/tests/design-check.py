@@ -303,8 +303,8 @@ for theme in ('light', 'dark'):
                 bg = ('#111111' if state else '#2B2F36') if theme == 'light' else ('#F1F3F6' if state else '#DCE1E9')
                 assert values['background-color'] == bg and values['border-color'] == bg
                 assert values['background-image'] == 'none', 'Buttons must not get marker backgrounds'
-            elif row:
-                assert values.get('background-image', 'none') == 'none', 'List rows must not get highlighter washes'
+            elif row or link['id'] == 'nav':
+                assert values.get('background-image', 'none') == 'none', 'List rows and top nav links must not get highlighter washes'
             elif state:
                 assert values['background-image'] == f'linear-gradient(transparent 55%, {highlight} 55%)'
                 assert (values['background-repeat'], values['background-position'], values['background-size']) == ('no-repeat', '0 0', '100% 100%')
