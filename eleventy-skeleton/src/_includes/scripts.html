@@ -437,12 +437,30 @@
           btn.setAttribute("aria-label", "复制代码");
           btn.addEventListener("click", function () {
             var text = code.textContent || "";
-            function done() {
-              btn.textContent = "已复制";
+            function show(label) {
+              btn.textContent = label;
               setTimeout(function () { btn.textContent = "复制"; }, 1800);
             }
+            function fallbackCopy() {
+              try {
+                var ta = document.createElement("textarea");
+                ta.value = text;
+                ta.setAttribute("readonly", "");
+                ta.style.position = "fixed";
+                ta.style.opacity = "0";
+                document.body.appendChild(ta);
+                ta.select();
+                var ok = document.execCommand && document.execCommand("copy");
+                document.body.removeChild(ta);
+                show(ok ? "已复制" : "复制失败");
+              } catch (e) {
+                show("复制失败");
+              }
+            }
             if (navigator.clipboard && navigator.clipboard.writeText) {
-              navigator.clipboard.writeText(text).then(done, function () {});
+              navigator.clipboard.writeText(text).then(function () { show("已复制"); }, fallbackCopy);
+            } else {
+              fallbackCopy();
             }
           });
           pre.appendChild(btn);
@@ -473,11 +491,21 @@
 
       for (var j = 0; j < imgs.length; j++) {
         (function (img) {
-          img.addEventListener("click", function () {
+          function openLightbox() {
             fullImg.src = img.currentSrc || img.src;
             fullImg.alt = img.alt || "";
             cap.textContent = img.alt || "";
             dialog.showModal();
+          }
+          img.tabIndex = 0;
+          img.setAttribute("role", "button");
+          img.setAttribute("aria-label", (img.alt || "图片") + "（点击或按回车放大）");
+          img.addEventListener("click", openLightbox);
+          img.addEventListener("keydown", function (e) {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              openLightbox();
+            }
           });
         })(imgs[j]);
       }

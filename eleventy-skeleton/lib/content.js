@@ -187,7 +187,9 @@ function renderBody(body, entry, targets, routes, assets, links) {
           token.attrSet('id', id); ids.add(id);
           const level = Number(token.tag.slice(1));
           const inline = tokens[i + 1];
-          const label = inline && inline.type === 'inline' ? inline.content.replace(/[`*_~[\]]/g, '').trim() : '';
+          const label = inline && inline.type === 'inline'
+            ? (inline.children || []).filter(t => t.type === 'text' || t.type === 'code_inline').map(t => t.content).join('').trim()
+            : '';
           if ((level === 2 || level === 3) && label) toc.push(Object.freeze({ level, id, text: label }));
         }
         if (token.type === 'link_open' || token.type === 'image') {

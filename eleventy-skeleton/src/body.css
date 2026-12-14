@@ -643,7 +643,7 @@ a.btn--primary:is(:hover, :focus-visible) {
   }
 }
 
-@media (max-width: 359px) {
+@media (max-width: 640px) {
   .article-body :is(h1, h2, h3, h4, h5, h6) {
     scroll-margin-top: 140px;
   }
@@ -656,7 +656,8 @@ a.btn--primary:is(:hover, :focus-visible) {
   justify-content: flex-end;
   gap: 6px;
   margin-left: auto;
-  flex-shrink: 0;
+  flex-shrink: 1;
+  max-width: 260px;
 }
 
 .list-row__tag {
@@ -860,6 +861,7 @@ a.friend-card:is(:hover, :focus-visible) {
 /* Code copy button. */
 .article-body pre {
   position: relative;
+  padding-top: 38px;
 }
 
 .code-copy {
