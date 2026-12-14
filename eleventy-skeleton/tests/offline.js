@@ -86,7 +86,7 @@ function verifyOutput(base, fixture = false) {
   const all = files(base);
   for (const file of all) {
     const name = path.relative(base, file).split(path.sep).join('/');
-    assert.match(name, /^(?:index\.html|(?:blog|notes|projects)\/(?:[a-z0-9-]+\/)?index\.html|(?:styles|body)\.css|(?:rss|sitemap)\.xml|assets\/(?:[^/]+\/)*[^/]+)$/);
+    assert.match(name, /^(?:index\.html|(?:blog|notes|projects|lab|friends)\/(?:[a-z0-9-]+\/)?index\.html|(?:styles|body)\.css|(?:rss|sitemap)\.xml|assets\/(?:[^/]+\/)*[^/]+)$/);
     if (name.endsWith('.css')) for (const ref of cssReferences(read(base, name))) resolve(base, name, ref, true);
     if (!name.endsWith('.html')) continue;
     const html = read(base, name);
@@ -168,7 +168,7 @@ function runtime(base, name, preference, behavior = false) {
   const document = Object.assign(new Element(), {
     documentElement: root, activeElement: null, hidden: false,
     getElementById: id => nodes.get(id) || null,
-    querySelector: selector => { assert.equal(selector, '.nav'); return nav; },
+    querySelector: selector => { if (selector === '.article-body') return null; assert.equal(selector, '.nav'); return nav; },
     querySelectorAll: selector => { assert.equal(selector, '.nav__links a[href^="#"]'); return links.filter(link => link.attrs.href.startsWith('#')); },
     createElement: () => new Element(),
   });
@@ -250,8 +250,8 @@ try {
   fs.mkdirSync(OUTPUT, { recursive: true }); fs.writeFileSync(path.join(OUTPUT, 'stale-private.html'), 'STALE_PRIVATE_CANARY_OFFLINE');
   command(['--offline'], { DEMO_MODE: '0' });
   const first = snapshot(OUTPUT);
-  assert.equal(verifyOutput(OUTPUT), 33);
-  assert.equal(Object.keys(first).length, 60);
+  assert.equal(verifyOutput(OUTPUT), 35);
+  assert.equal(Object.keys(first).length, 62);
   command(['--offline']);
   assert.deepEqual(snapshot(OUTPUT), first);
   assert.deepEqual(snapshot(HTTP), httpSnapshot);
@@ -318,7 +318,7 @@ try {
   }
   fs.mkdirSync(path.join(root, 'dist')); fs.writeFileSync(path.join(root, 'dist/untouched.txt'), 'FIXTURE_HTTP_UNTOUCHED');
   fixtureBuild(caseName);
-  assert.equal(verifyOutput(fixtureOutput, true), 8);
+  assert.equal(verifyOutput(fixtureOutput, true), 10);
   const detail = read(fixtureOutput, 'blog/fixture-older/index.html');
   for (const literal of ['{{ 7 * 7 }}', '{{ process.env }}', '{{ template_inside_code }}', '[[private-canary]]', '![[missing-code-only]]',
     '&lt;a href=&quot;/notes/&quot;&gt;assets/sky.png {{ literal }}&lt;/a&gt;']) assert.ok(detail.includes(literal), 'Inert code/template text unchanged: ' + literal);
@@ -409,8 +409,9 @@ try {
     'notes/cs61a-linked-lists-efficiency.md',
     'notes/cs61a-scheme.md',
   ];
+  const dataSourceFiles = ['friends.json', 'lab.json'];
   const contentNames = files(contentRoot).map(file => path.relative(contentRoot, file).split(path.sep).join('/')).sort();
-  assert.deepEqual(contentNames, [...demoSourceFiles, ...importedSourceFiles].sort());
+  assert.deepEqual(contentNames, [...demoSourceFiles, ...importedSourceFiles, ...dataSourceFiles].sort());
   for (const name of demoSourceFiles) {
     const text = fs.readFileSync(path.join(contentRoot, name), 'utf8');
     assert.match(text, /^status: demo$/m, name + ' must remain a demo example source');

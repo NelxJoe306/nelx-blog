@@ -9,7 +9,7 @@ const { ROOT, TYPES, settings, directory } = require('./settings');
 const SAFE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const REQUIRED = ['id', 'type', 'title', 'slug', 'summary', 'tags', 'lang', 'published_at', 'updated_at', 'status', 'visibility'];
 const STATUS = ['draft', 'review', 'approved', 'rejected', 'demo'];
-const BASE_ROUTES = ['/', '/blog/', '/notes/', '/projects/', '/rss.xml', '/sitemap.xml'];
+const BASE_ROUTES = ['/', '/blog/', '/notes/', '/projects/', '/lab/', '/friends/', '/rss.xml', '/sitemap.xml'];
 let cachedSite;
 
 function fail(context, message) { throw new Error(`Content ${context}: ${message}`); }
@@ -176,18 +176,28 @@ function renderBody(body, entry, targets, routes, assets, links) {
     return true;
   });
   let heading = 0;
+  const toc = [];
   const ids = new Set(['top', 'content-title', 'theme-toggle', 'banner-stage', 'banner-world', 'scene-data', 'rss']);
   md.core.ruler.after('inline', 'public_projection', state => {
     function visit(tokens) {
-      for (const token of tokens) {
+      for (let i = 0; i < tokens.length; i++) {
+        const token = tokens[i];
         if (token.type === 'heading_open') {
           const id = `heading-${++heading}`;
           token.attrSet('id', id); ids.add(id);
+          const level = Number(token.tag.slice(1));
+          const inline = tokens[i + 1];
+          const label = inline && inline.type === 'inline' ? inline.content.replace(/[`*_~[\]]/g, '').trim() : '';
+          if ((level === 2 || level === 3) && label) toc.push(Object.freeze({ level, id, text: label }));
         }
         if (token.type === 'link_open' || token.type === 'image') {
           const attr = token.type === 'image' ? 'src' : 'href';
           const target = destination(token.attrGet(attr), entry, routes, assets);
           token.attrSet(attr, target.href);
+          if (token.type === 'image') {
+            token.attrSet('loading', 'lazy');
+            token.attrSet('decoding', 'async');
+          }
           if (target.local) links.push({ from: entry.url, ...target });
         }
         if (token.children) visit(token.children);
@@ -195,7 +205,65 @@ function renderBody(body, entry, targets, routes, assets, links) {
     }
     visit(state.tokens);
   });
-  return { html: md.render(body), ids };
+  const html = md.render(body);
+  const plain = html.replace(/<[^>]+>/g, ' ');
+  const cjk = (plain.match(/[\u4e00-\u9fff\u3400-\u4dbf]/g) || []).length;
+  const latin = (plain.replace(/[\u4e00-\u9fff\u3400-\u4dbf]/g, ' ').match(/[A-Za-z0-9]+(?:['’-][A-Za-z0-9]+)*/g) || []).length;
+  const wordCount = cjk + latin;
+  const readingMinutes = Math.max(1, Math.round(wordCount / 320));
+  return { html, ids, toc: Object.freeze(toc), wordCount, readingMinutes };
+}
+
+function loadJsonList(filePath, label, validateItem) {
+  if (!fs.existsSync(filePath)) return Object.freeze([]);
+  const stat = fs.lstatSync(filePath);
+  if (stat.isSymbolicLink() || !stat.isFile()) fail(label, 'must be a regular JSON file');
+  let list;
+  try { list = JSON.parse(fs.readFileSync(filePath, 'utf8')); }
+  catch { fail(label, 'invalid JSON'); }
+  if (!Array.isArray(list)) fail(label, 'must be a JSON array');
+  return Object.freeze(list.map((item, idx) => validateItem(item, `${label}[${idx}]`)));
+}
+
+function loadFriends(contentDir, assets) {
+  return loadJsonList(path.join(contentDir, 'friends.json'), 'friends.json', (item, ctx) => {
+    if (!item || typeof item !== 'object' || Array.isArray(item)) fail(ctx, 'must be an object');
+    text(item.name, ctx, 'name', 80);
+    text(item.description, ctx, 'description', 240);
+    const url = publicURL(item.url, `${ctx}.url`).href;
+    let avatar;
+    if (item.avatar !== undefined) {
+      if (typeof item.avatar !== 'string' || !assets.has(item.avatar)) fail(ctx, 'avatar must be an existing local /assets/ path');
+      avatar = item.avatar;
+    }
+    let tag;
+    if (item.tag !== undefined) { text(item.tag, ctx, 'tag', 30); tag = item.tag; }
+    return Object.freeze({ name: item.name, url, description: item.description, ...(avatar ? { avatar } : {}), ...(tag ? { tag } : {}) });
+  });
+}
+
+function loadLab(contentDir, routes) {
+  return loadJsonList(path.join(contentDir, 'lab.json'), 'lab.json', (item, ctx) => {
+    if (!item || typeof item !== 'object' || Array.isArray(item)) fail(ctx, 'must be an object');
+    text(item.title, ctx, 'title', 100);
+    text(item.tagline, ctx, 'tagline', 240);
+    const out = { title: item.title, tagline: item.tagline };
+    if (item.description !== undefined) { text(item.description, ctx, 'description', 500); out.description = item.description; }
+    if (item.year !== undefined) { text(item.year, ctx, 'year', 20); out.year = item.year; }
+    if (item.status !== undefined) { text(item.status, ctx, 'status', 20); out.status = item.status; }
+    if (item.tags !== undefined) {
+      if (!Array.isArray(item.tags) || item.tags.length > 8) fail(ctx, 'tags must be an array (max 8)');
+      item.tags.forEach(t => text(t, ctx, 'tag', 30));
+      out.tags = Object.freeze([...item.tags]);
+    } else { out.tags = Object.freeze([]); }
+    if (item.url !== undefined) {
+      out.url = routes.has(item.url) ? item.url : publicURL(item.url, `${ctx}.url`).href;
+    }
+    if (item.repo !== undefined) {
+      out.repo = publicURL(item.repo, `${ctx}.repo`).href;
+    }
+    return Object.freeze(out);
+  });
 }
 
 function loadSite() {
@@ -225,17 +293,22 @@ function loadSite() {
   const targets = new Map(entries.map(entry => [entry.slug, entry]));
   const anchors = new Map(), links = [];
   anchors.set('/', new Set(['top', 'about', 'about-heading', 'recent', 'recent-heading', 'blog', 'blog-heading', 'notes', 'notes-heading', 'projects', 'projects-heading', 'hero-name', 'rss']));
+  anchors.set('/friends/', new Set(['top', 'content-title', 'friends', 'friends-heading', 'exchange', 'exchange-heading', 'rss']));
+  anchors.set('/lab/', new Set(['top', 'content-title', 'lab', 'lab-heading', 'rss']));
   for (const type of TYPES) anchors.set(`/${type}/`, new Set(['top', type, `${type}-heading`, 'content-title', 'rss']));
   const projected = entries.map((entry, i) => {
-    const { html, ids } = renderBody(selected[i].body, entry, targets, routes, assets, links);
+    const { html, ids, toc, wordCount, readingMinutes } = renderBody(selected[i].body, entry, targets, routes, assets, links);
     anchors.set(entry.url, ids);
-    return Object.freeze({ ...entry, html });
+    return Object.freeze({ ...entry, html, toc, wordCount, readingMinutes });
   });
   for (const link of links) {
     if (link.fragment && !anchors.get(link.path)?.has(link.fragment)) fail(link.from, 'unresolved public anchor fragment');
   }
+  const friends = loadFriends(config.content, assets);
+  const lab = loadLab(config.content, routes);
   cachedSite = Object.freeze({
     entries: Object.freeze(projected), types: TYPES, demo: config.demo,
+    friends, lab,
     siteURL: domain.origin, placeholder: domain.hostname.endsWith('.invalid'),
   });
   return cachedSite;

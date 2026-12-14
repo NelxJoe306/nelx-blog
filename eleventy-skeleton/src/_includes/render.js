@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const read = name => fs.readFileSync(path.join(__dirname, name), 'utf8');
 const header = read('header.html'), scripts = read('scripts.html'), hero = read('hero.html');
-const labels = { blog: 'Blog', notes: 'Notes', projects: 'Projects' };
+const labels = { blog: 'Blog', notes: 'Notes', projects: 'Projects', lab: 'Lab', friends: 'Friends' };
 const escape = value => String(value).replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
 const arrow = '<svg class="link-arrow" viewBox="0 0 24 16" width="24" height="16" aria-hidden="true" focusable="false"><path class="link-arrow__shaft" d="M3 8h15" /><path class="link-arrow__head" d="m13 3 5 5-5 5" /></svg>';
 const demoWarning = 'DEMO／示例预览：标题、摘要、正文与日期均为示例，未经正式发布核准。';
@@ -26,9 +26,14 @@ function listRow(entry, { summary = false } = {}) {
   const extra = summary && entry.summary
     ? `<span class="list-row__summary notes-list__summary">${escape(entry.summary)}</span>`
     : '';
+  const rowTags = (entry.tags || []).slice(0, 3);
+  const tagsHtml = rowTags.length
+    ? `<span class="list-row__tags" aria-label="标签">${rowTags.map(tag => `<span class="list-row__tag">${escape(tag)}</span>`).join('')}</span>`
+    : '';
   return `<a class="list-row${extra ? ' list-row--rich' : ''}" href="${entry.url}">
     ${listDate(entry)}
     <span class="list-row__title">${escape(entry.title)}</span>
+    ${tagsHtml}
     <span class="list-row__arrow" aria-hidden="true"></span>
     ${extra}
   </a>`;
@@ -48,8 +53,11 @@ function items(entries, type) {
 }
 
 function page(site, title, body, { home = false, category, lang = 'zh-Hans', description } = {}) {
-  const navHref = type => (home ? `#${type}` : type === 'about' ? '/#about' : `/${type}/`);
-  const nav = `<ul class="nav__links">${['about', 'blog', 'notes', 'projects'].map(type => `<li><a href="${navHref(type)}"${category === type ? ' aria-current="page"' : ''}>${type === 'about' ? 'About' : labels[type]}</a></li>`).join('')}</ul>`;
+  const navHref = type => {
+    if (type === 'lab' || type === 'friends') return `/${type}/`;
+    return home ? `#${type}` : type === 'about' ? '/#about' : `/${type}/`;
+  };
+  const nav = `<ul class="nav__links">${['about', 'blog', 'notes', 'projects', 'lab', 'friends'].map(type => `<li><a href="${navHref(type)}"${category === type ? ' aria-current="page"' : ''}>${type === 'about' ? 'About' : labels[type]}</a></li>`).join('')}</ul>`;
   const metaDesc = (description || 'Nelx 的个人博客：笔记、文章与实践记录。') + (site.demo ? ` ${demoWarning}` : '');
   return `<!DOCTYPE html>
 <html lang="${escape(lang)}">
@@ -80,6 +88,8 @@ ${header.replace('@@BRAND_HREF@@', home ? '#top' : '/').replace('@@NAV@@', nav)}
     <li><a href="/blog/">Blog</a></li>
     <li><a href="/notes/">Notes</a></li>
     <li><a href="/projects/">Projects</a></li>
+    <li><a href="/lab/">Lab</a></li>
+    <li><a href="/friends/">Friends</a></li>
   </ul>
 </footer>
 ${scripts}
@@ -88,4 +98,4 @@ ${scripts}
 `;
 }
 
-module.exports = { escape, page, items, listRow, dates, labels, hero, demoWarning };
+module.exports = { escape, page, items, listRow, dates, labels, hero, arrow, demoWarning };

@@ -419,3 +419,67 @@
       nav.addEventListener("focusin", show);
     })();
   </script>
+
+  <script>
+    (function () {
+      var body = document.querySelector(".article-body");
+      if (!body || !body.querySelectorAll) return;
+
+      var pres = body.querySelectorAll("pre");
+      for (var i = 0; i < pres.length; i++) {
+        (function (pre) {
+          var code = pre.querySelector && pre.querySelector("code");
+          if (!code) return;
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "code-copy";
+          btn.textContent = "复制";
+          btn.setAttribute("aria-label", "复制代码");
+          btn.addEventListener("click", function () {
+            var text = code.textContent || "";
+            function done() {
+              btn.textContent = "已复制";
+              setTimeout(function () { btn.textContent = "复制"; }, 1800);
+            }
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              navigator.clipboard.writeText(text).then(done, function () {});
+            }
+          });
+          pre.appendChild(btn);
+        })(pres[i]);
+      }
+
+      var imgs = body.querySelectorAll("img");
+      if (!imgs.length || typeof document.createElement !== "function") return;
+      var dialog = document.createElement("dialog");
+      if (typeof dialog.showModal !== "function") return;
+      dialog.className = "img-lightbox";
+      var fullImg = document.createElement("img");
+      fullImg.className = "img-lightbox__img";
+      var bar = document.createElement("div");
+      bar.className = "img-lightbox__bar";
+      var cap = document.createElement("span");
+      var closeBtn = document.createElement("button");
+      closeBtn.type = "button";
+      closeBtn.className = "img-lightbox__close";
+      closeBtn.textContent = "关闭";
+      closeBtn.addEventListener("click", function () { dialog.close(); });
+      dialog.addEventListener("click", function (e) { if (e.target === dialog) dialog.close(); });
+      bar.appendChild(cap);
+      bar.appendChild(closeBtn);
+      dialog.appendChild(fullImg);
+      dialog.appendChild(bar);
+      document.body.appendChild(dialog);
+
+      for (var j = 0; j < imgs.length; j++) {
+        (function (img) {
+          img.addEventListener("click", function () {
+            fullImg.src = img.currentSrc || img.src;
+            fullImg.alt = img.alt || "";
+            cap.textContent = img.alt || "";
+            dialog.showModal();
+          });
+        })(imgs[j]);
+      }
+    })();
+  </script>

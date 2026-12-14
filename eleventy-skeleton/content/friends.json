@@ -1,0 +1,14 @@
+[
+  {
+    "name": "Eleventy",
+    "url": "https://www.11ty.dev/",
+    "description": "更简单的静态站点生成器，本站构建工具。",
+    "tag": "工具"
+  },
+  {
+    "name": "MDN Web Docs",
+    "url": "https://developer.mozilla.org/",
+    "description": "Web 标准与前端工程的常备参考手册。",
+    "tag": "文档"
+  }
+]
