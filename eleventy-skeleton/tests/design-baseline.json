@@ -2,7 +2,7 @@
   "snapshot": "1ba77c6",
   "sha256": {
     "index.html": "ddc0ebdc03d3c5f2123995826d1e0189b199c617721d5fabcb95b39db79ec824",
-    "styles.css": "2bd5998fbf32b573a674012934fa5fad430692fcd633c255e89be7e04fdf0614"
+    "styles.css": "9cfda5baa0b1ea4980c62d84ecd7dbea2295f14ee5e33b6ab3cca84b235fff9e"
   },
-  "scripts_sha256": "eeed3cf1e7a14325703d88d0cea95b44135e81e47f2dc50e97294097d702e55c"
+  "scripts_sha256": "fc7210617c4ab045c22553c23a5e930e2b23d78d58ed152314362312b4345800"
 }

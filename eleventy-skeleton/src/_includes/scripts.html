@@ -419,3 +419,95 @@
       nav.addEventListener("focusin", show);
     })();
   </script>
+
+  <script>
+    (function () {
+      var body = document.querySelector(".article-body");
+      if (!body || !body.querySelectorAll) return;
+
+      var pres = body.querySelectorAll("pre");
+      for (var i = 0; i < pres.length; i++) {
+        (function (pre) {
+          var code = pre.querySelector && pre.querySelector("code");
+          if (!code) return;
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "code-copy";
+          btn.textContent = "复制";
+          btn.setAttribute("aria-label", "复制代码");
+          btn.addEventListener("click", function () {
+            var text = code.textContent || "";
+            function show(label) {
+              btn.textContent = label;
+              setTimeout(function () { btn.textContent = "复制"; }, 1800);
+            }
+            function fallbackCopy() {
+              try {
+                var ta = document.createElement("textarea");
+                ta.value = text;
+                ta.setAttribute("readonly", "");
+                ta.style.position = "fixed";
+                ta.style.opacity = "0";
+                document.body.appendChild(ta);
+                ta.select();
+                var ok = document.execCommand && document.execCommand("copy");
+                document.body.removeChild(ta);
+                show(ok ? "已复制" : "复制失败");
+              } catch (e) {
+                show("复制失败");
+              }
+            }
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              navigator.clipboard.writeText(text).then(function () { show("已复制"); }, fallbackCopy);
+            } else {
+              fallbackCopy();
+            }
+          });
+          pre.appendChild(btn);
+        })(pres[i]);
+      }
+
+      var imgs = body.querySelectorAll("img");
+      if (!imgs.length || typeof document.createElement !== "function") return;
+      var dialog = document.createElement("dialog");
+      if (typeof dialog.showModal !== "function") return;
+      dialog.className = "img-lightbox";
+      var fullImg = document.createElement("img");
+      fullImg.className = "img-lightbox__img";
+      var bar = document.createElement("div");
+      bar.className = "img-lightbox__bar";
+      var cap = document.createElement("span");
+      var closeBtn = document.createElement("button");
+      closeBtn.type = "button";
+      closeBtn.className = "img-lightbox__close";
+      closeBtn.textContent = "关闭";
+      closeBtn.addEventListener("click", function () { dialog.close(); });
+      dialog.addEventListener("click", function (e) { if (e.target === dialog) dialog.close(); });
+      bar.appendChild(cap);
+      bar.appendChild(closeBtn);
+      dialog.appendChild(fullImg);
+      dialog.appendChild(bar);
+      document.body.appendChild(dialog);
+
+      for (var j = 0; j < imgs.length; j++) {
+        (function (img) {
+          function openLightbox() {
+            fullImg.src = img.currentSrc || img.src;
+            fullImg.alt = img.alt || "";
+            cap.textContent = img.alt || "";
+            dialog.showModal();
+          }
+          img.tabIndex = 0;
+          img.setAttribute("role", "button");
+          img.setAttribute("aria-label", (img.alt || "图片") + "（点击或按回车放大）");
+          img.addEventListener("click", openLightbox);
+          img.addEventListener("keydown", function (e) {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              openLightbox();
+            }
+          });
+        })(imgs[j]);
+      }
+    })();
+  </script>

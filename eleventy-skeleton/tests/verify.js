@@ -123,7 +123,7 @@ try {
     assert.ok(!prodBytes.includes(demoMarker), 'Production must not select examples: ' + demoMarker);
   }
   undecorated(production);
-  assert.equal(Object.keys(prod).filter(name => name.endsWith('.html')).length, 29);
+  assert.equal(Object.keys(prod).filter(name => name.endsWith('.html')).length, 31);
   const productionPages = [
     'blog/ai-critical-thinking/index.html',
     'blog/agent-trajectory-data/index.html',
@@ -233,7 +233,7 @@ try {
   assert.match(demoSources, /<span class="stamp" title="示例标记" aria-hidden="true">新<\/span>/);
   assert.match(demoSources, /<\/blockquote>\s*<svg class="wavy-rule"[\s\S]*?<\/svg>\s*<h3 id="heading-2">示例代码<\/h3>/);
   assert.ok(demoSources.includes('<ul class="tag-list" aria-label="文章标签"><li><span class="tag">示例</span></li><li><span class="tag">阅读</span></li></ul>'));
-  assert.match(demoSources, /<p class="article-meta"><time[^\n]*<\/time><\/p>/);
+  assert.match(demoSources, /<p class="article-meta"><time[^\n]*<\/time>(?: · 约 \d+ 分钟（[\d,]+ 字）)?<\/p>/);
   assert.doesNotMatch(/<p class="article-meta">([^\n]*)<\/p>/.exec(demoSources)[1], / \/ |class="tag"/);
   for (const file of paths(production).filter(file => file.endsWith('.html'))) {
     const html = fs.readFileSync(file, 'utf8');
@@ -258,7 +258,7 @@ try {
   for (const canary of ['PRIVATE_BODY_CANARY_b42e', 'PRIVATE_METADATA_CANARY_b42e', 'DRAFT_BODY_CANARY_b42e', 'DRAFT_METADATA_CANARY_b42e', 'INTERNAL_METADATA_CANARY', 'ENVIRONMENT_SECRET_CANARY_c91f', '/notes/private-canary/', '/projects/draft-canary/', 'content/blog/', '.verification/']) {
     assert.ok(!publicBytes.includes(canary), 'Excluded data leaked into some output: ' + canary);
   }
-  assert.equal(Object.keys(approvedSnapshot).filter(name => name.endsWith('.html')).length, 8);
+  assert.equal(Object.keys(approvedSnapshot).filter(name => name.endsWith('.html')).length, 10);
   assert.ok(!fs.existsSync(path.join(fixture, 'notes/private-canary/index.html')));
   home = read(fixture, 'index.html');
   assert.ok(home.indexOf('href="/blog/fixture-newer/"') < home.indexOf('href="/blog/fixture-older/"'), 'Sort by instant including timezone');
@@ -302,7 +302,7 @@ try {
   const sourcesLine = '<p class="article-sources">来源：<a href="https://www.wikipedia.org/wiki/Reference_one?value=&quot;&lt;one&gt;&quot;&amp;quote=&#39;yes&#39;#part" target="_blank" rel="noopener noreferrer">&lt;b&gt;First &amp; &quot;quoted&quot; &#39;source&#39;&lt;/b&gt;</a>、<a href="http://www.wikipedia.org/wiki/Reference_two?b=2&amp;a=1" target="_blank" rel="noopener noreferrer">Second source</a></p>';
   assert.ok(sourcesDetail.includes(sourcesLine), 'Sources must escape titles/URLs, preserve order, use 、 and set target/rel on every link');
   assert.equal(sourcesDetail.match(/class="article-sources"/g)?.length, 1);
-  assert.match(sourcesDetail, /<p class="article-meta">[^\n]*<\/p>\s*<p class="article-sources">[^\n]*<\/p>\s*<ul class="tag-list" aria-label="文章标签">[^\n]*<\/ul>\s*<\/header>\s*<div class="article-body">/);
+  assert.match(sourcesDetail, /<p class="article-meta">[^\n]*<\/p>\s*<p class="article-sources">[^\n]*<\/p>\s*<ul class="tag-list" aria-label="文章标签">[^\n]*<\/ul>\s*<\/header>\s*(?:<details class="article-toc"[\s\S]*?<\/details>\s*)?<div class="article-body">/);
   assert.ok(sourcesDetail.includes('<li><span class="tag">&lt;b&gt;tag&lt;/b&gt;</span></li><li><span class="tag">&amp;tag</span></li>'), 'Header tag capsules must escape content');
   assert.ok(sourcesDetail.includes('<p class="article-source"><a href="https://www.wikipedia.org/wiki/Demo?x=1&amp;y=2" rel="noopener noreferrer">公开来源</a></p>'), 'source_url must retain its existing markup and behavior alongside sources');
   for (const route of ['blog/fixture-newer/index.html', 'notes/fixture-note/index.html', 'index.html', 'blog/index.html']) {

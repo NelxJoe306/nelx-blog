@@ -1,0 +1,20 @@
+[
+  {
+    "title": "月夜视差 Banner",
+    "year": "2026",
+    "status": "可用",
+    "tagline": "纯原生 JS + 4 层透明 PNG 实现的静态博客顶部鼠标视差横幅。",
+    "description": "零第三方依赖，支持 file:// 离线打开、响应式居中裁剪与 prefers-reduced-motion 降级。",
+    "tags": ["HTML/CSS", "Parallax", "静态站"],
+    "url": "/"
+  },
+  {
+    "title": "离线静态博客骨架",
+    "year": "2026",
+    "status": "折腾中",
+    "tagline": "基于 Eleventy 3 的双模式（HTTP + file://）博客与设计基线测试系统。",
+    "description": "自带内容契约校验、浅/深色语义 Token、WCAG AA 对比度自动化检查与零联网离线构建。",
+    "tags": ["Eleventy", "静态站", "无障碍"],
+    "url": "/notes/"
+  }
+]

@@ -85,7 +85,7 @@ avatar_selectors = {
     '.nav__avatar, .hero__avatar', '.hero__avatar, .hero__copy',
 }
 for selector, _, _ in rules[len(old_rules):]:
-    assert selector in card_selectors | footer_link_selectors | source_selectors | palette_selectors | avatar_selectors or any(scope in selector for scope in ('.article-body', '.page-intro', '.article-meta', '.listing-link', '.demo-warning', '.article-source', '.return-link', '.list-row', '.nav__brand', '.nav__avatar', '.hero__avatar', '.hero__copy')), 'New CSS must be scoped to added content, cards or the approved palette selectors'
+    assert selector in card_selectors | footer_link_selectors | source_selectors | palette_selectors | avatar_selectors or any(scope in selector for scope in ('.article-body', '.page-intro', '.article-meta', '.listing-link', '.demo-warning', '.article-source', '.return-link', '.list-row', '.nav__brand', '.nav__avatar', '.hero__avatar', '.hero__copy', '.card-grid', '.friend-card', '.lab-card', '.exchange-card', '.exchange-list', '.article-toc', '.code-copy', '.img-lightbox')), 'New CSS must be scoped to added content, cards or the approved palette selectors'
 
 for block in blocks:
     opening, body = block.split('>', 1)
@@ -115,7 +115,7 @@ for file in sorted(OUT.rglob('*.html')):
         extra_check = subprocess.run(['node', '--check', '-'], input=extra_body, text=True, capture_output=True)
         assert extra_check.returncode == 0, extra_check.stderr
     assert soup.select_one('base')['href'] == '/', 'Original relative scene asset paths need a root base'
-    assert [node.get_text() for node in soup.select('.nav__links a')] == ['About', 'Blog', 'Notes', 'Projects']
+    assert [node.get_text() for node in soup.select('.nav__links a')] == ['About', 'Blog', 'Notes', 'Projects', 'Lab', 'Friends']
     detail = soup.select_one('.article-body') is not None
     example = detail and '示例日期' in soup.select_one('.article-meta').get_text()
     demo = soup.select_one('.demo-warning') is not None
@@ -140,7 +140,7 @@ for file in sorted(OUT.rglob('*.html')):
     assert not soup.select('.tag:not(.page-intro .tag)'), 'Tag capsules belong only in detail headers'
     if detail:
         assert not soup.select('.article-meta .tag') and ' / ' not in soup.select_one('.article-meta').get_text()
-        assert re.search(r'\d{4}-\d{2}-\d{2}$', soup.select_one('.article-meta').get_text().strip()), 'Meta must end with the updated date, without repeated tags'
+        assert re.search(r'\d{4}-\d{2}-\d{2}(?:\s*·\s*约\s*\d+\s*分钟（[\d,]+\s*字）)?$', soup.select_one('.article-meta').get_text().strip()), 'Meta must end with the updated date (and optional reading time), without repeated tags'
     pages[route] = (file, html, soup, set(ids))
 
 links = 0
