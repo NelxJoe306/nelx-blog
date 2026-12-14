@@ -302,7 +302,7 @@ try {
   const sourcesLine = '<p class="article-sources">来源：<a href="https://www.wikipedia.org/wiki/Reference_one?value=&quot;&lt;one&gt;&quot;&amp;quote=&#39;yes&#39;#part" target="_blank" rel="noopener noreferrer">&lt;b&gt;First &amp; &quot;quoted&quot; &#39;source&#39;&lt;/b&gt;</a>、<a href="http://www.wikipedia.org/wiki/Reference_two?b=2&amp;a=1" target="_blank" rel="noopener noreferrer">Second source</a></p>';
   assert.ok(sourcesDetail.includes(sourcesLine), 'Sources must escape titles/URLs, preserve order, use 、 and set target/rel on every link');
   assert.equal(sourcesDetail.match(/class="article-sources"/g)?.length, 1);
-  assert.match(sourcesDetail, /<p class="article-meta">[^\n]*<\/p>\s*<p class="article-sources">[^\n]*<\/p>\s*<ul class="tag-list" aria-label="文章标签">[^\n]*<\/ul>\s*<\/header>\s*(?:<details class="article-toc"[\s\S]*?<\/details>\s*)?<div class="article-body">/);
+  assert.match(sourcesDetail, /<p class="article-meta">[^\n]*<\/p>\s*<p class="article-sources">[^\n]*<\/p>\s*<ul class="tag-list" aria-label="文章标签">[^\n]*<\/ul>\s*<\/header>\s*(?:<details class="article-toc[^"]*"[\s\S]*?<\/details>\s*)?<div class="article-body">/);
   assert.ok(sourcesDetail.includes('<li><span class="tag">&lt;b&gt;tag&lt;/b&gt;</span></li><li><span class="tag">&amp;tag</span></li>'), 'Header tag capsules must escape content');
   assert.ok(sourcesDetail.includes('<p class="article-source"><a href="https://www.wikipedia.org/wiki/Demo?x=1&amp;y=2" rel="noopener noreferrer">公开来源</a></p>'), 'source_url must retain its existing markup and behavior alongside sources');
   for (const route of ['blog/fixture-newer/index.html', 'notes/fixture-note/index.html', 'index.html', 'blog/index.html']) {

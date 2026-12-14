@@ -26,7 +26,7 @@ function listRow(entry, { summary = false } = {}) {
   const extra = summary && entry.summary
     ? `<span class="list-row__summary notes-list__summary">${escape(entry.summary)}</span>`
     : '';
-  const rowTags = (entry.tags || []).slice(0, 3);
+  const rowTags = (entry.tags || []).slice(0, 2);
   const tagsHtml = rowTags.length
     ? `<span class="list-row__tags" aria-label="标签">${rowTags.map(tag => `<span class="list-row__tag">${escape(tag)}</span>`).join('')}</span>`
     : '';

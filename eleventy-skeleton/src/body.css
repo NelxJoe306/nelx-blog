@@ -20,8 +20,33 @@
 }
 
 .listing-link {
-  margin: 22px 0 0;
-  font-size: 14px;
+  margin: 18px 0 0;
+  font-size: 13px;
+  text-align: right;
+}
+
+.listing-link a {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--entry-surface);
+  color: var(--link-ink);
+  text-decoration: none;
+}
+
+.listing-link a::after {
+  content: "›";
+  font-size: 15px;
+  line-height: 1;
+}
+
+.listing-link a:is(:hover, :focus-visible) {
+  background-color: var(--row-wash);
+  background-image: none;
+  border-color: var(--accent);
 }
 
 a {
@@ -649,7 +674,7 @@ a.btn--primary:is(:hover, :focus-visible) {
   }
 }
 
-/* Inline list-row tags (right-aligned in desktop whitespace). */
+/* Inline list-row tags (lightweight outline pills in desktop whitespace). */
 .list-row__tags {
   display: inline-flex;
   flex-wrap: wrap;
@@ -657,27 +682,83 @@ a.btn--primary:is(:hover, :focus-visible) {
   gap: 6px;
   margin-left: auto;
   flex-shrink: 1;
-  max-width: 260px;
+  max-width: 240px;
 }
 
 .list-row__tag {
   display: inline-flex;
   align-items: center;
   min-height: 20px;
-  padding: 0 8px;
+  padding: 0 7px;
+  border: 1px solid var(--line);
   border-radius: 5px;
-  background: var(--tag-bg);
-  color: var(--tag-text);
+  background: transparent;
+  color: var(--muted);
   font-size: 11px;
   font-weight: 500;
   line-height: 1.4;
   white-space: nowrap;
 }
 
-/* Friends & Lab card grids. */
+/* Shared back pill & full-width subpage blocks. */
+.back-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--entry-surface);
+  color: var(--link-ink);
+  font-size: 13px;
+  text-decoration: none;
+}
+
+.back-pill::before {
+  content: "‹";
+  font-size: 15px;
+  line-height: 1;
+}
+
+a.back-pill:is(:hover, :focus-visible) {
+  background-color: var(--row-wash);
+  background-image: none;
+  border-color: var(--accent);
+  text-decoration: none;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.page-block {
+  padding-block: 16px 36px;
+}
+
+.page-block--divider {
+  border-top: 1px solid var(--line);
+  padding-top: 28px;
+}
+
+.page-block__heading {
+  margin: 0 0 14px;
+  font-size: 14px;
+  font-weight: 650;
+  color: var(--heading);
+}
+
+/* Friends & Lab card grids (full-width, relaxed editorial style). */
 .card-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
   gap: 16px;
   margin: 0;
   padding: 0;
@@ -685,21 +766,22 @@ a.btn--primary:is(:hover, :focus-visible) {
 }
 
 .friend-card,
-.lab-card,
-.exchange-card {
+.lab-card {
+  position: relative;
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  padding: 20px;
+  gap: 12px;
+  padding: 20px 22px;
   border: 1px solid var(--line);
   border-radius: 14px;
   background: var(--entry-surface);
   color: var(--link-ink);
   text-decoration: none;
+  transition: background-color 150ms ease, border-color 150ms ease;
 }
 
 a.friend-card:is(:hover, :focus-visible) {
-  background-color: var(--soft);
+  background-color: var(--row-wash);
   background-image: none;
   border-color: var(--accent);
   color: var(--link-ink);
@@ -709,43 +791,73 @@ a.friend-card:is(:hover, :focus-visible) {
 .friend-card__head,
 .lab-card__head {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
-  gap: 12px;
+  gap: 14px;
 }
 
 .friend-card__head {
   justify-content: flex-start;
+  align-items: center;
+  padding-right: 40px;
+}
+
+.friend-card__frame {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 3px;
+  border: 1.5px dashed var(--line);
+  border-radius: 10px;
+  background: var(--page);
+  flex: none;
 }
 
 .friend-card__avatar,
 .friend-card__monogram {
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  flex: none;
+  width: 42px;
+  height: 42px;
+  border-radius: 6px;
+  display: block;
 }
 
 .friend-card__avatar {
   object-fit: cover;
-  border: 1px solid var(--line);
 }
 
 .friend-card__monogram {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: var(--tag-bg);
+  background: var(--soft);
   color: var(--heading);
   font-weight: 700;
   font-size: 16px;
 }
 
+.friend-card__seal {
+  position: absolute;
+  top: 14px;
+  right: 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 34px;
+  height: 34px;
+  padding: 0 5px;
+  border: 1.5px solid var(--stamp-ink);
+  border-radius: 50%;
+  background: var(--stamp-bg);
+  color: var(--stamp-ink);
+  font-size: 10px;
+  font-weight: 700;
+  transform: rotate(-10deg);
+}
+
 .friend-card__meta {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
+  flex-direction: column;
+  gap: 4px;
   min-width: 0;
 }
 
@@ -758,16 +870,11 @@ a.friend-card:is(:hover, :focus-visible) {
 }
 
 .friend-card__desc,
-.lab-card__tagline,
 .lab-card__desc {
   margin: 0;
   font-size: 14px;
   line-height: 1.65;
   color: var(--muted);
-}
-
-.lab-card__tagline {
-  color: var(--text);
 }
 
 .lab-card__badges,
@@ -806,56 +913,136 @@ a.friend-card:is(:hover, :focus-visible) {
   font-weight: 600;
 }
 
-.exchange-list {
-  display: grid;
-  gap: 8px;
+.exchange-inline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 32px;
   margin: 0;
-}
-
-.exchange-list > div {
-  display: grid;
-  grid-template-columns: 72px minmax(0, 1fr);
-  gap: 12px;
   font-size: 14px;
 }
 
-.exchange-list dt {
+.exchange-inline > div {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.exchange-inline dt {
   color: var(--muted);
   font-weight: 600;
 }
 
-.exchange-list dd {
+.exchange-inline dd {
   margin: 0;
   color: var(--text);
 }
 
-/* Article TOC. */
-.article-toc {
-  max-width: 76ch;
-  margin: 8px 0 28px;
-  padding: 14px 18px;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  background: var(--soft);
+/* Article detail editorial header, collapsible sources & sticky right TOC. */
+.article-summary {
+  color: var(--muted);
+  font-style: italic;
+}
+
+.article-sources-fold {
+  margin: 6px 0 10px;
   font-size: 14px;
+  color: var(--muted);
+}
+
+.article-sources-fold__summary {
+  cursor: pointer;
+  color: var(--muted);
+}
+
+.article-sources-fold .article-sources {
+  margin: 6px 0 0;
+  padding-left: 12px;
+  border-left: 2px solid var(--line);
+}
+
+.article-layout--with-toc {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 220px;
+  gap: 44px;
+  align-items: start;
+}
+
+.article-main {
+  min-width: 0;
+}
+
+.article-toc-aside {
+  display: block;
+  position: sticky;
+  top: 104px;
+  margin: 48px 0 0;
+  font-size: 13px;
+}
+
+.article-toc--mobile {
+  display: none;
+  margin: 0 0 24px;
+  padding: 6px 0 6px 14px;
+  border-left: 2px solid var(--line);
+  font-size: 13px;
 }
 
 .article-toc__summary {
   cursor: pointer;
-  font-weight: 650;
-  color: var(--heading);
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.article-toc__title {
+  margin: 0 0 12px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .08em;
+  color: var(--muted);
 }
 
 .article-toc__list {
-  margin: 10px 0 0;
-  padding-left: 18px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
   display: grid;
-  gap: 4px;
+  gap: 6px;
+}
+
+.article-toc__item a {
+  color: var(--link-ink);
+  opacity: 0.72;
+  line-height: 1.45;
+  text-decoration: none;
+  transition: opacity 150ms ease;
+}
+
+.article-toc__item a:is(:hover, :focus-visible) {
+  color: var(--link-ink);
+  opacity: 1;
+  background-image: none;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
 }
 
 .article-toc__item--h3 {
-  margin-left: 14px;
-  font-size: 13px;
+  padding-left: 12px;
+  font-size: 12px;
+}
+
+@media (max-width: 1039px) {
+  .article-layout--with-toc {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+
+  .article-toc--mobile {
+    display: block;
+  }
+
+  .article-toc-aside {
+    display: none;
+  }
 }
 
 /* Code copy button. */

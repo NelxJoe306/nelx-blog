@@ -16,8 +16,8 @@ module.exports = class {
           if (item.repo) {
             links.push(`<a class="lab-card__link" href="${escape(item.repo)}" target="_blank" rel="noopener noreferrer">源码${arrow}</a>`);
           }
-          const tags = (item.tags || []).length
-            ? `<div class="lab-card__tags">${item.tags.map(t => `<span class="list-row__tag">${escape(t)}</span>`).join('')}</div>`
+          const tags = (item.tags || []).slice(0, 3).length
+            ? `<div class="lab-card__tags">${item.tags.slice(0, 3).map(t => `<span class="list-row__tag">${escape(t)}</span>`).join('')}</div>`
             : '';
           return `<li class="lab-card">
             <div class="lab-card__head">
@@ -27,8 +27,7 @@ module.exports = class {
                 ${item.status ? `<span class="lab-card__status">${escape(item.status)}</span>` : ''}
               </div>
             </div>
-            <p class="lab-card__tagline">${escape(item.tagline)}</p>
-            ${item.description ? `<p class="lab-card__desc">${escape(item.description)}</p>` : ''}
+            <p class="lab-card__desc">${escape(item.tagline)}</p>
             <div class="lab-card__foot">
               ${tags}
               ${links.length ? `<div class="lab-card__actions">${links.join('')}</div>` : ''}
@@ -38,11 +37,12 @@ module.exports = class {
       : '<p class="prose">还没有收录小东西，可以在 <code>content/lab.json</code> 中添加。</p>';
 
     return page(site, '小东西', `<header class="page-intro">
+      <p><a class="back-pill" href="/">返回首页</a></p>
       <h1 id="content-title">小东西 · Lab</h1>
       <p>凭个人兴趣随手做的小工具、动效实验与玩具项目。</p>
     </header>
-    <section class="section" id="lab" aria-labelledby="lab-heading">
-      <h2 id="lab-heading">Lab</h2>
+    <section class="page-block" id="lab" aria-labelledby="lab-heading">
+      <h2 class="sr-only" id="lab-heading">Lab</h2>
       ${cards}
     </section>`, { category: 'lab', description: 'Nelx 凭个人兴趣做的小东西、实验与小工具合集。' });
   }
