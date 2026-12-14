@@ -11,7 +11,7 @@
 .page-intro h1 {
   margin: 14px 0 12px;
   color: var(--heading);
-  font-size: clamp(26px, 3.6vw, 34px);
+  font-size: clamp(30px, 4vw, 38px);
   font-weight: 700;
   line-height: 1.32;
   letter-spacing: -0.025em;
@@ -20,14 +20,14 @@
 .article-meta {
   margin: 0 0 10px;
   color: var(--muted);
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.6;
 }
 
 .article-sources {
   margin: 0 0 10px;
   color: var(--muted);
-  font-size: 13.5px;
+  font-size: 14.5px;
   line-height: 1.65;
 }
 
@@ -268,8 +268,8 @@ a.btn--primary:is(:hover, :focus-visible) {
   max-width: 68ch;
   margin-inline: 0;
   color: var(--text);
-  font-size: 16.5px;
-  line-height: 1.88;
+  font-size: 18px;
+  line-height: 1.85;
   letter-spacing: 0.012em;
 }
 
@@ -284,20 +284,20 @@ a.btn--primary:is(:hover, :focus-visible) {
 }
 
 .article-body h2 {
-  margin: 2.2em 0 0.8em;
+  margin: 2.1em 0 0.8em;
   padding-bottom: 0.35em;
   border-bottom: 1px solid var(--line);
-  font-size: 22px;
+  font-size: 25px;
   font-weight: 700;
-  line-height: 1.4;
+  line-height: 1.38;
   letter-spacing: -0.015em;
 }
 
 .article-body h3 {
-  margin: 1.8em 0 0.6em;
-  font-size: 18px;
+  margin: 1.75em 0 0.6em;
+  font-size: 20.5px;
   font-weight: 650;
-  line-height: 1.45;
+  line-height: 1.42;
   letter-spacing: -0.01em;
 }
 
@@ -305,7 +305,7 @@ a.btn--primary:is(:hover, :focus-visible) {
 .article-body h5,
 .article-body h6 {
   margin: 1.5em 0 0.5em;
-  font-size: 16px;
+  font-size: 18px;
   font-weight: 650;
   line-height: 1.5;
 }
@@ -381,7 +381,7 @@ a.btn--primary:is(:hover, :focus-visible) {
   margin: 1.5em 0;
   padding: 18px 20px;
   overflow-x: auto;
-  font-size: 13.5px;
+  font-size: 14.5px;
   line-height: 1.65;
 }
 
@@ -398,7 +398,7 @@ a.btn--primary:is(:hover, :focus-visible) {
   margin-block: 1.6em;
   color: var(--text);
   background: var(--page);
-  font-size: 14.5px;
+  font-size: 15.5px;
   line-height: 1.65;
 }
 
@@ -473,7 +473,7 @@ a.btn--primary:is(:hover, :focus-visible) {
   justify-self: start;
   color: var(--muted);
   font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
-  font-size: 12.5px;
+  font-size: 13.5px;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
@@ -482,6 +482,7 @@ a.btn--primary:is(:hover, :focus-visible) {
 #blog .list-row__title,
 #notes .list-row__title {
   flex: 1 1 auto;
+  font-size: 16.5px;
   min-width: 0;
   color: var(--text);
   font-weight: 400;
@@ -742,13 +743,13 @@ a.btn--primary:is(:hover, :focus-visible) {
 .list-row__tag {
   display: inline-flex;
   align-items: center;
-  min-height: 20px;
-  padding: 0 7px;
+  min-height: 22px;
+  padding: 0 8px;
   border: 1px solid var(--line);
   border-radius: 5px;
   background: transparent;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 500;
   line-height: 1.4;
   white-space: nowrap;
@@ -918,7 +919,7 @@ a.friend-card:is(:hover, :focus-visible) {
 .friend-card__name,
 .lab-card__title {
   margin: 0;
-  font-size: 16px;
+  font-size: 17.5px;
   font-weight: 650;
   color: var(--heading);
 }
@@ -926,7 +927,7 @@ a.friend-card:is(:hover, :focus-visible) {
 .friend-card__desc,
 .lab-card__desc {
   margin: 0;
-  font-size: 14px;
+  font-size: 15px;
   line-height: 1.65;
   color: var(--muted);
 }
@@ -995,14 +996,14 @@ a.friend-card:is(:hover, :focus-visible) {
 .article-summary {
   margin: 0 0 14px;
   color: var(--muted);
-  font-size: 15.5px;
+  font-size: 17px;
   font-style: italic;
   line-height: 1.75;
 }
 
 .article-sources-fold {
   margin: 6px 0 10px;
-  font-size: 14px;
+  font-size: 14.5px;
   color: var(--muted);
 }
 
@@ -1033,7 +1034,7 @@ a.friend-card:is(:hover, :focus-visible) {
   position: sticky;
   top: 104px;
   margin: 48px 0 0;
-  font-size: 13px;
+  font-size: 14px;
 }
 
 .article-toc--mobile {
@@ -1041,7 +1042,7 @@ a.friend-card:is(:hover, :focus-visible) {
   margin: 0 0 24px;
   padding: 6px 0 6px 14px;
   border-left: 2px solid var(--line);
-  font-size: 13px;
+  font-size: 14px;
 }
 
 .article-toc__summary {
@@ -1084,7 +1085,7 @@ a.friend-card:is(:hover, :focus-visible) {
 
 .article-toc__item--h3 {
   padding-left: 12px;
-  font-size: 12px;
+  font-size: 13px;
 }
 
 @media (max-width: 1039px) {
