@@ -4,7 +4,7 @@ type: notes
 title: 'CS61A 笔记 2 · 序列、数据抽象与树'
 slug: cs61a-sequences-abstraction-trees
 summary: 'CS61A L12–L14：列表与切片、字典、数据抽象与抽象屏障、树。'
-tags: ['CS61A', 'Python', '列表', '切片', '字典', '数据抽象', '抽象屏障', '树', '递归']
+tags: [CS61A, Python]
 lang: zh-Hans
 published_at: '2025-10-21'
 updated_at: '2025-10-31'

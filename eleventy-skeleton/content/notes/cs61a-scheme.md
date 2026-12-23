@@ -4,7 +4,7 @@ type: notes
 title: 'CS61A 笔记 6 · Scheme 与特殊形式'
 slug: cs61a-scheme
 summary: 'CS61A L28：Scheme 语言与特殊形式，为写解释器做准备。'
-tags: ['CS61A', 'Python', 'Scheme', '解释器']
+tags: [CS61A, Python]
 lang: zh-Hans
 published_at: '2026-03-10'
 updated_at: '2026-03-10'

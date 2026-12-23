@@ -4,7 +4,7 @@ type: notes
 title: 'Tau Agent · 架构全景与目录导航'
 slug: tau-agent-architecture
 summary: '阅读 huggingface/tau 的导读：官方三层与我按阅读顺序做的划分，以及后面五篇笔记的入口。'
-tags: [Agent, Tau, 源码阅读, Python]
+tags: [Agent, Python, 源码阅读]
 lang: zh-Hans
 published_at: '2026-10-09'
 updated_at: '2026-10-09'

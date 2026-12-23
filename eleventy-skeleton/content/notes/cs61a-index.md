@@ -4,7 +4,7 @@ type: notes
 title: 'CS61A 学习笔记索引'
 slug: cs61a-index
 summary: 'CS61A 学习笔记目录。'
-tags: ['CS61A', 'Python']
+tags: [CS61A, Python]
 lang: zh-Hans
 published_at: '2025-10-10'
 updated_at: '2026-03-10'

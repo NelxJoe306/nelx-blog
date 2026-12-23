@@ -4,7 +4,7 @@ type: notes
 title: 'Tau Agent · 03 SSE 流式协议与独立通道'
 slug: tau-agent-network
 summary: '读 tau_ai 的流式接口：为什么用 SSE、通道如何划分，以及流式输出怎样避免撕裂。'
-tags: [Agent, Tau, 源码阅读, Python]
+tags: [Agent, Python, 源码阅读]
 lang: zh-Hans
 published_at: '2026-10-09'
 updated_at: '2026-10-09'

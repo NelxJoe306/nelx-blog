@@ -4,7 +4,7 @@ type: notes
 title: 'CS61A 笔记 4 · 继承、字符串表示与接口'
 slug: cs61a-inheritance-representation
 summary: 'CS61A L20–L21：继承与组合、repr 与 str、多态与特殊方法。'
-tags: ['CS61A', 'Python', '继承', '组合', 'repr', 'str', '接口']
+tags: [CS61A, Python]
 lang: zh-Hans
 published_at: '2025-12-16'
 updated_at: '2026-03-04'

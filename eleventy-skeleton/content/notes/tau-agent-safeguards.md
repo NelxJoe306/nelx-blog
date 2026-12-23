@@ -4,7 +4,7 @@ type: notes
 title: 'Tau Agent · 05 中断、重试与 Token 防爆'
 slug: tau-agent-safeguards
 summary: '横切阅读：中断、重试、token 截断和容错如何贯穿各层。'
-tags: [Agent, Tau, 源码阅读, Python]
+tags: [Agent, Python, 源码阅读]
 lang: zh-Hans
 published_at: '2026-10-09'
 updated_at: '2026-10-09'

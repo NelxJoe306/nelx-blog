@@ -4,7 +4,7 @@ type: blog
 title: '让 AI 帮我做事，不等于让它替我判断'
 slug: ai-critical-thinking
 summary: '从认知卸载与判断责任出发，整理我接受 AI 结果时需要保留的证据、练习和决策边界。'
-tags: [AI, 批判性思维, 学习方法, 验证]
+tags: [AI, 学习方法]
 lang: zh-Hans
 published_at: '2026-11-04'
 updated_at: '2026-11-04'

@@ -4,7 +4,7 @@ type: blog
 title: '碎片化不是学习的敌人：AI 时代的并行与专注'
 slug: fragmented-learning
 summary: '我不把学习绑在一整段完整时间上。更该问的是，碎片里能不能把事情推进下去，当真有连续时间时还能不能沉下去。'
-tags: [学习方法, AI, Agent, 工作流]
+tags: [AI, Agent, 学习方法]
 lang: zh-Hans
 published_at: '2026-11-15'
 updated_at: '2026-11-15'

@@ -4,7 +4,7 @@ type: notes
 title: 'MySQL 全阶笔记：Bro Code 教程与工程补充'
 slug: mysql-brocode-full-course
 summary: '按 Bro Code MySQL 教程 31 个主题整理的 SQL 笔记，附工程补充与比喻。'
-tags: [数据库, MySQL, SQL]
+tags: [数据库]
 lang: zh-Hans
 published_at: '2026-09-21'
 updated_at: '2026-09-21'
