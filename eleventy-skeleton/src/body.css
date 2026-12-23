@@ -1440,8 +1440,7 @@ a.post-card:is(:hover, :focus-visible) .post-card__arrow {
 }
 
 .tags-sidebar {
-  position: sticky;
-  top: 104px;
+  position: static;
 }
 
 .tags-sidebar__heading {
