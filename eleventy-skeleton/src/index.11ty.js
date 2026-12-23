@@ -21,6 +21,6 @@ module.exports = class {
       ${items(site.entries.filter(entry => entry.type === type).slice(0, 3), type)}
       <p class="listing-link"><a href="/${type}/">查看全部 ${labels[type]}</a></p>
     </section>`).join('\n');
-    return page(site, '笔记与实践', hero + about + recent + sections, { home: true, description: 'Nelx 的个人博客：笔记、文章与实践记录。' });
+    return page(site, '首页', hero + about + recent + sections, { home: true, description: 'Nelx 的个人博客：笔记、文章与实践记录。' });
   }
 };
