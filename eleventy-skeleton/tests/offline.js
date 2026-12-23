@@ -250,7 +250,7 @@ try {
   command(['--offline'], { DEMO_MODE: '0' });
   const first = snapshot(OUTPUT);
   assert.equal(verifyOutput(OUTPUT), 37);
-  assert.equal(Object.keys(first).length, 63);
+  assert.equal(Object.keys(first).length, 64);
   command(['--offline']);
   assert.deepEqual(snapshot(OUTPUT), first);
   assert.deepEqual(snapshot(HTTP), httpSnapshot);
