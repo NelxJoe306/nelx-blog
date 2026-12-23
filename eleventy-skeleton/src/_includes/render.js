@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const read = name => fs.readFileSync(path.join(__dirname, name), 'utf8');
 const header = read('header.html'), scripts = read('scripts.html'), hero = read('hero.html');
-const labels = { blog: 'Blog', notes: 'Notes', projects: 'Projects', lab: 'Lab', friends: 'Friends' };
+const labels = { about: 'About', blog: 'Blog', notes: 'Notes', thoughts: '随想', projects: 'Projects', lab: 'Lab', friends: 'Friends' };
 const escape = value => String(value).replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
 const arrow = '<svg class="link-arrow" viewBox="0 0 24 16" width="24" height="16" aria-hidden="true" focusable="false"><path class="link-arrow__shaft" d="M3 8h15" /><path class="link-arrow__head" d="m13 3 5 5-5 5" /></svg>';
 const demoWarning = 'DEMO／示例预览：标题、摘要、正文与日期均为示例，未经正式发布核准。';
@@ -53,11 +53,8 @@ function items(entries, type) {
 }
 
 function page(site, title, body, { home = false, category, lang = 'zh-Hans', description } = {}) {
-  const navHref = type => {
-    if (type === 'lab' || type === 'friends') return `/${type}/`;
-    return home ? `#${type}` : type === 'about' ? '/#about' : `/${type}/`;
-  };
-  const nav = `<ul class="nav__links">${['about', 'blog', 'notes', 'projects', 'lab', 'friends'].map(type => `<li><a href="${navHref(type)}"${category === type ? ' aria-current="page"' : ''}>${type === 'about' ? 'About' : labels[type]}</a></li>`).join('')}</ul>`;
+  const navItems = ['blog', 'notes', 'thoughts', 'projects', 'lab', 'friends', 'about'];
+  const nav = `<ul class="nav__links">${navItems.map(type => `<li><a href="/${type}/"${category === type ? ' aria-current="page"' : ''}>${labels[type]}</a></li>`).join('')}</ul>`;
   const metaDesc = (description || 'Nelx 的个人博客：笔记、文章与实践记录。') + (site.demo ? ` ${demoWarning}` : '');
   return `<!DOCTYPE html>
 <html lang="${escape(lang)}">
@@ -85,9 +82,11 @@ ${header.replace('@@BRAND_HREF@@', home ? '#top' : '/').replace('@@NAV@@', nav)}
   <ul class="footer__links">
     <li><a href="/blog/">Blog</a></li>
     <li><a href="/notes/">Notes</a></li>
+    <li><a href="/thoughts/">随想</a></li>
     <li><a href="/projects/">Projects</a></li>
     <li><a href="/lab/">Lab</a></li>
     <li><a href="/friends/">Friends</a></li>
+    <li><a href="/about/">About</a></li>
   </ul>
 </footer>
 ${scripts}
@@ -96,4 +95,4 @@ ${scripts}
 `;
 }
 
-module.exports = { escape, page, items, listRow, dates, labels, hero, arrow, demoWarning };
+module.exports = { escape, page, items, listRow, dates, formatListDate, labels, hero, arrow, demoWarning };

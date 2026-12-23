@@ -16,11 +16,23 @@ module.exports = class {
         ${listRow(entry)}
       </li>`).join('\n')}</ul>` : '<p class="prose">尚无已核准的公开内容。</p>'}
     </section>`;
-    const sections = site.types.map(type => `<section class="section" id="${type}" aria-labelledby="${type}-heading">
+    const sections = site.types.map(type => {
+      const mdEntries = site.entries.filter(entry => entry.type === type);
+      let bodyHtml;
+      if (type === 'projects' && !mdEntries.length && site.projectsShowcase?.projects?.length) {
+        bodyHtml = `<ul class="plain-list">${site.projectsShowcase.projects.map(p => `<li>
+          <span class="plain-list__meta">${escape(p.period || 'Project')}</span>
+          <a href="${escape(p.repo || '/projects/')}"${p.repo ? ' target="_blank" rel="noopener noreferrer"' : ''}>${escape(p.title)}</a>
+        </li>`).join('\n')}</ul>`;
+      } else {
+        bodyHtml = items(mdEntries.slice(0, 3), type);
+      }
+      return `<section class="section" id="${type}" aria-labelledby="${type}-heading">
       <h2 id="${type}-heading">${labels[type]}</h2>
-      ${items(site.entries.filter(entry => entry.type === type).slice(0, 3), type)}
+      ${bodyHtml}
       <p class="listing-link"><a href="/${type}/">查看全部 ${labels[type]}</a></p>
-    </section>`).join('\n');
+    </section>`;
+    }).join('\n');
     const eduItems = site.profile?.education || [];
     const education = eduItems.length ? `<section class="section" id="education" aria-labelledby="education-heading">
       <h2 id="education-heading">Education</h2>

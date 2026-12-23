@@ -9,7 +9,7 @@ const { ROOT, TYPES, settings, directory } = require('./settings');
 const SAFE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const REQUIRED = ['id', 'type', 'title', 'slug', 'summary', 'tags', 'lang', 'published_at', 'updated_at', 'status', 'visibility'];
 const STATUS = ['draft', 'review', 'approved', 'rejected', 'demo'];
-const BASE_ROUTES = ['/', '/blog/', '/notes/', '/projects/', '/lab/', '/friends/', '/sitemap.xml'];
+const BASE_ROUTES = ['/', '/about/', '/blog/', '/notes/', '/thoughts/', '/projects/', '/lab/', '/friends/', '/sitemap.xml'];
 let cachedSite;
 
 function fail(context, message) { throw new Error(`Content ${context}: ${message}`); }
@@ -300,6 +300,60 @@ function loadProfile(contentDir) {
   return Object.freeze({ education: Object.freeze(education), skills: Object.freeze(skills) });
 }
 
+function loadProjectsShowcase(contentDir) {
+  const filePath = path.join(contentDir, 'projects.json');
+  if (!fs.existsSync(filePath)) return Object.freeze({ projects: Object.freeze([]), learnings: Object.freeze([]) });
+  const stat = fs.lstatSync(filePath);
+  if (stat.isSymbolicLink() || !stat.isFile()) fail('projects.json', 'must be a regular JSON file');
+  let raw;
+  try { raw = JSON.parse(fs.readFileSync(filePath, 'utf8')); }
+  catch { fail('projects.json', 'invalid JSON'); }
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) fail('projects.json', 'must be a JSON object');
+  const projRaw = raw.projects ?? [];
+  const learnRaw = raw.learnings ?? [];
+  if (!Array.isArray(projRaw) || !Array.isArray(learnRaw)) fail('projects.json', 'projects and learnings must be arrays');
+  const projects = projRaw.map((item, idx) => {
+    const ctx = `projects.json projects[${idx}]`;
+    if (!item || typeof item !== 'object' || Array.isArray(item)) fail(ctx, 'must be an object');
+    text(item.title, ctx, 'title', 100);
+    text(item.description, ctx, 'description', 400);
+    const out = { title: item.title, description: item.description };
+    if (item.period !== undefined) { text(item.period, ctx, 'period', 40); out.period = item.period; }
+    if (item.tags !== undefined) {
+      if (!Array.isArray(item.tags) || item.tags.length > 10) fail(ctx, 'tags must be an array (max 10)');
+      item.tags.forEach(t => text(t, ctx, 'tag', 30));
+      out.tags = Object.freeze([...item.tags]);
+    } else { out.tags = Object.freeze([]); }
+    if (item.repo !== undefined) out.repo = publicURL(item.repo, `${ctx}.repo`).href;
+    return Object.freeze(out);
+  });
+  const learnings = learnRaw.map((item, idx) => {
+    const ctx = `projects.json learnings[${idx}]`;
+    if (!item || typeof item !== 'object' || Array.isArray(item)) fail(ctx, 'must be an object');
+    text(item.title, ctx, 'title', 100);
+    text(item.description, ctx, 'description', 300);
+    const out = { title: item.title, description: item.description };
+    if (item.repo !== undefined) out.repo = publicURL(item.repo, `${ctx}.repo`).href;
+    return Object.freeze(out);
+  });
+  return Object.freeze({ projects: Object.freeze(projects), learnings: Object.freeze(learnings) });
+}
+
+function loadThoughts(contentDir) {
+  return loadJsonList(path.join(contentDir, 'thoughts.json'), 'thoughts.json', (item, ctx) => {
+    if (!item || typeof item !== 'object' || Array.isArray(item)) fail(ctx, 'must be an object');
+    isoDate(item.date, ctx, 'date');
+    text(item.content, ctx, 'content', 1000);
+    let tags = [];
+    if (item.tags !== undefined) {
+      if (!Array.isArray(item.tags) || item.tags.length > 8) fail(ctx, 'tags must be an array (max 8)');
+      item.tags.forEach(t => text(t, ctx, 'tag', 30));
+      tags = [...item.tags];
+    }
+    return Object.freeze({ date: item.date, content: item.content, tags: Object.freeze(tags) });
+  });
+}
+
 function loadSite() {
   if (cachedSite) return cachedSite;
   const config = settings();
@@ -327,9 +381,11 @@ function loadSite() {
   const targets = new Map(entries.map(entry => [entry.slug, entry]));
   const anchors = new Map(), links = [];
   anchors.set('/', new Set(['top', 'about', 'about-heading', 'recent', 'recent-heading', 'blog', 'blog-heading', 'notes', 'notes-heading', 'projects', 'projects-heading', 'education', 'education-heading', 'skills', 'skills-heading', 'hero-name', 'rss']));
+  anchors.set('/about/', new Set(['top', 'content-title', 'education', 'education-heading', 'skills', 'skills-heading', 'rss']));
+  anchors.set('/thoughts/', new Set(['top', 'content-title', 'thoughts', 'thoughts-heading', 'rss']));
   anchors.set('/friends/', new Set(['top', 'content-title', 'friends', 'friends-heading', 'exchange', 'exchange-heading', 'rss']));
   anchors.set('/lab/', new Set(['top', 'content-title', 'lab', 'lab-heading', 'rss']));
-  for (const type of TYPES) anchors.set(`/${type}/`, new Set(['top', type, `${type}-heading`, 'content-title', 'rss']));
+  for (const type of TYPES) anchors.set(`/${type}/`, new Set(['top', type, `${type}-heading`, 'content-title', 'learnings', 'learnings-heading', 'projects-entries', 'projects-entries-heading', 'rss']));
   const projected = entries.map((entry, i) => {
     const { html, ids, toc, wordCount, readingMinutes } = renderBody(selected[i].body, entry, targets, routes, assets, links);
     anchors.set(entry.url, ids);
@@ -341,9 +397,11 @@ function loadSite() {
   const friends = loadFriends(config.content, assets);
   const lab = loadLab(config.content, routes);
   const profile = loadProfile(config.content);
+  const projectsShowcase = loadProjectsShowcase(config.content);
+  const thoughts = loadThoughts(config.content);
   cachedSite = Object.freeze({
-    entries: Object.freeze(projected), types: TYPES, demo: config.demo,
-    friends, lab, profile,
+    entries: Object.freeze(projected), types: TYPES, articleTypes: Object.freeze(['blog', 'notes']), demo: config.demo,
+    friends, lab, profile, projectsShowcase, thoughts,
     siteURL: domain.origin, placeholder: domain.hostname.endsWith('.invalid'),
   });
   return cachedSite;
