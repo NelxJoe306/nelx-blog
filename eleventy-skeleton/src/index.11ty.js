@@ -7,7 +7,10 @@ module.exports = class {
   render({ site }) {
     const about = `<section class="section" id="about" aria-labelledby="about-heading">
       <h2 id="about-heading">About</h2>
-      <div class="prose"><p>个人简介占位。请由本人补充介绍。</p></div>
+      <div class="prose">
+        <p>我是一名正在郑州大学读书的学生。喜欢音乐，模型，游戏和中长跑（参加过两回马拉松！）。目前想继续学习agent开发和补齐前后端技术债，成为一名独当一面的开发者！后面可能会往AI建模做做小作品（</p>
+        <p class="article-meta">座右铭：One Step at a Time</p>
+      </div>
     </section>`;
     const recentEntries = site.entries.filter(entry => entry.type === 'blog' || entry.type === 'notes').slice(0, 6);
     const recent = `<section class="section" id="recent" aria-labelledby="recent-heading">

@@ -31,9 +31,9 @@ module.exports = class {
       <p><a class="back-pill" href="/">Back</a></p>
       <h1 id="content-title">About</h1>
       <p>我是一名正在郑州大学读书的学生。喜欢音乐，模型，游戏和中长跑（参加过两回马拉松！）。目前想继续学习agent开发和补齐前后端技术债，成为一名独当一面的开发者！后面可能会往AI建模做做小作品（</p>
-      <p class="article-meta">座右铭：OneStepatatime</p>
+      <p class="article-meta">座右铭：One Step at a Time</p>
     </header>
     ${education}
-    ${skills}`, { category: 'about', description: '关于 Nelx：郑州大学在读学生，专注 Agent 开发与全栈工程实践。OneStepatatime。' });
+    ${skills}`, { category: 'about', description: '关于 Nelx：郑州大学在读学生，专注 Agent 开发与全栈工程实践。One Step at a Time。' });
   }
 };

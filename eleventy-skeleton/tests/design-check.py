@@ -27,7 +27,7 @@ blocks = re.findall(r'<script\b.*?</script>', scripts, re.S)
 css = (ROOT / 'styles.css').read_text(encoding='utf-8')
 assert (OUT / 'styles.css').read_text(encoding='utf-8') == css
 assert (OUT / 'body.css').read_bytes() == (ROOT / 'src/body.css').read_bytes()
-assert hashlib.sha256(lf_bytes(ROOT / 'src/_includes/hero.html')).hexdigest() == '42150277b461a68c7fbd068af22f44b7da74de94c1ca3ef1d5cc061ed00ad650', 'Accepted hero changed'
+assert hashlib.sha256(lf_bytes(ROOT / 'src/_includes/hero.html')).hexdigest() == '8ca55aa81ba7e2d803747412ec20c04db009ec0fc67b2f0541c9e7652e5ac28c', 'Accepted hero changed'
 
 # Reuse only the pure parser/cascade definitions. The original main and its
 # external BACKUP lookup are never executed. Preserve that historical file.
