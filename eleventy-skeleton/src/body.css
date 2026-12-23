@@ -597,7 +597,9 @@ a.btn--primary:is(:hover, :focus-visible) {
   .article-body blockquote,
   .stamp,
   .hero__meta .hero__link,
-  .hero__meta .hero__link:is(:hover, :focus-visible) {
+  .hero__meta .hero__link:is(:hover, :focus-visible),
+  .skill-chip,
+  .skill-chip:hover {
     transform: none;
     transition: none;
     animation: none;
@@ -1260,6 +1262,14 @@ a.friend-card:is(:hover, :focus-visible) {
   color: var(--text);
   font-size: 14px;
   line-height: 1.4;
+  cursor: default;
+  transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
+}
+
+.skill-chip:hover {
+  transform: translateY(-1px) scale(1.06);
+  box-shadow: 0 6px 16px rgba(13, 35, 47, .12);
+  border-color: color-mix(in srgb, var(--text) 28%, var(--line));
 }
 
 @media (max-width: 580px) {
