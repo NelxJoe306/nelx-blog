@@ -408,7 +408,7 @@ try {
     'notes/cs61a-linked-lists-efficiency.md',
     'notes/cs61a-scheme.md',
   ];
-  const dataSourceFiles = ['friends.json', 'lab.json'];
+  const dataSourceFiles = ['friends.json', 'lab.json', 'profile.json'];
   const contentNames = files(contentRoot).map(file => path.relative(contentRoot, file).split(path.sep).join('/')).sort();
   assert.deepEqual(contentNames, [...demoSourceFiles, ...importedSourceFiles, ...dataSourceFiles].sort());
   for (const name of demoSourceFiles) {

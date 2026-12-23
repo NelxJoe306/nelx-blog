@@ -1,0 +1,27 @@
+{
+  "education": [
+    {
+      "school": "学校名称（待补充）",
+      "degree": "学位 - 专业方向（待补充）",
+      "period": "YYYY年M月 - YYYY年M月"
+    }
+  ],
+  "skills": [
+    {
+      "category": "Languages",
+      "items": ["Java", "Python", "SQL", "JavaScript"]
+    },
+    {
+      "category": "Backend",
+      "items": ["Netty", "MySQL", "SQLite", "Node.js"]
+    },
+    {
+      "category": "AI & Agent",
+      "items": ["LLM", "Multi-Agent", "MCP", "Prompt Engineering"]
+    },
+    {
+      "category": "Tools",
+      "items": ["Git", "Docker", "Linux", "Obsidian"]
+    }
+  ]
+}

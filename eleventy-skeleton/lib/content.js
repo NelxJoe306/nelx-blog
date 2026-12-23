@@ -268,6 +268,38 @@ function loadLab(contentDir, routes) {
   });
 }
 
+function loadProfile(contentDir) {
+  const filePath = path.join(contentDir, 'profile.json');
+  if (!fs.existsSync(filePath)) return Object.freeze({ education: Object.freeze([]), skills: Object.freeze([]) });
+  const stat = fs.lstatSync(filePath);
+  if (stat.isSymbolicLink() || !stat.isFile()) fail('profile.json', 'must be a regular JSON file');
+  let raw;
+  try { raw = JSON.parse(fs.readFileSync(filePath, 'utf8')); }
+  catch { fail('profile.json', 'invalid JSON'); }
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) fail('profile.json', 'must be a JSON object');
+  const eduRaw = raw.education ?? [];
+  const skillsRaw = raw.skills ?? [];
+  if (!Array.isArray(eduRaw)) fail('profile.json', 'education must be an array');
+  if (!Array.isArray(skillsRaw)) fail('profile.json', 'skills must be an array');
+  const education = eduRaw.map((item, idx) => {
+    const ctx = `profile.json education[${idx}]`;
+    if (!item || typeof item !== 'object' || Array.isArray(item)) fail(ctx, 'must be an object');
+    text(item.school, ctx, 'school', 100);
+    text(item.degree, ctx, 'degree', 140);
+    text(item.period, ctx, 'period', 60);
+    return Object.freeze({ school: item.school, degree: item.degree, period: item.period });
+  });
+  const skills = skillsRaw.map((group, idx) => {
+    const ctx = `profile.json skills[${idx}]`;
+    if (!group || typeof group !== 'object' || Array.isArray(group)) fail(ctx, 'must be an object');
+    text(group.category, ctx, 'category', 40);
+    if (!Array.isArray(group.items) || group.items.length > 24) fail(ctx, 'items must be an array (max 24)');
+    group.items.forEach(t => text(t, ctx, 'item', 40));
+    return Object.freeze({ category: group.category, items: Object.freeze([...group.items]) });
+  });
+  return Object.freeze({ education: Object.freeze(education), skills: Object.freeze(skills) });
+}
+
 function loadSite() {
   if (cachedSite) return cachedSite;
   const config = settings();
@@ -294,7 +326,7 @@ function loadSite() {
   const routes = new Set([...BASE_ROUTES, ...entries.map(e => e.url)]), assets = assetPaths();
   const targets = new Map(entries.map(entry => [entry.slug, entry]));
   const anchors = new Map(), links = [];
-  anchors.set('/', new Set(['top', 'about', 'about-heading', 'recent', 'recent-heading', 'blog', 'blog-heading', 'notes', 'notes-heading', 'projects', 'projects-heading', 'hero-name', 'rss']));
+  anchors.set('/', new Set(['top', 'about', 'about-heading', 'recent', 'recent-heading', 'blog', 'blog-heading', 'notes', 'notes-heading', 'projects', 'projects-heading', 'education', 'education-heading', 'skills', 'skills-heading', 'hero-name', 'rss']));
   anchors.set('/friends/', new Set(['top', 'content-title', 'friends', 'friends-heading', 'exchange', 'exchange-heading', 'rss']));
   anchors.set('/lab/', new Set(['top', 'content-title', 'lab', 'lab-heading', 'rss']));
   for (const type of TYPES) anchors.set(`/${type}/`, new Set(['top', type, `${type}-heading`, 'content-title', 'rss']));
@@ -308,9 +340,10 @@ function loadSite() {
   }
   const friends = loadFriends(config.content, assets);
   const lab = loadLab(config.content, routes);
+  const profile = loadProfile(config.content);
   cachedSite = Object.freeze({
     entries: Object.freeze(projected), types: TYPES, demo: config.demo,
-    friends, lab,
+    friends, lab, profile,
     siteURL: domain.origin, placeholder: domain.hostname.endsWith('.invalid'),
   });
   return cachedSite;

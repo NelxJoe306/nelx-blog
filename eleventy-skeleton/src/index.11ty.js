@@ -1,6 +1,6 @@
 'use strict';
 
-const { page, items, listRow, hero, labels } = require('./_includes/render');
+const { escape, page, items, listRow, hero, labels } = require('./_includes/render');
 
 module.exports = class {
   data() { return { permalink: '/index.html' }; }
@@ -21,6 +21,23 @@ module.exports = class {
       ${items(site.entries.filter(entry => entry.type === type).slice(0, 3), type)}
       <p class="listing-link"><a href="/${type}/">查看全部 ${labels[type]}</a></p>
     </section>`).join('\n');
-    return page(site, '笔记与实践', hero + about + recent + sections, { home: true, description: 'Nelx 的个人博客：笔记、文章与实践记录。' });
+    const eduItems = site.profile?.education || [];
+    const education = eduItems.length ? `<section class="section" id="education" aria-labelledby="education-heading">
+      <h2 id="education-heading">Education</h2>
+      <ul class="edu-list">${eduItems.map(item => `<li class="edu-card">
+        <p class="edu-card__school">${escape(item.school)}</p>
+        <p class="edu-card__meta">${escape(item.degree)}</p>
+        <p class="edu-card__meta">${escape(item.period)}</p>
+      </li>`).join('\n')}</ul>
+    </section>` : '';
+    const skillGroups = site.profile?.skills || [];
+    const skills = skillGroups.length ? `<section class="section" id="skills" aria-labelledby="skills-heading">
+      <h2 id="skills-heading">Skills</h2>
+      <div class="skills-list">${skillGroups.map(group => `<div class="skills-group">
+        <span class="skills-group__label">${escape(group.category)}</span>
+        <ul class="skills-group__chips">${group.items.map(skill => `<li class="skill-chip">${escape(skill)}</li>`).join('')}</ul>
+      </div>`).join('\n')}</div>
+    </section>` : '';
+    return page(site, '笔记与实践', hero + about + recent + sections + education + skills, { home: true, description: 'Nelx 的个人博客：笔记、文章与实践记录。' });
   }
 };
