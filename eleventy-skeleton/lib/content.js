@@ -9,7 +9,7 @@ const { ROOT, TYPES, settings, directory } = require('./settings');
 const SAFE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const REQUIRED = ['id', 'type', 'title', 'slug', 'summary', 'tags', 'lang', 'published_at', 'updated_at', 'status', 'visibility'];
 const STATUS = ['draft', 'review', 'approved', 'rejected', 'demo'];
-const BASE_ROUTES = ['/', '/blog/', '/notes/', '/projects/', '/lab/', '/friends/', '/rss.xml', '/sitemap.xml'];
+const BASE_ROUTES = ['/', '/blog/', '/notes/', '/projects/', '/lab/', '/friends/', '/sitemap.xml'];
 let cachedSite;
 
 function fail(context, message) { throw new Error(`Content ${context}: ${message}`); }

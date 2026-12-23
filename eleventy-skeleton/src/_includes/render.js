@@ -73,7 +73,6 @@ function page(site, title, body, { home = false, category, lang = 'zh-Hans', des
   <link rel="stylesheet" href="/body.css" />
   <link rel="icon" href="/assets/avatar.jpg" type="image/jpeg" />
   <link rel="apple-touch-icon" href="/assets/avatar.jpg" />
-  <link rel="alternate" type="application/rss+xml" title="${site.demo ? 'DEMO 示例 RSS' : 'RSS'}${site.placeholder ? '（example.invalid 占位域名）' : ''}" href="/rss.xml" />
 </head>
 <body>
 ${header.replace('@@BRAND_HREF@@', home ? '#top' : '/').replace('@@NAV@@', nav)}
@@ -84,7 +83,6 @@ ${header.replace('@@BRAND_HREF@@', home ? '#top' : '/').replace('@@NAV@@', nav)}
 <footer class="footer" id="rss">
   <p class="footer__copy">Nelx${site.demo ? ' · DEMO 示例预览' : ''}${site.placeholder ? ' · example.invalid 为占位域名' : ''}</p>
   <ul class="footer__links">
-    <li><a href="/rss.xml">${site.demo ? 'DEMO RSS' : 'RSS'}</a></li>
     <li><a href="/blog/">Blog</a></li>
     <li><a href="/notes/">Notes</a></li>
     <li><a href="/projects/">Projects</a></li>

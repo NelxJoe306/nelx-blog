@@ -109,6 +109,14 @@ a:is(:hover, :focus-visible),
   background-image: none;
 }
 
+.hero__meta .hero__link {
+  transition: color 150ms ease, transform 180ms ease;
+}
+
+.hero__meta .hero__link:is(:hover, :focus-visible) {
+  transform: scale(1.08);
+}
+
 /* Keep in-body prose links distinguishable from plain text at rest (WCAG 1.4.1). */
 .article-body a,
 .article-body blockquote a {
@@ -137,6 +145,10 @@ a:is(:hover, :focus-visible),
 .article-meta a:is(:hover, :focus-visible),
 .notes-list__date a:is(:hover, :focus-visible) {
   color: var(--text);
+}
+
+.footer__links a:is(:hover, :focus-visible) {
+  background-image: none;
 }
 
 a:focus-visible,
@@ -583,7 +595,9 @@ a.btn--primary:is(:hover, :focus-visible) {
 
 @media (prefers-reduced-motion: reduce) {
   .article-body blockquote,
-  .stamp {
+  .stamp,
+  .hero__meta .hero__link,
+  .hero__meta .hero__link:is(:hover, :focus-visible) {
     transform: none;
     transition: none;
     animation: none;
