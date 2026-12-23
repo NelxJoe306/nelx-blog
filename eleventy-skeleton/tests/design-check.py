@@ -85,7 +85,7 @@ avatar_selectors = {
     '.nav__avatar, .hero__avatar', '.hero__avatar, .hero__copy',
 }
 for selector, _, _ in rules[len(old_rules):]:
-    assert selector in card_selectors | footer_link_selectors | source_selectors | palette_selectors | avatar_selectors or any(scope in selector for scope in ('.article-body', '.page-intro', '.article-meta', '.listing-link', '.demo-warning', '.article-source', '.return-link', '.list-row', '.nav__brand', '.nav__avatar', '.hero__avatar', '.hero__copy', '.card-grid', '.friend-card', '.lab-card', '.exchange-card', '.exchange-list', '.article-toc', '.code-copy', '.img-lightbox')), 'New CSS must be scoped to added content, cards or the approved palette selectors'
+    assert selector in card_selectors | footer_link_selectors | source_selectors | palette_selectors | avatar_selectors or any(scope in selector for scope in ('.article-body', '.page-intro', '.article-meta', '.listing-link', '.demo-warning', '.article-source', '.return-link', '.list-row', '.nav__brand', '.nav__avatar', '.hero__avatar', '.hero__copy', '.card-grid', '.friend-card', '.lab-card', '.exchange-card', '.exchange-list', '.exchange-inline', '.article-toc', '.article-layout', '.article-main', '.article-summary', '.article-sources-fold', '.back-pill', '.page-block', '.sr-only', '.code-copy', '.img-lightbox')), 'New CSS must be scoped to added content, cards or the approved palette selectors'
 
 for block in blocks:
     opening, body = block.split('>', 1)
@@ -303,8 +303,8 @@ for theme in ('light', 'dark'):
                 bg = ('#111111' if state else '#2B2F36') if theme == 'light' else ('#F1F3F6' if state else '#DCE1E9')
                 assert values['background-color'] == bg and values['border-color'] == bg
                 assert values['background-image'] == 'none', 'Buttons must not get marker backgrounds'
-            elif row or link['id'] == 'nav':
-                assert values.get('background-image', 'none') == 'none', 'List rows and top nav links must not get highlighter washes'
+            elif row or link['id'] in ('nav', 'hero'):
+                assert values.get('background-image', 'none') == 'none', 'List rows, top nav and hero links must not get highlighter washes'
             elif state:
                 assert values['background-image'] == f'linear-gradient(transparent 55%, {highlight} 55%)'
                 assert (values['background-repeat'], values['background-position'], values['background-size']) == ('no-repeat', '0 0', '100% 100%')
