@@ -129,7 +129,6 @@ function verifyOutput(base, fixture = false) {
     'ENVIRONMENT_SECRET_CANARY_OFFLINE', 'STALE_PRIVATE_CANARY_OFFLINE', '/notes/private-canary/', '/projects/draft-canary/',
     'source_path', 'review_fields', 'date_source', '.verification/', 'content/blog/', ...(!fixture ? ['TEST FIXTURE ONLY'] : [])];
   for (const file of all) for (const canary of excluded) assert.ok(!fs.readFileSync(file).includes(Buffer.from(canary)), `${file} leaks ${canary}`);
-  assert.match(read(base, 'rss.xml'), /DEMO／示例/);
   assert.match(read(base, 'sitemap.xml'), /DEMO 示例预览/);
   return all.filter(file => file.endsWith('.html')).length;
 }
@@ -251,7 +250,7 @@ try {
   command(['--offline'], { DEMO_MODE: '0' });
   const first = snapshot(OUTPUT);
   assert.equal(verifyOutput(OUTPUT), 35);
-  assert.equal(Object.keys(first).length, 62);
+  assert.equal(Object.keys(first).length, 61);
   command(['--offline']);
   assert.deepEqual(snapshot(OUTPUT), first);
   assert.deepEqual(snapshot(HTTP), httpSnapshot);

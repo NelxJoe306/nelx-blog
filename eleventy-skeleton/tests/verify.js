@@ -173,8 +173,7 @@ try {
     '/notes/wwdc26-design-principles/',
   ]);
   assert.doesNotMatch(productionRecent, /尚无已核准的公开内容|示例日期|example-/);
-  const productionRss = read(production, 'rss.xml');
-  assert.match(productionRss, /<item>/);
+  const productionSitemap = read(production, 'sitemap.xml');
   for (const slug of [
     '/blog/ai-critical-thinking/', '/blog/agent-trajectory-data/', '/blog/fragmented-learning/', '/blog/testdev-aspects/',
     '/notes/workflow-for-ai-coding/', '/notes/agent-tools-and-verification/', '/notes/wwdc26-design-principles/',
@@ -185,8 +184,8 @@ try {
     '/notes/cs61a-index/', '/notes/cs61a-recursion/', '/notes/cs61a-sequences-abstraction-trees/',
     '/notes/cs61a-mutability-iterators-objects/', '/notes/cs61a-inheritance-representation/',
     '/notes/cs61a-linked-lists-efficiency/', '/notes/cs61a-scheme/',
-  ]) assert.match(productionRss, new RegExp(slug.replaceAll('/', '\\/')));
-  assert.doesNotMatch(productionRss, /example-workflow|example-reading|example-note|example-project|示例：/);
+  ]) assert.match(productionSitemap, new RegExp(slug.replaceAll('/', '\\/')));
+  assert.doesNotMatch(productionSitemap, /example-workflow|example-reading|example-note|example-project|示例：/);
   assert.ok(read(production, 'blog/ai-critical-thinking/index.html').includes('<p class="article-sources">来源：<a href="https://x.com/addyosmani/status/2117512471930167377" target="_blank" rel="noopener noreferrer">Addy Osmani 原帖</a></p>'));
   assert.ok(read(production, 'notes/workflow-for-ai-coding/index.html').includes('<p class="article-sources">来源：<a href="https://www.youtube.com/watch?v=-QFHIoCo-Ko" target="_blank" rel="noopener noreferrer">Matt Pocock 工作坊录像 (YouTube)</a>、<a href="https://ai.engineer/talks/-QFHIoCo-Ko-ai-coding-workflow" target="_blank" rel="noopener noreferrer">AI Engineer 官方页面</a>、<a href="https://www.aihero.dev/skills-setup-matt-pocock-skills" target="_blank" rel="noopener noreferrer">Matt Pocock《The /setup-matt-pocock-skills Skill》(AI Hero)</a>、<a href="https://github.com/mattpocock/skills" target="_blank" rel="noopener noreferrer">mattpocock/skills (GitHub)</a></p>'));
   verifyLinks(production);
@@ -226,8 +225,8 @@ try {
     assert.match(html, /DEMO／示例预览/);
     assert.match(html, /\[DEMO 示例\]/);
   }
-  assert.match(read(production, 'rss.xml'), /DEMO／示例/);
-  assert.match(read(production, 'rss.xml'), /https:\/\/example\.invalid/);
+  assert.match(read(production, 'sitemap.xml'), /DEMO 示例预览/);
+  assert.match(read(production, 'sitemap.xml'), /https:\/\/example\.invalid/);
   const demoSources = read(production, 'blog/example-reading/index.html');
   assert.match(demoSources, /<h1 id="content-title">示例：<span class="marker"><span class="marker__text">静态阅读<\/span>/);
   assert.match(demoSources, /<span class="stamp" title="示例标记" aria-hidden="true">新<\/span>/);
@@ -272,7 +271,6 @@ try {
   for (const literal of ['{{ 7 * 7 }}', '{% assign injected', '{{ injected }}', '{{ process.env }}', '{% include', '[[private-canary]]', '![[missing-code-only]]']) assert.ok(detail.includes(literal), 'Must remain inert literal: ' + literal);
   assert.ok(detail.includes('href="/notes/fixture-note/"'));
   assert.ok(detail.includes('href="/projects/fixture-project/"'));
-  assert.match(read(fixture, 'rss.xml'), /&amp; &lt;safe&gt;/);
   verifyLinks(fixture);
   pass('isolated approved fixtures exercise list → Blog/Notes/Projects detail → back, timezone order, safe XML, inert HTML/template/code, and private/draft metadata/body exclusion in every output byte');
 
@@ -429,7 +427,7 @@ try {
   assert.notEqual(absent.status, 0); assert.match(absent.stdout + absent.stderr, /wikilink target unavailable/);
   assert.ok(!fs.existsSync(modeOutput));
   fixtureBuild('mode-target', { DEMO_MODE: '1', SITE_URL: 'https://preview.example.invalid' });
-  assert.ok(read(modeOutput, 'rss.xml').includes('https://preview.example.invalid/notes/fixture-demo/'));
+  assert.ok(read(modeOutput, 'sitemap.xml').includes('https://preview.example.invalid/notes/fixture-demo/'));
   assert.ok(!bytes(modeOutput).includes('PRIVATE_BODY_CANARY_b42e'));
   assert.ok(!bytes(modeOutput).includes('INTERNAL_METADATA_CANARY'));
   pass('wikilinks resolve only current-mode targets; demo still excludes private/draft candidates; SITE_URL configures absolute feed/sitemap URLs');

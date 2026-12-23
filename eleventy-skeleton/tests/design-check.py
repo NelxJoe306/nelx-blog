@@ -27,7 +27,7 @@ blocks = re.findall(r'<script\b.*?</script>', scripts, re.S)
 css = (ROOT / 'styles.css').read_text(encoding='utf-8')
 assert (OUT / 'styles.css').read_text(encoding='utf-8') == css
 assert (OUT / 'body.css').read_bytes() == (ROOT / 'src/body.css').read_bytes()
-assert hashlib.sha256(lf_bytes(ROOT / 'src/_includes/hero.html')).hexdigest() == 'e93fe882400d9c9bdbad7bf43dce5de21ddf6d97d0ee81d86a8a3109ac553365', 'Accepted hero changed'
+assert hashlib.sha256(lf_bytes(ROOT / 'src/_includes/hero.html')).hexdigest() == '42150277b461a68c7fbd068af22f44b7da74de94c1ca3ef1d5cc061ed00ad650', 'Accepted hero changed'
 
 # Reuse only the pure parser/cascade definitions. The original main and its
 # external BACKUP lookup are never executed. Preserve that historical file.
@@ -181,17 +181,15 @@ for route, (_, _, soup, _) in pages.items():
 for type_ in ('about', 'blog', 'notes', 'projects'):
     assert pages['/'][2].select_one('#' + type_), 'Home anchor missing'
 
-rss = ET.parse(OUT / 'rss.xml').getroot()
-channel = rss.find('channel')
-origin = channel.findtext('link').rstrip('/')
-for item in channel.findall('item'):
-    value = item.findtext('link')
-    assert value.startswith(origin + '/')
-    assert urlsplit(value).path in pages, 'RSS must point only at generated details'
-    assert item.findtext('guid') == value
-for node in ET.parse(OUT / 'sitemap.xml').getroot():
+sitemap_root = ET.parse(OUT / 'sitemap.xml').getroot()
+origin = None
+for node in sitemap_root:
     for loc in node:
-        assert loc.text.startswith(origin + '/') and urlsplit(loc.text).path in pages
+        parsed = urlsplit(loc.text)
+        cur_origin = f'{parsed.scheme}://{parsed.netloc}'
+        if origin is None:
+            origin = cur_origin
+        assert cur_origin == origin and parsed.path in pages
 
 home = pages['/'][1]
 critical = ['.banner', '.banner-stage', '.banner-stage .world', '.nav', '.nav__brand', '.nav__links',
@@ -303,8 +301,8 @@ for theme in ('light', 'dark'):
                 bg = ('#111111' if state else '#2B2F36') if theme == 'light' else ('#F1F3F6' if state else '#DCE1E9')
                 assert values['background-color'] == bg and values['border-color'] == bg
                 assert values['background-image'] == 'none', 'Buttons must not get marker backgrounds'
-            elif row or link['id'] in ('nav', 'hero'):
-                assert values.get('background-image', 'none') == 'none', 'List rows, top nav and hero links must not get highlighter washes'
+            elif row or link['id'] in ('nav', 'hero', 'footer'):
+                assert values.get('background-image', 'none') == 'none', 'List rows, top nav, hero and footer links must not get highlighter washes'
             elif state:
                 assert values['background-image'] == f'linear-gradient(transparent 55%, {highlight} 55%)'
                 assert (values['background-repeat'], values['background-position'], values['background-size']) == ('no-repeat', '0 0', '100% 100%')

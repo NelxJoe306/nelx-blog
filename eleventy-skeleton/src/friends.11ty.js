@@ -33,7 +33,6 @@ module.exports = class {
       <dl class="exchange-inline">
         <div><dt>站名</dt><dd>Nelx</dd></div>
         <div><dt>简介</dt><dd>个人笔记、文章与兴趣实践记录</dd></div>
-        <div><dt>RSS</dt><dd><a href="/rss.xml">/rss.xml</a></dd></div>
       </dl>
     </section>`;
 
