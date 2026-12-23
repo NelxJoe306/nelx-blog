@@ -301,17 +301,12 @@ for theme in ('light', 'dark'):
                 bg = ('#111111' if state else '#2B2F36') if theme == 'light' else ('#F1F3F6' if state else '#DCE1E9')
                 assert values['background-color'] == bg and values['border-color'] == bg
                 assert values['background-image'] == 'none', 'Buttons must not get marker backgrounds'
-            elif row or link['id'] in ('nav', 'hero', 'footer', 'listing'):
-                assert values.get('background-image', 'none') == 'none', 'List rows, top nav, hero, footer and listing pill links must not get highlighter washes'
-            elif state:
-                assert values['background-image'] == f'linear-gradient(transparent 55%, {highlight} 55%)'
-                assert (values['background-repeat'], values['background-position'], values['background-size']) == ('no-repeat', '0 0', '100% 100%')
-                bg = namespace['composite'](color(highlight), cascade.background(node))
-                assert contrast(color(values['color']), bg) >= 4.5, 'Highlight must preserve text contrast'
+            else:
+                assert values.get('background-image', 'none') == 'none', 'Links must not get highlighter washes'
     for pseudo in ('hover', 'focus-within'):
         row = Cascade(palette_html, rules, theme, state=('#row', pseudo))
         assert color(row.prop(row.node('#list'), 'color')[0]) == color(ink)
-        assert row.prop(row.node('#list'), 'background-image')[0] == f'linear-gradient(transparent 55%, {highlight} 55%)'
+        assert row.prop(row.node('#list'), 'background-image')[0] == 'none'
     joye_rest = base.node('#joye-row')
     assert color(base.prop(joye_rest, 'background-color')[0]) == color('#F7F6F3' if theme == 'light' else '#1C1E23')
     assert base.prop(joye_rest, 'border-radius')[0] == '14px'

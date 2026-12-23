@@ -64,9 +64,6 @@
 a {
   text-decoration: none;
   transition: color 150ms ease;
-  background-repeat: no-repeat;
-  background-position: 0 0;
-  background-size: 100% 100%;
 }
 
 a,
@@ -97,10 +94,10 @@ a:is(:hover, :focus-visible),
 .article-body blockquote a:is(:hover, :focus-visible) {
   color: var(--link-ink);
   text-decoration: none;
-  background-image: linear-gradient(transparent 55%, var(--link-highlight) 55%);
+  background-image: none;
 }
 
-/* Top navbar, hero icon links, and pill buttons stay clean (no yellow highlighter). */
+/* Top navbar, hero icon links, and pill buttons stay clean. */
 .nav a:is(:hover, :focus-visible),
 .hero__meta .hero__link:is(:hover, :focus-visible),
 .listing-link a:is(:hover, :focus-visible),
