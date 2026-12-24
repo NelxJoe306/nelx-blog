@@ -8,7 +8,7 @@ module.exports = class {
     const about = `<section class="section" id="about" aria-labelledby="about-heading">
       <h2 id="about-heading">About</h2>
       <div class="prose">
-        <p>我是一名正在郑州大学读书的学生。喜欢音乐，模型，游戏和中长跑（参加过两回马拉松！）。目前想继续学习agent开发和补齐前后端技术债，成为一名独当一面的开发者！后面可能会往AI建模做做小作品（</p>
+        <p>我是一名正在郑州大学读书的学生，目前求职方向是<strong>全栈开发</strong>和<strong>测试开发</strong>。喜欢音乐、模型、游戏和中长跑（参加过两回马拉松！）。现阶段在继续学习 Agent 开发、补齐前后端技术债，努力成为一名独当一面的开发者；后面也想往 AI 建模方向做点小作品。</p>
         <p class="article-meta">座右铭：One Step at a Time</p>
       </div>
     </section>`;
