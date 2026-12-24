@@ -2,6 +2,52 @@
 命令：npm test；取用实际输出 DOM、CSS 层叠与透明色合成；无构建时间戳。
 涵盖正文、标题、链接 hover/focus 及荧光笔底、便利贴、标签、主按钮、代码、表格、日期、来源与 demo 提醒。
 theme | route | element | foreground | background | contrast
+light | /palette | list-row title hover | #4A6B80 | #EFECE6 | 4.806:1
+light | /palette | list-row date hover | #58666f | #EFECE6 | 5.024:1
+dark | /palette | list-row title hover | #8FA8B8 | #252830 | 5.938:1
+dark | /palette | list-row date hover | #afb7c6 | #252830 | 7.307:1
+light | /blog/agent-trajectory-data/ | aside.demo-warning | #49351b | #FFF4DA | 10.620:1
+light | /blog/agent-trajectory-data/ | p.article-meta | #58666f | #F7F6F3 | 5.481:1
+light | /blog/agent-trajectory-data/ | time.notes-list__date | #58666f | #F7F6F3 | 5.481:1
+light | /blog/agent-trajectory-data/ | time | #58666f | #F7F6F3 | 5.481:1
+light | /blog/agent-trajectory-data/ | p.article-sources | #58666f | #F7F6F3 | 5.481:1
+light | /blog/agent-trajectory-data/ | a | #58666f | #F7F6F3 | 5.481:1
+light | /blog/agent-trajectory-data/ | span.tag | #5A6168 | #E6E3DC | 4.899:1
+light | /blog/agent-trajectory-data/ | p | #25333b | #F7F6F3 | 12.029:1
+light | /blog/agent-trajectory-data/ | h2 | #25333b | #F7F6F3 | 12.029:1
+light | /blog/agent-trajectory-data/ | a | #2B2F36 | #F7F6F3 | 12.435:1
+light | /blog/agent-trajectory-data/ | code | #25333b | #EDF2F0 | 11.490:1
+light | /blog/agent-trajectory-data/ | p | #2B2F36 | #FFF1C9 | 11.953:1
+light | /blog/agent-trajectory-data/ | li | #25333b | #F7F6F3 | 12.029:1
+light | /blog/agent-trajectory-data/ | .article-body a:hover | #2B2F36 | #F7F6F3 | 12.435:1
+light | /blog/agent-trajectory-data/ | .article-body a:hover highlight | #2B2F36 | #EFCC97 | 8.774:1
+light | /blog/agent-trajectory-data/ | .article-body a:focus-visible | #2B2F36 | #F7F6F3 | 12.435:1
+light | /blog/agent-trajectory-data/ | .article-body a:focus-visible highlight | #2B2F36 | #EFCC97 | 8.774:1
+light | /blog/agent-trajectory-data/ | .article-sources a:hover | #25333b | #F7F6F3 | 12.029:1
+light | /blog/agent-trajectory-data/ | .article-sources a:hover highlight | #25333b | #EFCC97 | 8.487:1
+light | /blog/agent-trajectory-data/ | .article-sources a:focus-visible | #25333b | #F7F6F3 | 12.029:1
+light | /blog/agent-trajectory-data/ | .article-sources a:focus-visible highlight | #25333b | #EFCC97 | 8.487:1
+dark | /blog/agent-trajectory-data/ | aside.demo-warning | #f3deb6 | #332819 | 10.927:1
+dark | /blog/agent-trajectory-data/ | p.article-meta | #afb7c6 | #1C1E23 | 8.267:1
+dark | /blog/agent-trajectory-data/ | time.notes-list__date | #afb7c6 | #1C1E23 | 8.267:1
+dark | /blog/agent-trajectory-data/ | time | #afb7c6 | #1C1E23 | 8.267:1
+dark | /blog/agent-trajectory-data/ | p.article-sources | #afb7c6 | #1C1E23 | 8.267:1
+dark | /blog/agent-trajectory-data/ | a | #afb7c6 | #1C1E23 | 8.267:1
+dark | /blog/agent-trajectory-data/ | span.tag | #C8CDD5 | #32353B | 7.699:1
+dark | /blog/agent-trajectory-data/ | p | #dce1e9 | #1C1E23 | 12.697:1
+dark | /blog/agent-trajectory-data/ | h2 | #dce1e9 | #1C1E23 | 12.697:1
+dark | /blog/agent-trajectory-data/ | a | #dce1e9 | #1C1E23 | 12.697:1
+dark | /blog/agent-trajectory-data/ | code | #dce1e9 | #252830 | 11.222:1
+dark | /blog/agent-trajectory-data/ | p | #F3E6C8 | #3A3020 | 10.449:1
+dark | /blog/agent-trajectory-data/ | li | #dce1e9 | #1C1E23 | 12.697:1
+dark | /blog/agent-trajectory-data/ | .article-body a:hover | #dce1e9 | #1C1E23 | 12.697:1
+dark | /blog/agent-trajectory-data/ | .article-body a:hover highlight | #dce1e9 | #5D4A30 | 6.388:1
+dark | /blog/agent-trajectory-data/ | .article-body a:focus-visible | #dce1e9 | #1C1E23 | 12.697:1
+dark | /blog/agent-trajectory-data/ | .article-body a:focus-visible highlight | #dce1e9 | #5D4A30 | 6.388:1
+dark | /blog/agent-trajectory-data/ | .article-sources a:hover | #dce1e9 | #1C1E23 | 12.697:1
+dark | /blog/agent-trajectory-data/ | .article-sources a:hover highlight | #dce1e9 | #5D4A30 | 6.388:1
+dark | /blog/agent-trajectory-data/ | .article-sources a:focus-visible | #dce1e9 | #1C1E23 | 12.697:1
+dark | /blog/agent-trajectory-data/ | .article-sources a:focus-visible highlight | #dce1e9 | #5D4A30 | 6.388:1
 light | /blog/ai-critical-thinking/ | aside.demo-warning | #49351b | #FFF4DA | 10.620:1
 light | /blog/ai-critical-thinking/ | p.article-meta | #58666f | #F7F6F3 | 5.481:1
 light | /blog/ai-critical-thinking/ | time.notes-list__date | #58666f | #F7F6F3 | 5.481:1
@@ -132,24 +178,76 @@ dark | /blog/example-workflow/ | .article-body a:hover | #dce1e9 | #1C1E23 | 12.
 dark | /blog/example-workflow/ | .article-body a:hover highlight | #dce1e9 | #5D4A30 | 6.388:1
 dark | /blog/example-workflow/ | .article-body a:focus-visible | #dce1e9 | #1C1E23 | 12.697:1
 dark | /blog/example-workflow/ | .article-body a:focus-visible highlight | #dce1e9 | #5D4A30 | 6.388:1
+light | /blog/fragmented-learning/ | aside.demo-warning | #49351b | #FFF4DA | 10.620:1
+light | /blog/fragmented-learning/ | p.article-meta | #58666f | #F7F6F3 | 5.481:1
+light | /blog/fragmented-learning/ | time.notes-list__date | #58666f | #F7F6F3 | 5.481:1
+light | /blog/fragmented-learning/ | time | #58666f | #F7F6F3 | 5.481:1
+light | /blog/fragmented-learning/ | span.tag | #5A6168 | #E6E3DC | 4.899:1
+light | /blog/fragmented-learning/ | p | #25333b | #F7F6F3 | 12.029:1
+light | /blog/fragmented-learning/ | h2 | #25333b | #F7F6F3 | 12.029:1
+dark | /blog/fragmented-learning/ | aside.demo-warning | #f3deb6 | #332819 | 10.927:1
+dark | /blog/fragmented-learning/ | p.article-meta | #afb7c6 | #1C1E23 | 8.267:1
+dark | /blog/fragmented-learning/ | time.notes-list__date | #afb7c6 | #1C1E23 | 8.267:1
+dark | /blog/fragmented-learning/ | time | #afb7c6 | #1C1E23 | 8.267:1
+dark | /blog/fragmented-learning/ | span.tag | #C8CDD5 | #32353B | 7.699:1
+dark | /blog/fragmented-learning/ | p | #dce1e9 | #1C1E23 | 12.697:1
+dark | /blog/fragmented-learning/ | h2 | #dce1e9 | #1C1E23 | 12.697:1
 light | /blog/ | aside.demo-warning | #49351b | #FFF4DA | 10.620:1
-light | /blog/ | a.btn.btn--primary | #fff | #2B2F36 | 13.439:1
-light | /blog/ | .btn--primary:hover | #fff | #111111 | 18.883:1
-light | /blog/ | .btn--primary:focus-visible | #fff | #111111 | 18.883:1
+light | /blog/ | .list-row:hover title | #4A6B80 | #EFECE6 | 4.806:1
+light | /blog/ | .list-row:hover date | #58666f | #EFECE6 | 5.024:1
 dark | /blog/ | aside.demo-warning | #f3deb6 | #332819 | 10.927:1
-dark | /blog/ | a.btn.btn--primary | #2B2F36 | #DCE1E9 | 10.233:1
-dark | /blog/ | .btn--primary:hover | #2B2F36 | #F1F3F6 | 12.090:1
-dark | /blog/ | .btn--primary:focus-visible | #2B2F36 | #F1F3F6 | 12.090:1
+dark | /blog/ | .list-row:hover title | #8FA8B8 | #252830 | 5.938:1
+dark | /blog/ | .list-row:hover date | #afb7c6 | #252830 | 7.307:1
 light | / | aside.demo-warning | #49351b | #FFF4DA | 10.620:1
 light | / | a.btn.btn--primary.hero__primary | #fff | #2B2F36 | 13.439:1
-light | / | a.btn.btn--primary | #fff | #2B2F36 | 13.439:1
 light | / | .btn--primary:hover | #fff | #111111 | 18.883:1
 light | / | .btn--primary:focus-visible | #fff | #111111 | 18.883:1
+light | / | .list-row:hover title | #4A6B80 | #EFECE6 | 4.806:1
+light | / | .list-row:hover date | #58666f | #EFECE6 | 5.024:1
 dark | / | aside.demo-warning | #f3deb6 | #332819 | 10.927:1
 dark | / | a.btn.btn--primary.hero__primary | #2B2F36 | #DCE1E9 | 10.233:1
-dark | / | a.btn.btn--primary | #2B2F36 | #DCE1E9 | 10.233:1
 dark | / | .btn--primary:hover | #2B2F36 | #F1F3F6 | 12.090:1
 dark | / | .btn--primary:focus-visible | #2B2F36 | #F1F3F6 | 12.090:1
+dark | / | .list-row:hover title | #8FA8B8 | #252830 | 5.938:1
+dark | / | .list-row:hover date | #afb7c6 | #252830 | 7.307:1
+light | /notes/agent-tools-and-verification/ | aside.demo-warning | #49351b | #FFF4DA | 10.620:1
+light | /notes/agent-tools-and-verification/ | p.article-meta | #58666f | #F7F6F3 | 5.481:1
+light | /notes/agent-tools-and-verification/ | time.notes-list__date | #58666f | #F7F6F3 | 5.481:1
+light | /notes/agent-tools-and-verification/ | time | #58666f | #F7F6F3 | 5.481:1
+light | /notes/agent-tools-and-verification/ | p.article-sources | #58666f | #F7F6F3 | 5.481:1
+light | /notes/agent-tools-and-verification/ | a | #58666f | #F7F6F3 | 5.481:1
+light | /notes/agent-tools-and-verification/ | span.tag | #5A6168 | #E6E3DC | 4.899:1
+light | /notes/agent-tools-and-verification/ | p | #2B2F36 | #FFF1C9 | 11.953:1
+light | /notes/agent-tools-and-verification/ | p | #25333b | #F7F6F3 | 12.029:1
+light | /notes/agent-tools-and-verification/ | h2 | #25333b | #F7F6F3 | 12.029:1
+light | /notes/agent-tools-and-verification/ | a | #2B2F36 | #F7F6F3 | 12.435:1
+light | /notes/agent-tools-and-verification/ | .article-body a:hover | #2B2F36 | #F7F6F3 | 12.435:1
+light | /notes/agent-tools-and-verification/ | .article-body a:hover highlight | #2B2F36 | #EFCC97 | 8.774:1
+light | /notes/agent-tools-and-verification/ | .article-body a:focus-visible | #2B2F36 | #F7F6F3 | 12.435:1
+light | /notes/agent-tools-and-verification/ | .article-body a:focus-visible highlight | #2B2F36 | #EFCC97 | 8.774:1
+light | /notes/agent-tools-and-verification/ | .article-sources a:hover | #25333b | #F7F6F3 | 12.029:1
+light | /notes/agent-tools-and-verification/ | .article-sources a:hover highlight | #25333b | #EFCC97 | 8.487:1
+light | /notes/agent-tools-and-verification/ | .article-sources a:focus-visible | #25333b | #F7F6F3 | 12.029:1
+light | /notes/agent-tools-and-verification/ | .article-sources a:focus-visible highlight | #25333b | #EFCC97 | 8.487:1
+dark | /notes/agent-tools-and-verification/ | aside.demo-warning | #f3deb6 | #332819 | 10.927:1
+dark | /notes/agent-tools-and-verification/ | p.article-meta | #afb7c6 | #1C1E23 | 8.267:1
+dark | /notes/agent-tools-and-verification/ | time.notes-list__date | #afb7c6 | #1C1E23 | 8.267:1
+dark | /notes/agent-tools-and-verification/ | time | #afb7c6 | #1C1E23 | 8.267:1
+dark | /notes/agent-tools-and-verification/ | p.article-sources | #afb7c6 | #1C1E23 | 8.267:1
+dark | /notes/agent-tools-and-verification/ | a | #afb7c6 | #1C1E23 | 8.267:1
+dark | /notes/agent-tools-and-verification/ | span.tag | #C8CDD5 | #32353B | 7.699:1
+dark | /notes/agent-tools-and-verification/ | p | #F3E6C8 | #3A3020 | 10.449:1
+dark | /notes/agent-tools-and-verification/ | p | #dce1e9 | #1C1E23 | 12.697:1
+dark | /notes/agent-tools-and-verification/ | h2 | #dce1e9 | #1C1E23 | 12.697:1
+dark | /notes/agent-tools-and-verification/ | a | #dce1e9 | #1C1E23 | 12.697:1
+dark | /notes/agent-tools-and-verification/ | .article-body a:hover | #dce1e9 | #1C1E23 | 12.697:1
+dark | /notes/agent-tools-and-verification/ | .article-body a:hover highlight | #dce1e9 | #5D4A30 | 6.388:1
+dark | /notes/agent-tools-and-verification/ | .article-body a:focus-visible | #dce1e9 | #1C1E23 | 12.697:1
+dark | /notes/agent-tools-and-verification/ | .article-body a:focus-visible highlight | #dce1e9 | #5D4A30 | 6.388:1
+dark | /notes/agent-tools-and-verification/ | .article-sources a:hover | #dce1e9 | #1C1E23 | 12.697:1
+dark | /notes/agent-tools-and-verification/ | .article-sources a:hover highlight | #dce1e9 | #5D4A30 | 6.388:1
+dark | /notes/agent-tools-and-verification/ | .article-sources a:focus-visible | #dce1e9 | #1C1E23 | 12.697:1
+dark | /notes/agent-tools-and-verification/ | .article-sources a:focus-visible highlight | #dce1e9 | #5D4A30 | 6.388:1
 light | /notes/example-note/ | aside.demo-warning | #49351b | #FFF4DA | 10.620:1
 light | /notes/example-note/ | p.article-meta | #58666f | #F7F6F3 | 5.481:1
 light | /notes/example-note/ | time.notes-list__date | #58666f | #F7F6F3 | 5.481:1
@@ -181,7 +279,401 @@ dark | /notes/example-note/ | .article-body a:hover highlight | #dce1e9 | #5D4A3
 dark | /notes/example-note/ | .article-body a:focus-visible | #dce1e9 | #1C1E23 | 12.697:1
 dark | /notes/example-note/ | .article-body a:focus-visible highlight | #dce1e9 | #5D4A30 | 6.388:1
 light | /notes/ | aside.demo-warning | #49351b | #FFF4DA | 10.620:1
+light | /notes/ | .list-row:hover title | #4A6B80 | #EFECE6 | 4.806:1
+light | /notes/ | .list-row:hover date | #58666f | #EFECE6 | 5.024:1
 dark | /notes/ | aside.demo-warning | #f3deb6 | #332819 | 10.927:1
+dark | /notes/ | .list-row:hover title | #8FA8B8 | #252830 | 5.938:1
+dark | /notes/ | .list-row:hover date | #afb7c6 | #252830 | 7.307:1
+light | /notes/tau-agent-architecture/ | aside.demo-warning | #49351b | #FFF4DA | 10.620:1
+light | /notes/tau-agent-architecture/ | p.article-meta | #58666f | #F7F6F3 | 5.481:1
+light | /notes/tau-agent-architecture/ | time.notes-list__date | #58666f | #F7F6F3 | 5.481:1
+light | /notes/tau-agent-architecture/ | time | #58666f | #F7F6F3 | 5.481:1
+light | /notes/tau-agent-architecture/ | p.article-sources | #58666f | #F7F6F3 | 5.481:1
+light | /notes/tau-agent-architecture/ | a | #58666f | #F7F6F3 | 5.481:1
+light | /notes/tau-agent-architecture/ | span.tag | #5A6168 | #E6E3DC | 4.899:1
+light | /notes/tau-agent-architecture/ | p | #2B2F36 | #FFF1C9 | 11.953:1
+light | /notes/tau-agent-architecture/ | a | #2B2F36 | #FFF1C9 | 11.953:1
+light | /notes/tau-agent-architecture/ | code | #25333b | #EDF2F0 | 11.490:1
+light | /notes/tau-agent-architecture/ | strong | #2B2F36 | #FFF1C9 | 11.953:1
+light | /notes/tau-agent-architecture/ | h2 | #25333b | #F7F6F3 | 12.029:1
+light | /notes/tau-agent-architecture/ | p | #25333b | #F7F6F3 | 12.029:1
+light | /notes/tau-agent-architecture/ | strong | #25333b | #F7F6F3 | 12.029:1
+light | /notes/tau-agent-architecture/ | code.language-mermaid | #25333b | #EDF2F0 | 11.490:1
+light | /notes/tau-agent-architecture/ | th | #25333b | #EDF2F0 | 11.490:1
+light | /notes/tau-agent-architecture/ | a | #2B2F36 | #F7F6F3 | 12.435:1
+light | /notes/tau-agent-architecture/ | td | #25333b | #F7F6F3 | 12.029:1
+light | /notes/tau-agent-architecture/ | strong | #25333b | #EDF2F0 | 11.490:1
+light | /notes/tau-agent-architecture/ | a | #2B2F36 | #EDF2F0 | 11.878:1
+light | /notes/tau-agent-architecture/ | td | #25333b | #EDF2F0 | 11.490:1
+light | /notes/tau-agent-architecture/ | li | #25333b | #F7F6F3 | 12.029:1
+light | /notes/tau-agent-architecture/ | .article-body a:hover | #2B2F36 | #FFF1C9 | 11.953:1
+light | /notes/tau-agent-architecture/ | .article-body a:hover highlight | #2B2F36 | #F2C984 | 8.647:1
+light | /notes/tau-agent-architecture/ | .article-body a:focus-visible | #2B2F36 | #FFF1C9 | 11.953:1
+light | /notes/tau-agent-architecture/ | .article-body a:focus-visible highlight | #2B2F36 | #F2C984 | 8.647:1
+light | /notes/tau-agent-architecture/ | .article-body blockquote a:hover | #2B2F36 | #FFF1C9 | 11.953:1
+light | /notes/tau-agent-architecture/ | .article-body blockquote a:hover highlight | #2B2F36 | #F2C984 | 8.647:1
+light | /notes/tau-agent-architecture/ | .article-body blockquote a:focus-visible | #2B2F36 | #FFF1C9 | 11.953:1
+light | /notes/tau-agent-architecture/ | .article-body blockquote a:focus-visible highlight | #2B2F36 | #F2C984 | 8.647:1
+light | /notes/tau-agent-architecture/ | .article-sources a:hover | #25333b | #F7F6F3 | 12.029:1
+light | /notes/tau-agent-architecture/ | .article-sources a:hover highlight | #25333b | #EFCC97 | 8.487:1
+light | /notes/tau-agent-architecture/ | .article-sources a:focus-visible | #25333b | #F7F6F3 | 12.029:1
+light | /notes/tau-agent-architecture/ | .article-sources a:focus-visible highlight | #25333b | #EFCC97 | 8.487:1
+dark | /notes/tau-agent-architecture/ | aside.demo-warning | #f3deb6 | #332819 | 10.927:1
+dark | /notes/tau-agent-architecture/ | p.article-meta | #afb7c6 | #1C1E23 | 8.267:1
+dark | /notes/tau-agent-architecture/ | time.notes-list__date | #afb7c6 | #1C1E23 | 8.267:1
+dark | /notes/tau-agent-architecture/ | time | #afb7c6 | #1C1E23 | 8.267:1
+dark | /notes/tau-agent-architecture/ | p.article-sources | #afb7c6 | #1C1E23 | 8.267:1
+dark | /notes/tau-agent-architecture/ | a | #afb7c6 | #1C1E23 | 8.267:1
+dark | /notes/tau-agent-architecture/ | span.tag | #C8CDD5 | #32353B | 7.699:1
+dark | /notes/tau-agent-architecture/ | p | #F3E6C8 | #3A3020 | 10.449:1
+dark | /notes/tau-agent-architecture/ | a | #dce1e9 | #3A3020 | 9.849:1
+dark | /notes/tau-agent-architecture/ | code | #dce1e9 | #252830 | 11.222:1
+dark | /notes/tau-agent-architecture/ | strong | #F3E6C8 | #3A3020 | 10.449:1
+dark | /notes/tau-agent-architecture/ | h2 | #dce1e9 | #1C1E23 | 12.697:1
+dark | /notes/tau-agent-architecture/ | p | #dce1e9 | #1C1E23 | 12.697:1
+dark | /notes/tau-agent-architecture/ | strong | #dce1e9 | #1C1E23 | 12.697:1
+dark | /notes/tau-agent-architecture/ | code.language-mermaid | #dce1e9 | #252830 | 11.222:1
+dark | /notes/tau-agent-architecture/ | th | #dce1e9 | #252830 | 11.222:1
+dark | /notes/tau-agent-architecture/ | a | #dce1e9 | #1C1E23 | 12.697:1
+dark | /notes/tau-agent-architecture/ | td | #dce1e9 | #1C1E23 | 12.697:1
+dark | /notes/tau-agent-architecture/ | strong | #dce1e9 | #252830 | 11.222:1
+dark | /notes/tau-agent-architecture/ | a | #dce1e9 | #252830 | 11.222:1
+dark | /notes/tau-agent-architecture/ | td | #dce1e9 | #252830 | 11.222:1
+dark | /notes/tau-agent-architecture/ | li | #dce1e9 | #1C1E23 | 12.697:1
+dark | /notes/tau-agent-architecture/ | .article-body a:hover | #dce1e9 | #3A3020 | 9.849:1
+dark | /notes/tau-agent-architecture/ | .article-body a:hover highlight | #dce1e9 | #72572E | 5.151:1
+dark | /notes/tau-agent-architecture/ | .article-body a:focus-visible | #dce1e9 | #3A3020 | 9.849:1
+dark | /notes/tau-agent-architecture/ | .article-body a:focus-visible highlight | #dce1e9 | #72572E | 5.151:1
+dark | /notes/tau-agent-architecture/ | .article-body blockquote a:hover | #dce1e9 | #3A3020 | 9.849:1
+dark | /notes/tau-agent-architecture/ | .article-body blockquote a:hover highlight | #dce1e9 | #72572E | 5.151:1
+dark | /notes/tau-agent-architecture/ | .article-body blockquote a:focus-visible | #dce1e9 | #3A3020 | 9.849:1
+dark | /notes/tau-agent-architecture/ | .article-body blockquote a:focus-visible highlight | #dce1e9 | #72572E | 5.151:1
+dark | /notes/tau-agent-architecture/ | .article-sources a:hover | #dce1e9 | #1C1E23 | 12.697:1
+dark | /notes/tau-agent-architecture/ | .article-sources a:hover highlight | #dce1e9 | #5D4A30 | 6.388:1
+dark | /notes/tau-agent-architecture/ | .article-sources a:focus-visible | #dce1e9 | #1C1E23 | 12.697:1
+dark | /notes/tau-agent-architecture/ | .article-sources a:focus-visible highlight | #dce1e9 | #5D4A30 | 6.388:1
+light | /notes/tau-agent-loop/ | aside.demo-warning | #49351b | #FFF4DA | 10.620:1
+light | /notes/tau-agent-loop/ | p.article-meta | #58666f | #F7F6F3 | 5.481:1
+light | /notes/tau-agent-loop/ | time.notes-list__date | #58666f | #F7F6F3 | 5.481:1
+light | /notes/tau-agent-loop/ | time | #58666f | #F7F6F3 | 5.481:1
+light | /notes/tau-agent-loop/ | p.article-sources | #58666f | #F7F6F3 | 5.481:1
+light | /notes/tau-agent-loop/ | a | #58666f | #F7F6F3 | 5.481:1
+light | /notes/tau-agent-loop/ | span.tag | #5A6168 | #E6E3DC | 4.899:1
+light | /notes/tau-agent-loop/ | p | #2B2F36 | #FFF1C9 | 11.953:1
+light | /notes/tau-agent-loop/ | a | #2B2F36 | #FFF1C9 | 11.953:1
+light | /notes/tau-agent-loop/ | code | #25333b | #EDF2F0 | 11.490:1
+light | /notes/tau-agent-loop/ | strong | #2B2F36 | #FFF1C9 | 11.953:1
+light | /notes/tau-agent-loop/ | h2 | #25333b | #F7F6F3 | 12.029:1
+light | /notes/tau-agent-loop/ | p | #25333b | #F7F6F3 | 12.029:1
+light | /notes/tau-agent-loop/ | strong | #25333b | #F7F6F3 | 12.029:1
+light | /notes/tau-agent-loop/ | code.language-mermaid | #25333b | #EDF2F0 | 11.490:1
+light | /notes/tau-agent-loop/ | code.language-python | #25333b | #EDF2F0 | 11.490:1
+light | /notes/tau-agent-loop/ | h3 | #25333b | #F7F6F3 | 12.029:1
+light | /notes/tau-agent-loop/ | li | #25333b | #F7F6F3 | 12.029:1
+light | /notes/tau-agent-loop/ | a | #2B2F36 | #F7F6F3 | 12.435:1
+light | /notes/tau-agent-loop/ | .article-body a:hover | #2B2F36 | #FFF1C9 | 11.953:1
+light | /notes/tau-agent-loop/ | .article-body a:hover highlight | #2B2F36 | #F2C984 | 8.647:1
+light | /notes/tau-agent-loop/ | .article-body a:focus-visible | #2B2F36 | #FFF1C9 | 11.953:1
+light | /notes/tau-agent-loop/ | .article-body a:focus-visible highlight | #2B2F36 | #F2C984 | 8.647:1
+light | /notes/tau-agent-loop/ | .article-body blockquote a:hover | #2B2F36 | #FFF1C9 | 11.953:1
+light | /notes/tau-agent-loop/ | .article-body blockquote a:hover highlight | #2B2F36 | #F2C984 | 8.647:1
+light | /notes/tau-agent-loop/ | .article-body blockquote a:focus-visible | #2B2F36 | #FFF1C9 | 11.953:1
+light | /notes/tau-agent-loop/ | .article-body blockquote a:focus-visible highlight | #2B2F36 | #F2C984 | 8.647:1
+light | /notes/tau-agent-loop/ | .article-sources a:hover | #25333b | #F7F6F3 | 12.029:1
+light | /notes/tau-agent-loop/ | .article-sources a:hover highlight | #25333b | #EFCC97 | 8.487:1
+light | /notes/tau-agent-loop/ | .article-sources a:focus-visible | #25333b | #F7F6F3 | 12.029:1
+light | /notes/tau-agent-loop/ | .article-sources a:focus-visible highlight | #25333b | #EFCC97 | 8.487:1
+dark | /notes/tau-agent-loop/ | aside.demo-warning | #f3deb6 | #332819 | 10.927:1
+dark | /notes/tau-agent-loop/ | p.article-meta | #afb7c6 | #1C1E23 | 8.267:1
+dark | /notes/tau-agent-loop/ | time.notes-list__date | #afb7c6 | #1C1E23 | 8.267:1
+dark | /notes/tau-agent-loop/ | time | #afb7c6 | #1C1E23 | 8.267:1
+dark | /notes/tau-agent-loop/ | p.article-sources | #afb7c6 | #1C1E23 | 8.267:1
+dark | /notes/tau-agent-loop/ | a | #afb7c6 | #1C1E23 | 8.267:1
+dark | /notes/tau-agent-loop/ | span.tag | #C8CDD5 | #32353B | 7.699:1
+dark | /notes/tau-agent-loop/ | p | #F3E6C8 | #3A3020 | 10.449:1
+dark | /notes/tau-agent-loop/ | a | #dce1e9 | #3A3020 | 9.849:1
+dark | /notes/tau-agent-loop/ | code | #dce1e9 | #252830 | 11.222:1
+dark | /notes/tau-agent-loop/ | strong | #F3E6C8 | #3A3020 | 10.449:1
+dark | /notes/tau-agent-loop/ | h2 | #dce1e9 | #1C1E23 | 12.697:1
+dark | /notes/tau-agent-loop/ | p | #dce1e9 | #1C1E23 | 12.697:1
+dark | /notes/tau-agent-loop/ | strong | #dce1e9 | #1C1E23 | 12.697:1
+dark | /notes/tau-agent-loop/ | code.language-mermaid | #dce1e9 | #252830 | 11.222:1
+dark | /notes/tau-agent-loop/ | code.language-python | #dce1e9 | #252830 | 11.222:1
+dark | /notes/tau-agent-loop/ | h3 | #dce1e9 | #1C1E23 | 12.697:1
+dark | /notes/tau-agent-loop/ | li | #dce1e9 | #1C1E23 | 12.697:1
+dark | /notes/tau-agent-loop/ | a | #dce1e9 | #1C1E23 | 12.697:1
+dark | /notes/tau-agent-loop/ | .article-body a:hover | #dce1e9 | #3A3020 | 9.849:1
+dark | /notes/tau-agent-loop/ | .article-body a:hover highlight | #dce1e9 | #72572E | 5.151:1
+dark | /notes/tau-agent-loop/ | .article-body a:focus-visible | #dce1e9 | #3A3020 | 9.849:1
+dark | /notes/tau-agent-loop/ | .article-body a:focus-visible highlight | #dce1e9 | #72572E | 5.151:1
+dark | /notes/tau-agent-loop/ | .article-body blockquote a:hover | #dce1e9 | #3A3020 | 9.849:1
+dark | /notes/tau-agent-loop/ | .article-body blockquote a:hover highlight | #dce1e9 | #72572E | 5.151:1
+dark | /notes/tau-agent-loop/ | .article-body blockquote a:focus-visible | #dce1e9 | #3A3020 | 9.849:1
+dark | /notes/tau-agent-loop/ | .article-body blockquote a:focus-visible highlight | #dce1e9 | #72572E | 5.151:1
+dark | /notes/tau-agent-loop/ | .article-sources a:hover | #dce1e9 | #1C1E23 | 12.697:1
+dark | /notes/tau-agent-loop/ | .article-sources a:hover highlight | #dce1e9 | #5D4A30 | 6.388:1
+dark | /notes/tau-agent-loop/ | .article-sources a:focus-visible | #dce1e9 | #1C1E23 | 12.697:1
+dark | /notes/tau-agent-loop/ | .article-sources a:focus-visible highlight | #dce1e9 | #5D4A30 | 6.388:1
+light | /notes/tau-agent-network/ | aside.demo-warning | #49351b | #FFF4DA | 10.620:1
+light | /notes/tau-agent-network/ | p.article-meta | #58666f | #F7F6F3 | 5.481:1
+light | /notes/tau-agent-network/ | time.notes-list__date | #58666f | #F7F6F3 | 5.481:1
+light | /notes/tau-agent-network/ | time | #58666f | #F7F6F3 | 5.481:1
+light | /notes/tau-agent-network/ | p.article-sources | #58666f | #F7F6F3 | 5.481:1
+light | /notes/tau-agent-network/ | a | #58666f | #F7F6F3 | 5.481:1
+light | /notes/tau-agent-network/ | span.tag | #5A6168 | #E6E3DC | 4.899:1
+light | /notes/tau-agent-network/ | p | #2B2F36 | #FFF1C9 | 11.953:1
+light | /notes/tau-agent-network/ | a | #2B2F36 | #FFF1C9 | 11.953:1
+light | /notes/tau-agent-network/ | code | #25333b | #EDF2F0 | 11.490:1
+light | /notes/tau-agent-network/ | strong | #2B2F36 | #FFF1C9 | 11.953:1
+light | /notes/tau-agent-network/ | h2 | #25333b | #F7F6F3 | 12.029:1
+light | /notes/tau-agent-network/ | p | #25333b | #F7F6F3 | 12.029:1
+light | /notes/tau-agent-network/ | strong | #25333b | #F7F6F3 | 12.029:1
+light | /notes/tau-agent-network/ | th | #25333b | #EDF2F0 | 11.490:1
+light | /notes/tau-agent-network/ | td | #25333b | #F7F6F3 | 12.029:1
+light | /notes/tau-agent-network/ | strong | #25333b | #EDF2F0 | 11.490:1
+light | /notes/tau-agent-network/ | td | #25333b | #EDF2F0 | 11.490:1
+light | /notes/tau-agent-network/ | code.language-http | #25333b | #EDF2F0 | 11.490:1
+light | /notes/tau-agent-network/ | code.language-text | #25333b | #EDF2F0 | 11.490:1
+light | /notes/tau-agent-network/ | h3 | #25333b | #F7F6F3 | 12.029:1
+light | /notes/tau-agent-network/ | code.language-python | #25333b | #EDF2F0 | 11.490:1
+light | /notes/tau-agent-network/ | li | #25333b | #F7F6F3 | 12.029:1
+light | /notes/tau-agent-network/ | a | #2B2F36 | #F7F6F3 | 12.435:1
+light | /notes/tau-agent-network/ | .article-body a:hover | #2B2F36 | #FFF1C9 | 11.953:1
+light | /notes/tau-agent-network/ | .article-body a:hover highlight | #2B2F36 | #F2C984 | 8.647:1
+light | /notes/tau-agent-network/ | .article-body a:focus-visible | #2B2F36 | #FFF1C9 | 11.953:1
+light | /notes/tau-agent-network/ | .article-body a:focus-visible highlight | #2B2F36 | #F2C984 | 8.647:1
+light | /notes/tau-agent-network/ | .article-body blockquote a:hover | #2B2F36 | #FFF1C9 | 11.953:1
+light | /notes/tau-agent-network/ | .article-body blockquote a:hover highlight | #2B2F36 | #F2C984 | 8.647:1
+light | /notes/tau-agent-network/ | .article-body blockquote a:focus-visible | #2B2F36 | #FFF1C9 | 11.953:1
+light | /notes/tau-agent-network/ | .article-body blockquote a:focus-visible highlight | #2B2F36 | #F2C984 | 8.647:1
+light | /notes/tau-agent-network/ | .article-sources a:hover | #25333b | #F7F6F3 | 12.029:1
+light | /notes/tau-agent-network/ | .article-sources a:hover highlight | #25333b | #EFCC97 | 8.487:1
+light | /notes/tau-agent-network/ | .article-sources a:focus-visible | #25333b | #F7F6F3 | 12.029:1
+light | /notes/tau-agent-network/ | .article-sources a:focus-visible highlight | #25333b | #EFCC97 | 8.487:1
+dark | /notes/tau-agent-network/ | aside.demo-warning | #f3deb6 | #332819 | 10.927:1
+dark | /notes/tau-agent-network/ | p.article-meta | #afb7c6 | #1C1E23 | 8.267:1
+dark | /notes/tau-agent-network/ | time.notes-list__date | #afb7c6 | #1C1E23 | 8.267:1
+dark | /notes/tau-agent-network/ | time | #afb7c6 | #1C1E23 | 8.267:1
+dark | /notes/tau-agent-network/ | p.article-sources | #afb7c6 | #1C1E23 | 8.267:1
+dark | /notes/tau-agent-network/ | a | #afb7c6 | #1C1E23 | 8.267:1
+dark | /notes/tau-agent-network/ | span.tag | #C8CDD5 | #32353B | 7.699:1
+dark | /notes/tau-agent-network/ | p | #F3E6C8 | #3A3020 | 10.449:1
+dark | /notes/tau-agent-network/ | a | #dce1e9 | #3A3020 | 9.849:1
+dark | /notes/tau-agent-network/ | code | #dce1e9 | #252830 | 11.222:1
+dark | /notes/tau-agent-network/ | strong | #F3E6C8 | #3A3020 | 10.449:1
+dark | /notes/tau-agent-network/ | h2 | #dce1e9 | #1C1E23 | 12.697:1
+dark | /notes/tau-agent-network/ | p | #dce1e9 | #1C1E23 | 12.697:1
+dark | /notes/tau-agent-network/ | strong | #dce1e9 | #1C1E23 | 12.697:1
+dark | /notes/tau-agent-network/ | th | #dce1e9 | #252830 | 11.222:1
+dark | /notes/tau-agent-network/ | td | #dce1e9 | #1C1E23 | 12.697:1
+dark | /notes/tau-agent-network/ | strong | #dce1e9 | #252830 | 11.222:1
+dark | /notes/tau-agent-network/ | td | #dce1e9 | #252830 | 11.222:1
+dark | /notes/tau-agent-network/ | code.language-http | #dce1e9 | #252830 | 11.222:1
+dark | /notes/tau-agent-network/ | code.language-text | #dce1e9 | #252830 | 11.222:1
+dark | /notes/tau-agent-network/ | h3 | #dce1e9 | #1C1E23 | 12.697:1
+dark | /notes/tau-agent-network/ | code.language-python | #dce1e9 | #252830 | 11.222:1
+dark | /notes/tau-agent-network/ | li | #dce1e9 | #1C1E23 | 12.697:1
+dark | /notes/tau-agent-network/ | a | #dce1e9 | #1C1E23 | 12.697:1
+dark | /notes/tau-agent-network/ | .article-body a:hover | #dce1e9 | #3A3020 | 9.849:1
+dark | /notes/tau-agent-network/ | .article-body a:hover highlight | #dce1e9 | #72572E | 5.151:1
+dark | /notes/tau-agent-network/ | .article-body a:focus-visible | #dce1e9 | #3A3020 | 9.849:1
+dark | /notes/tau-agent-network/ | .article-body a:focus-visible highlight | #dce1e9 | #72572E | 5.151:1
+dark | /notes/tau-agent-network/ | .article-body blockquote a:hover | #dce1e9 | #3A3020 | 9.849:1
+dark | /notes/tau-agent-network/ | .article-body blockquote a:hover highlight | #dce1e9 | #72572E | 5.151:1
+dark | /notes/tau-agent-network/ | .article-body blockquote a:focus-visible | #dce1e9 | #3A3020 | 9.849:1
+dark | /notes/tau-agent-network/ | .article-body blockquote a:focus-visible highlight | #dce1e9 | #72572E | 5.151:1
+dark | /notes/tau-agent-network/ | .article-sources a:hover | #dce1e9 | #1C1E23 | 12.697:1
+dark | /notes/tau-agent-network/ | .article-sources a:hover highlight | #dce1e9 | #5D4A30 | 6.388:1
+dark | /notes/tau-agent-network/ | .article-sources a:focus-visible | #dce1e9 | #1C1E23 | 12.697:1
+dark | /notes/tau-agent-network/ | .article-sources a:focus-visible highlight | #dce1e9 | #5D4A30 | 6.388:1
+light | /notes/tau-agent-safeguards/ | aside.demo-warning | #49351b | #FFF4DA | 10.620:1
+light | /notes/tau-agent-safeguards/ | p.article-meta | #58666f | #F7F6F3 | 5.481:1
+light | /notes/tau-agent-safeguards/ | time.notes-list__date | #58666f | #F7F6F3 | 5.481:1
+light | /notes/tau-agent-safeguards/ | time | #58666f | #F7F6F3 | 5.481:1
+light | /notes/tau-agent-safeguards/ | p.article-sources | #58666f | #F7F6F3 | 5.481:1
+light | /notes/tau-agent-safeguards/ | a | #58666f | #F7F6F3 | 5.481:1
+light | /notes/tau-agent-safeguards/ | span.tag | #5A6168 | #E6E3DC | 4.899:1
+light | /notes/tau-agent-safeguards/ | p | #2B2F36 | #FFF1C9 | 11.953:1
+light | /notes/tau-agent-safeguards/ | a | #2B2F36 | #FFF1C9 | 11.953:1
+light | /notes/tau-agent-safeguards/ | code | #25333b | #EDF2F0 | 11.490:1
+light | /notes/tau-agent-safeguards/ | strong | #2B2F36 | #FFF1C9 | 11.953:1
+light | /notes/tau-agent-safeguards/ | h2 | #25333b | #F7F6F3 | 12.029:1
+light | /notes/tau-agent-safeguards/ | p | #25333b | #F7F6F3 | 12.029:1
+light | /notes/tau-agent-safeguards/ | strong | #25333b | #F7F6F3 | 12.029:1
+light | /notes/tau-agent-safeguards/ | code.language-mermaid | #25333b | #EDF2F0 | 11.490:1
+light | /notes/tau-agent-safeguards/ | li | #25333b | #F7F6F3 | 12.029:1
+light | /notes/tau-agent-safeguards/ | h3 | #25333b | #F7F6F3 | 12.029:1
+light | /notes/tau-agent-safeguards/ | code.language-python | #25333b | #EDF2F0 | 11.490:1
+light | /notes/tau-agent-safeguards/ | .article-body a:hover | #2B2F36 | #FFF1C9 | 11.953:1
+light | /notes/tau-agent-safeguards/ | .article-body a:hover highlight | #2B2F36 | #F2C984 | 8.647:1
+light | /notes/tau-agent-safeguards/ | .article-body a:focus-visible | #2B2F36 | #FFF1C9 | 11.953:1
+light | /notes/tau-agent-safeguards/ | .article-body a:focus-visible highlight | #2B2F36 | #F2C984 | 8.647:1
+light | /notes/tau-agent-safeguards/ | .article-body blockquote a:hover | #2B2F36 | #FFF1C9 | 11.953:1
+light | /notes/tau-agent-safeguards/ | .article-body blockquote a:hover highlight | #2B2F36 | #F2C984 | 8.647:1
+light | /notes/tau-agent-safeguards/ | .article-body blockquote a:focus-visible | #2B2F36 | #FFF1C9 | 11.953:1
+light | /notes/tau-agent-safeguards/ | .article-body blockquote a:focus-visible highlight | #2B2F36 | #F2C984 | 8.647:1
+light | /notes/tau-agent-safeguards/ | .article-sources a:hover | #25333b | #F7F6F3 | 12.029:1
+light | /notes/tau-agent-safeguards/ | .article-sources a:hover highlight | #25333b | #EFCC97 | 8.487:1
+light | /notes/tau-agent-safeguards/ | .article-sources a:focus-visible | #25333b | #F7F6F3 | 12.029:1
+light | /notes/tau-agent-safeguards/ | .article-sources a:focus-visible highlight | #25333b | #EFCC97 | 8.487:1
+dark | /notes/tau-agent-safeguards/ | aside.demo-warning | #f3deb6 | #332819 | 10.927:1
+dark | /notes/tau-agent-safeguards/ | p.article-meta | #afb7c6 | #1C1E23 | 8.267:1
+dark | /notes/tau-agent-safeguards/ | time.notes-list__date | #afb7c6 | #1C1E23 | 8.267:1
+dark | /notes/tau-agent-safeguards/ | time | #afb7c6 | #1C1E23 | 8.267:1
+dark | /notes/tau-agent-safeguards/ | p.article-sources | #afb7c6 | #1C1E23 | 8.267:1
+dark | /notes/tau-agent-safeguards/ | a | #afb7c6 | #1C1E23 | 8.267:1
+dark | /notes/tau-agent-safeguards/ | span.tag | #C8CDD5 | #32353B | 7.699:1
+dark | /notes/tau-agent-safeguards/ | p | #F3E6C8 | #3A3020 | 10.449:1
+dark | /notes/tau-agent-safeguards/ | a | #dce1e9 | #3A3020 | 9.849:1
+dark | /notes/tau-agent-safeguards/ | code | #dce1e9 | #252830 | 11.222:1
+dark | /notes/tau-agent-safeguards/ | strong | #F3E6C8 | #3A3020 | 10.449:1
+dark | /notes/tau-agent-safeguards/ | h2 | #dce1e9 | #1C1E23 | 12.697:1
+dark | /notes/tau-agent-safeguards/ | p | #dce1e9 | #1C1E23 | 12.697:1
+dark | /notes/tau-agent-safeguards/ | strong | #dce1e9 | #1C1E23 | 12.697:1
+dark | /notes/tau-agent-safeguards/ | code.language-mermaid | #dce1e9 | #252830 | 11.222:1
+dark | /notes/tau-agent-safeguards/ | li | #dce1e9 | #1C1E23 | 12.697:1
+dark | /notes/tau-agent-safeguards/ | h3 | #dce1e9 | #1C1E23 | 12.697:1
+dark | /notes/tau-agent-safeguards/ | code.language-python | #dce1e9 | #252830 | 11.222:1
+dark | /notes/tau-agent-safeguards/ | .article-body a:hover | #dce1e9 | #3A3020 | 9.849:1
+dark | /notes/tau-agent-safeguards/ | .article-body a:hover highlight | #dce1e9 | #72572E | 5.151:1
+dark | /notes/tau-agent-safeguards/ | .article-body a:focus-visible | #dce1e9 | #3A3020 | 9.849:1
+dark | /notes/tau-agent-safeguards/ | .article-body a:focus-visible highlight | #dce1e9 | #72572E | 5.151:1
+dark | /notes/tau-agent-safeguards/ | .article-body blockquote a:hover | #dce1e9 | #3A3020 | 9.849:1
+dark | /notes/tau-agent-safeguards/ | .article-body blockquote a:hover highlight | #dce1e9 | #72572E | 5.151:1
+dark | /notes/tau-agent-safeguards/ | .article-body blockquote a:focus-visible | #dce1e9 | #3A3020 | 9.849:1
+dark | /notes/tau-agent-safeguards/ | .article-body blockquote a:focus-visible highlight | #dce1e9 | #72572E | 5.151:1
+dark | /notes/tau-agent-safeguards/ | .article-sources a:hover | #dce1e9 | #1C1E23 | 12.697:1
+dark | /notes/tau-agent-safeguards/ | .article-sources a:hover highlight | #dce1e9 | #5D4A30 | 6.388:1
+dark | /notes/tau-agent-safeguards/ | .article-sources a:focus-visible | #dce1e9 | #1C1E23 | 12.697:1
+dark | /notes/tau-agent-safeguards/ | .article-sources a:focus-visible highlight | #dce1e9 | #5D4A30 | 6.388:1
+light | /notes/tau-agent-session/ | aside.demo-warning | #49351b | #FFF4DA | 10.620:1
+light | /notes/tau-agent-session/ | p.article-meta | #58666f | #F7F6F3 | 5.481:1
+light | /notes/tau-agent-session/ | time.notes-list__date | #58666f | #F7F6F3 | 5.481:1
+light | /notes/tau-agent-session/ | time | #58666f | #F7F6F3 | 5.481:1
+light | /notes/tau-agent-session/ | p.article-sources | #58666f | #F7F6F3 | 5.481:1
+light | /notes/tau-agent-session/ | a | #58666f | #F7F6F3 | 5.481:1
+light | /notes/tau-agent-session/ | span.tag | #5A6168 | #E6E3DC | 4.899:1
+light | /notes/tau-agent-session/ | p | #2B2F36 | #FFF1C9 | 11.953:1
+light | /notes/tau-agent-session/ | a | #2B2F36 | #FFF1C9 | 11.953:1
+light | /notes/tau-agent-session/ | code | #25333b | #EDF2F0 | 11.490:1
+light | /notes/tau-agent-session/ | strong | #2B2F36 | #FFF1C9 | 11.953:1
+light | /notes/tau-agent-session/ | h2 | #25333b | #F7F6F3 | 12.029:1
+light | /notes/tau-agent-session/ | p | #25333b | #F7F6F3 | 12.029:1
+light | /notes/tau-agent-session/ | li | #25333b | #F7F6F3 | 12.029:1
+light | /notes/tau-agent-session/ | strong | #25333b | #F7F6F3 | 12.029:1
+light | /notes/tau-agent-session/ | code.language-text | #25333b | #EDF2F0 | 11.490:1
+light | /notes/tau-agent-session/ | h3 | #25333b | #F7F6F3 | 12.029:1
+light | /notes/tau-agent-session/ | code.language-mermaid | #25333b | #EDF2F0 | 11.490:1
+light | /notes/tau-agent-session/ | h4 | #25333b | #F7F6F3 | 12.029:1
+light | /notes/tau-agent-session/ | a | #2B2F36 | #F7F6F3 | 12.435:1
+light | /notes/tau-agent-session/ | .article-body a:hover | #2B2F36 | #FFF1C9 | 11.953:1
+light | /notes/tau-agent-session/ | .article-body a:hover highlight | #2B2F36 | #F2C984 | 8.647:1
+light | /notes/tau-agent-session/ | .article-body a:focus-visible | #2B2F36 | #FFF1C9 | 11.953:1
+light | /notes/tau-agent-session/ | .article-body a:focus-visible highlight | #2B2F36 | #F2C984 | 8.647:1
+light | /notes/tau-agent-session/ | .article-body blockquote a:hover | #2B2F36 | #FFF1C9 | 11.953:1
+light | /notes/tau-agent-session/ | .article-body blockquote a:hover highlight | #2B2F36 | #F2C984 | 8.647:1
+light | /notes/tau-agent-session/ | .article-body blockquote a:focus-visible | #2B2F36 | #FFF1C9 | 11.953:1
+light | /notes/tau-agent-session/ | .article-body blockquote a:focus-visible highlight | #2B2F36 | #F2C984 | 8.647:1
+light | /notes/tau-agent-session/ | .article-sources a:hover | #25333b | #F7F6F3 | 12.029:1
+light | /notes/tau-agent-session/ | .article-sources a:hover highlight | #25333b | #EFCC97 | 8.487:1
+light | /notes/tau-agent-session/ | .article-sources a:focus-visible | #25333b | #F7F6F3 | 12.029:1
+light | /notes/tau-agent-session/ | .article-sources a:focus-visible highlight | #25333b | #EFCC97 | 8.487:1
+dark | /notes/tau-agent-session/ | aside.demo-warning | #f3deb6 | #332819 | 10.927:1
+dark | /notes/tau-agent-session/ | p.article-meta | #afb7c6 | #1C1E23 | 8.267:1
+dark | /notes/tau-agent-session/ | time.notes-list__date | #afb7c6 | #1C1E23 | 8.267:1
+dark | /notes/tau-agent-session/ | time | #afb7c6 | #1C1E23 | 8.267:1
+dark | /notes/tau-agent-session/ | p.article-sources | #afb7c6 | #1C1E23 | 8.267:1
+dark | /notes/tau-agent-session/ | a | #afb7c6 | #1C1E23 | 8.267:1
+dark | /notes/tau-agent-session/ | span.tag | #C8CDD5 | #32353B | 7.699:1
+dark | /notes/tau-agent-session/ | p | #F3E6C8 | #3A3020 | 10.449:1
+dark | /notes/tau-agent-session/ | a | #dce1e9 | #3A3020 | 9.849:1
+dark | /notes/tau-agent-session/ | code | #dce1e9 | #252830 | 11.222:1
+dark | /notes/tau-agent-session/ | strong | #F3E6C8 | #3A3020 | 10.449:1
+dark | /notes/tau-agent-session/ | h2 | #dce1e9 | #1C1E23 | 12.697:1
+dark | /notes/tau-agent-session/ | p | #dce1e9 | #1C1E23 | 12.697:1
+dark | /notes/tau-agent-session/ | li | #dce1e9 | #1C1E23 | 12.697:1
+dark | /notes/tau-agent-session/ | strong | #dce1e9 | #1C1E23 | 12.697:1
+dark | /notes/tau-agent-session/ | code.language-text | #dce1e9 | #252830 | 11.222:1
+dark | /notes/tau-agent-session/ | h3 | #dce1e9 | #1C1E23 | 12.697:1
+dark | /notes/tau-agent-session/ | code.language-mermaid | #dce1e9 | #252830 | 11.222:1
+dark | /notes/tau-agent-session/ | h4 | #dce1e9 | #1C1E23 | 12.697:1
+dark | /notes/tau-agent-session/ | a | #dce1e9 | #1C1E23 | 12.697:1
+dark | /notes/tau-agent-session/ | .article-body a:hover | #dce1e9 | #3A3020 | 9.849:1
+dark | /notes/tau-agent-session/ | .article-body a:hover highlight | #dce1e9 | #72572E | 5.151:1
+dark | /notes/tau-agent-session/ | .article-body a:focus-visible | #dce1e9 | #3A3020 | 9.849:1
+dark | /notes/tau-agent-session/ | .article-body a:focus-visible highlight | #dce1e9 | #72572E | 5.151:1
+dark | /notes/tau-agent-session/ | .article-body blockquote a:hover | #dce1e9 | #3A3020 | 9.849:1
+dark | /notes/tau-agent-session/ | .article-body blockquote a:hover highlight | #dce1e9 | #72572E | 5.151:1
+dark | /notes/tau-agent-session/ | .article-body blockquote a:focus-visible | #dce1e9 | #3A3020 | 9.849:1
+dark | /notes/tau-agent-session/ | .article-body blockquote a:focus-visible highlight | #dce1e9 | #72572E | 5.151:1
+dark | /notes/tau-agent-session/ | .article-sources a:hover | #dce1e9 | #1C1E23 | 12.697:1
+dark | /notes/tau-agent-session/ | .article-sources a:hover highlight | #dce1e9 | #5D4A30 | 6.388:1
+dark | /notes/tau-agent-session/ | .article-sources a:focus-visible | #dce1e9 | #1C1E23 | 12.697:1
+dark | /notes/tau-agent-session/ | .article-sources a:focus-visible highlight | #dce1e9 | #5D4A30 | 6.388:1
+light | /notes/tau-agent-tools/ | aside.demo-warning | #49351b | #FFF4DA | 10.620:1
+light | /notes/tau-agent-tools/ | p.article-meta | #58666f | #F7F6F3 | 5.481:1
+light | /notes/tau-agent-tools/ | time.notes-list__date | #58666f | #F7F6F3 | 5.481:1
+light | /notes/tau-agent-tools/ | time | #58666f | #F7F6F3 | 5.481:1
+light | /notes/tau-agent-tools/ | p.article-sources | #58666f | #F7F6F3 | 5.481:1
+light | /notes/tau-agent-tools/ | a | #58666f | #F7F6F3 | 5.481:1
+light | /notes/tau-agent-tools/ | span.tag | #5A6168 | #E6E3DC | 4.899:1
+light | /notes/tau-agent-tools/ | p | #2B2F36 | #FFF1C9 | 11.953:1
+light | /notes/tau-agent-tools/ | a | #2B2F36 | #FFF1C9 | 11.953:1
+light | /notes/tau-agent-tools/ | code | #25333b | #EDF2F0 | 11.490:1
+light | /notes/tau-agent-tools/ | strong | #2B2F36 | #FFF1C9 | 11.953:1
+light | /notes/tau-agent-tools/ | h2 | #25333b | #F7F6F3 | 12.029:1
+light | /notes/tau-agent-tools/ | p | #25333b | #F7F6F3 | 12.029:1
+light | /notes/tau-agent-tools/ | strong | #25333b | #F7F6F3 | 12.029:1
+light | /notes/tau-agent-tools/ | code.language-mermaid | #25333b | #EDF2F0 | 11.490:1
+light | /notes/tau-agent-tools/ | h3 | #25333b | #F7F6F3 | 12.029:1
+light | /notes/tau-agent-tools/ | li | #25333b | #F7F6F3 | 12.029:1
+light | /notes/tau-agent-tools/ | em | #25333b | #F7F6F3 | 12.029:1
+light | /notes/tau-agent-tools/ | code.language-python | #25333b | #EDF2F0 | 11.490:1
+light | /notes/tau-agent-tools/ | a | #2B2F36 | #F7F6F3 | 12.435:1
+light | /notes/tau-agent-tools/ | .article-body a:hover | #2B2F36 | #FFF1C9 | 11.953:1
+light | /notes/tau-agent-tools/ | .article-body a:hover highlight | #2B2F36 | #F2C984 | 8.647:1
+light | /notes/tau-agent-tools/ | .article-body a:focus-visible | #2B2F36 | #FFF1C9 | 11.953:1
+light | /notes/tau-agent-tools/ | .article-body a:focus-visible highlight | #2B2F36 | #F2C984 | 8.647:1
+light | /notes/tau-agent-tools/ | .article-body blockquote a:hover | #2B2F36 | #FFF1C9 | 11.953:1
+light | /notes/tau-agent-tools/ | .article-body blockquote a:hover highlight | #2B2F36 | #F2C984 | 8.647:1
+light | /notes/tau-agent-tools/ | .article-body blockquote a:focus-visible | #2B2F36 | #FFF1C9 | 11.953:1
+light | /notes/tau-agent-tools/ | .article-body blockquote a:focus-visible highlight | #2B2F36 | #F2C984 | 8.647:1
+light | /notes/tau-agent-tools/ | .article-sources a:hover | #25333b | #F7F6F3 | 12.029:1
+light | /notes/tau-agent-tools/ | .article-sources a:hover highlight | #25333b | #EFCC97 | 8.487:1
+light | /notes/tau-agent-tools/ | .article-sources a:focus-visible | #25333b | #F7F6F3 | 12.029:1
+light | /notes/tau-agent-tools/ | .article-sources a:focus-visible highlight | #25333b | #EFCC97 | 8.487:1
+dark | /notes/tau-agent-tools/ | aside.demo-warning | #f3deb6 | #332819 | 10.927:1
+dark | /notes/tau-agent-tools/ | p.article-meta | #afb7c6 | #1C1E23 | 8.267:1
+dark | /notes/tau-agent-tools/ | time.notes-list__date | #afb7c6 | #1C1E23 | 8.267:1
+dark | /notes/tau-agent-tools/ | time | #afb7c6 | #1C1E23 | 8.267:1
+dark | /notes/tau-agent-tools/ | p.article-sources | #afb7c6 | #1C1E23 | 8.267:1
+dark | /notes/tau-agent-tools/ | a | #afb7c6 | #1C1E23 | 8.267:1
+dark | /notes/tau-agent-tools/ | span.tag | #C8CDD5 | #32353B | 7.699:1
+dark | /notes/tau-agent-tools/ | p | #F3E6C8 | #3A3020 | 10.449:1
+dark | /notes/tau-agent-tools/ | a | #dce1e9 | #3A3020 | 9.849:1
+dark | /notes/tau-agent-tools/ | code | #dce1e9 | #252830 | 11.222:1
+dark | /notes/tau-agent-tools/ | strong | #F3E6C8 | #3A3020 | 10.449:1
+dark | /notes/tau-agent-tools/ | h2 | #dce1e9 | #1C1E23 | 12.697:1
+dark | /notes/tau-agent-tools/ | p | #dce1e9 | #1C1E23 | 12.697:1
+dark | /notes/tau-agent-tools/ | strong | #dce1e9 | #1C1E23 | 12.697:1
+dark | /notes/tau-agent-tools/ | code.language-mermaid | #dce1e9 | #252830 | 11.222:1
+dark | /notes/tau-agent-tools/ | h3 | #dce1e9 | #1C1E23 | 12.697:1
+dark | /notes/tau-agent-tools/ | li | #dce1e9 | #1C1E23 | 12.697:1
+dark | /notes/tau-agent-tools/ | em | #dce1e9 | #1C1E23 | 12.697:1
+dark | /notes/tau-agent-tools/ | code.language-python | #dce1e9 | #252830 | 11.222:1
+dark | /notes/tau-agent-tools/ | a | #dce1e9 | #1C1E23 | 12.697:1
+dark | /notes/tau-agent-tools/ | .article-body a:hover | #dce1e9 | #3A3020 | 9.849:1
+dark | /notes/tau-agent-tools/ | .article-body a:hover highlight | #dce1e9 | #72572E | 5.151:1
+dark | /notes/tau-agent-tools/ | .article-body a:focus-visible | #dce1e9 | #3A3020 | 9.849:1
+dark | /notes/tau-agent-tools/ | .article-body a:focus-visible highlight | #dce1e9 | #72572E | 5.151:1
+dark | /notes/tau-agent-tools/ | .article-body blockquote a:hover | #dce1e9 | #3A3020 | 9.849:1
+dark | /notes/tau-agent-tools/ | .article-body blockquote a:hover highlight | #dce1e9 | #72572E | 5.151:1
+dark | /notes/tau-agent-tools/ | .article-body blockquote a:focus-visible | #dce1e9 | #3A3020 | 9.849:1
+dark | /notes/tau-agent-tools/ | .article-body blockquote a:focus-visible highlight | #dce1e9 | #72572E | 5.151:1
+dark | /notes/tau-agent-tools/ | .article-sources a:hover | #dce1e9 | #1C1E23 | 12.697:1
+dark | /notes/tau-agent-tools/ | .article-sources a:hover highlight | #dce1e9 | #5D4A30 | 6.388:1
+dark | /notes/tau-agent-tools/ | .article-sources a:focus-visible | #dce1e9 | #1C1E23 | 12.697:1
+dark | /notes/tau-agent-tools/ | .article-sources a:focus-visible highlight | #dce1e9 | #5D4A30 | 6.388:1
 light | /notes/workflow-for-ai-coding/ | aside.demo-warning | #49351b | #FFF4DA | 10.620:1
 light | /notes/workflow-for-ai-coding/ | p.article-meta | #58666f | #F7F6F3 | 5.481:1
 light | /notes/workflow-for-ai-coding/ | time.notes-list__date | #58666f | #F7F6F3 | 5.481:1
@@ -222,6 +714,46 @@ dark | /notes/workflow-for-ai-coding/ | .article-sources a:hover | #dce1e9 | #1C
 dark | /notes/workflow-for-ai-coding/ | .article-sources a:hover highlight | #dce1e9 | #5D4A30 | 6.388:1
 dark | /notes/workflow-for-ai-coding/ | .article-sources a:focus-visible | #dce1e9 | #1C1E23 | 12.697:1
 dark | /notes/workflow-for-ai-coding/ | .article-sources a:focus-visible highlight | #dce1e9 | #5D4A30 | 6.388:1
+light | /notes/wwdc26-design-principles/ | aside.demo-warning | #49351b | #FFF4DA | 10.620:1
+light | /notes/wwdc26-design-principles/ | p.article-meta | #58666f | #F7F6F3 | 5.481:1
+light | /notes/wwdc26-design-principles/ | time.notes-list__date | #58666f | #F7F6F3 | 5.481:1
+light | /notes/wwdc26-design-principles/ | time | #58666f | #F7F6F3 | 5.481:1
+light | /notes/wwdc26-design-principles/ | p.article-sources | #58666f | #F7F6F3 | 5.481:1
+light | /notes/wwdc26-design-principles/ | a | #58666f | #F7F6F3 | 5.481:1
+light | /notes/wwdc26-design-principles/ | span.tag | #5A6168 | #E6E3DC | 4.899:1
+light | /notes/wwdc26-design-principles/ | p | #2B2F36 | #FFF1C9 | 11.953:1
+light | /notes/wwdc26-design-principles/ | p | #25333b | #F7F6F3 | 12.029:1
+light | /notes/wwdc26-design-principles/ | a | #2B2F36 | #F7F6F3 | 12.435:1
+light | /notes/wwdc26-design-principles/ | h2 | #25333b | #F7F6F3 | 12.029:1
+light | /notes/wwdc26-design-principles/ | li | #25333b | #F7F6F3 | 12.029:1
+light | /notes/wwdc26-design-principles/ | .article-body a:hover | #2B2F36 | #F7F6F3 | 12.435:1
+light | /notes/wwdc26-design-principles/ | .article-body a:hover highlight | #2B2F36 | #EFCC97 | 8.774:1
+light | /notes/wwdc26-design-principles/ | .article-body a:focus-visible | #2B2F36 | #F7F6F3 | 12.435:1
+light | /notes/wwdc26-design-principles/ | .article-body a:focus-visible highlight | #2B2F36 | #EFCC97 | 8.774:1
+light | /notes/wwdc26-design-principles/ | .article-sources a:hover | #25333b | #F7F6F3 | 12.029:1
+light | /notes/wwdc26-design-principles/ | .article-sources a:hover highlight | #25333b | #EFCC97 | 8.487:1
+light | /notes/wwdc26-design-principles/ | .article-sources a:focus-visible | #25333b | #F7F6F3 | 12.029:1
+light | /notes/wwdc26-design-principles/ | .article-sources a:focus-visible highlight | #25333b | #EFCC97 | 8.487:1
+dark | /notes/wwdc26-design-principles/ | aside.demo-warning | #f3deb6 | #332819 | 10.927:1
+dark | /notes/wwdc26-design-principles/ | p.article-meta | #afb7c6 | #1C1E23 | 8.267:1
+dark | /notes/wwdc26-design-principles/ | time.notes-list__date | #afb7c6 | #1C1E23 | 8.267:1
+dark | /notes/wwdc26-design-principles/ | time | #afb7c6 | #1C1E23 | 8.267:1
+dark | /notes/wwdc26-design-principles/ | p.article-sources | #afb7c6 | #1C1E23 | 8.267:1
+dark | /notes/wwdc26-design-principles/ | a | #afb7c6 | #1C1E23 | 8.267:1
+dark | /notes/wwdc26-design-principles/ | span.tag | #C8CDD5 | #32353B | 7.699:1
+dark | /notes/wwdc26-design-principles/ | p | #F3E6C8 | #3A3020 | 10.449:1
+dark | /notes/wwdc26-design-principles/ | p | #dce1e9 | #1C1E23 | 12.697:1
+dark | /notes/wwdc26-design-principles/ | a | #dce1e9 | #1C1E23 | 12.697:1
+dark | /notes/wwdc26-design-principles/ | h2 | #dce1e9 | #1C1E23 | 12.697:1
+dark | /notes/wwdc26-design-principles/ | li | #dce1e9 | #1C1E23 | 12.697:1
+dark | /notes/wwdc26-design-principles/ | .article-body a:hover | #dce1e9 | #1C1E23 | 12.697:1
+dark | /notes/wwdc26-design-principles/ | .article-body a:hover highlight | #dce1e9 | #5D4A30 | 6.388:1
+dark | /notes/wwdc26-design-principles/ | .article-body a:focus-visible | #dce1e9 | #1C1E23 | 12.697:1
+dark | /notes/wwdc26-design-principles/ | .article-body a:focus-visible highlight | #dce1e9 | #5D4A30 | 6.388:1
+dark | /notes/wwdc26-design-principles/ | .article-sources a:hover | #dce1e9 | #1C1E23 | 12.697:1
+dark | /notes/wwdc26-design-principles/ | .article-sources a:hover highlight | #dce1e9 | #5D4A30 | 6.388:1
+dark | /notes/wwdc26-design-principles/ | .article-sources a:focus-visible | #dce1e9 | #1C1E23 | 12.697:1
+dark | /notes/wwdc26-design-principles/ | .article-sources a:focus-visible highlight | #dce1e9 | #5D4A30 | 6.388:1
 light | /projects/example-project/ | aside.demo-warning | #49351b | #FFF4DA | 10.620:1
 light | /projects/example-project/ | p.article-meta | #58666f | #F7F6F3 | 5.481:1
 light | /projects/example-project/ | time.notes-list__date | #58666f | #F7F6F3 | 5.481:1
@@ -248,7 +780,7 @@ dark | /projects/example-project/ | .article-body a:focus-visible | #dce1e9 | #1
 dark | /projects/example-project/ | .article-body a:focus-visible highlight | #dce1e9 | #5D4A30 | 6.388:1
 light | /projects/ | aside.demo-warning | #49351b | #FFF4DA | 10.620:1
 dark | /projects/ | aside.demo-warning | #f3deb6 | #332819 | 10.927:1
-PASS light minimum = 4.899:1 >= 4.5:1
+PASS light minimum = 4.806:1 >= 4.5:1
 PASS dark minimum = 5.151:1 >= 4.5:1
 PASS 102 accepted visual-critical style comparisons across two themes / 1440, 375, 320px.
 PASS original CSS and all inline JS/scene JSON bytes preserved.

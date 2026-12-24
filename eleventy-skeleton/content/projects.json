@@ -1,0 +1,25 @@
+{
+  "projects": [
+    {
+      "title": "Personal Agent Harness",
+      "period": "2026.07 - 至今",
+      "description": "本地优先、高可靠的个人 AI Agent 运行底座，融合持久化 Agent Loop、缓存友好的 Context Engineering、异步 Multi-Agent 编排与 MCP / Skills 工具链。",
+      "tags": ["Python", "SQLite", "MCP", "Next.js", "Electron", "Pi SDK"],
+      "repo": "https://github.com/NelxJoe306/personal-agent"
+    },
+    {
+      "title": "SyncVault",
+      "period": "2026.04 - 2026.06",
+      "description": "面向多设备协同的离线优先版本控制与文件同步引擎，涵盖 SQLite 单库事务建模、Netty 4 自定义协议、Web 可视化冲突裁决及并发压测闭环。",
+      "tags": ["Java 17", "Netty 4", "SQLite", "Python", "Vis.js"],
+      "repo": "https://github.com/NelxJoe306/SyncVault"
+    }
+  ],
+  "learnings": [
+    {
+      "title": "UCB CS61B",
+      "description": "数据结构与算法课程实践（SP24），涵盖 Gitlet、树与图算法以及 Java 工程实验。",
+      "repo": "https://github.com/NelxJoe306/cs61b-sp24"
+    }
+  ]
+}

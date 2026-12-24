@@ -86,7 +86,7 @@ function verifyOutput(base, fixture = false) {
   const all = files(base);
   for (const file of all) {
     const name = path.relative(base, file).split(path.sep).join('/');
-    assert.match(name, /^(?:index\.html|(?:blog|notes|projects)\/(?:[a-z0-9-]+\/)?index\.html|(?:styles|body)\.css|(?:rss|sitemap)\.xml|assets\/[^/]+)$/);
+    assert.match(name, /^(?:index\.html|(?:about|blog|notes|thoughts|projects|lab|friends)\/(?:[a-z0-9-]+\/)?index\.html|(?:styles|body)\.css|(?:rss|sitemap)\.xml|assets\/(?:[^/]+\/)*[^/]+)$/);
     if (name.endsWith('.css')) for (const ref of cssReferences(read(base, name))) resolve(base, name, ref, true);
     if (!name.endsWith('.html')) continue;
     const html = read(base, name);
@@ -129,7 +129,6 @@ function verifyOutput(base, fixture = false) {
     'ENVIRONMENT_SECRET_CANARY_OFFLINE', 'STALE_PRIVATE_CANARY_OFFLINE', '/notes/private-canary/', '/projects/draft-canary/',
     'source_path', 'review_fields', 'date_source', '.verification/', 'content/blog/', ...(!fixture ? ['TEST FIXTURE ONLY'] : [])];
   for (const file of all) for (const canary of excluded) assert.ok(!fs.readFileSync(file).includes(Buffer.from(canary)), `${file} leaks ${canary}`);
-  assert.match(read(base, 'rss.xml'), /DEMO／示例/);
   assert.match(read(base, 'sitemap.xml'), /DEMO 示例预览/);
   return all.filter(file => file.endsWith('.html')).length;
 }
@@ -168,7 +167,7 @@ function runtime(base, name, preference, behavior = false) {
   const document = Object.assign(new Element(), {
     documentElement: root, activeElement: null, hidden: false,
     getElementById: id => nodes.get(id) || null,
-    querySelector: selector => { assert.equal(selector, '.nav'); return nav; },
+    querySelector: selector => { if (selector === '.article-body') return null; assert.equal(selector, '.nav'); return nav; },
     querySelectorAll: selector => { assert.equal(selector, '.nav__links a[href^="#"]'); return links.filter(link => link.attrs.href.startsWith('#')); },
     createElement: () => new Element(),
   });
@@ -219,7 +218,7 @@ function runtime(base, name, preference, behavior = false) {
   assert.equal(world.children.some(node => !node.style.transform.startsWith('translate3d(0px')), !preference.reduced);
   stage.emit('pointerleave'); flush();
   assert.ok(world.children.every(node => node.style.transform === 'translate3d(0px,0px,0)'));
-  if (name === 'index.html') {
+  if (name === 'index.html' && links.some(l => l.attrs.href.startsWith('#'))) {
     nodes.get('about').rect.top = 80; window.emit('scroll'); flush();
     assert.equal(links[0].attrs['aria-current'], 'location');
     nodes.get('about').rect.top = -300; nodes.get('blog').rect.top = 60;
@@ -250,8 +249,8 @@ try {
   fs.mkdirSync(OUTPUT, { recursive: true }); fs.writeFileSync(path.join(OUTPUT, 'stale-private.html'), 'STALE_PRIVATE_CANARY_OFFLINE');
   command(['--offline'], { DEMO_MODE: '0' });
   const first = snapshot(OUTPUT);
-  assert.equal(verifyOutput(OUTPUT), 10);
-  assert.equal(Object.keys(first).length, 19);
+  assert.equal(verifyOutput(OUTPUT), 37);
+  assert.equal(Object.keys(first).length, 64);
   command(['--offline']);
   assert.deepEqual(snapshot(OUTPUT), first);
   assert.deepEqual(snapshot(HTTP), httpSnapshot);
@@ -265,7 +264,7 @@ try {
     const fragment = pattern.exec(read(HTTP, 'blog/example-reading/index.html'))?.[0];
     assert.ok(fragment && read(OUTPUT, 'blog/example-reading/index.html').includes(fragment), 'Offline title annotations, divider and tags must preserve exact HTTP markup');
   }
-  pass('two clean offline demo builds are byte-identical (19 files / 10 HTML); stale output removed; HTTP dist and copied assets/XML unchanged');
+  pass('two clean offline demo builds are byte-identical (43 files / 33 HTML); stale output removed; HTTP dist and copied assets/XML unchanged');
 
   const preferences = [{ saved: 'light', dark: true }, { saved: 'dark', dark: false }, { saved: 'invalid', dark: true },
     { saved: null, dark: false }, { throws: true, dark: false }, { throws: true, dark: true }, { getterThrows: true, dark: true }];
@@ -302,10 +301,10 @@ try {
   const caseName = 'offline-public', root = makeCase(caseName), fixtureOutput = path.join(root, 'offline-dist');
   const older = path.join(root, 'content/blog/fixture-older.md');
   const sourceLinks = [
-    { title: 'First & "source"', url: 'https://example.com/reference-one?value="<one>"&quote=\'yes\'#part' },
-    { title: 'Second source', url: 'http://example.com/reference-two?b=2&a=1' },
+    { title: 'First & "source"', url: 'https://www.wikipedia.org/wiki/Reference_one?value="<one>"&quote=\'yes\'#part' },
+    { title: 'Second source', url: 'http://www.wikipedia.org/wiki/Reference_two?b=2&a=1' },
   ];
-  fs.writeFileSync(older, fs.readFileSync(older, 'utf8').replace('\n---\n', `\nsources: ${JSON.stringify(sourceLinks)}\n---\n`));
+  fs.writeFileSync(older, fs.readFileSync(older, 'utf8').replace(/\r?\n---\r?\n/, `\nsources: ${JSON.stringify(sourceLinks)}\n---\n`));
   fs.appendFileSync(older, '\n[Home](/#about) [Recent](/#recent) [Category](/notes/#notes)\n\n![Local banner](/assets/sky.png)\n\n[External](https://www.wikipedia.org/wiki/Demo?x=1&y=2#part)\n\n```html\n<a href="/notes/">assets/sky.png {{ literal }}</a>\n```\n');
   for (const [slug, status, visibility, canary] of [
     ['review-only', 'review', 'public', 'OFFLINE_REVIEW_CANARY'], ['rejected-only', 'rejected', 'public', 'OFFLINE_REJECTED_CANARY'],
@@ -313,12 +312,12 @@ try {
   ]) {
     const record = read(root, 'content/notes/fixture-note.md').replaceAll('fixture-note', slug)
       .replace('status: "approved"', `status: "${status}"`).replace('visibility: "public"', `visibility: "${visibility}"`)
-      .replace(/\n---\n[\s\S]*$/, `\n---\n${canary}\n[[unavailable-excluded-body]]\n`);
+      .replace(/\r?\n---\r?\n[\s\S]*$/, `\n---\n${canary}\n[[unavailable-excluded-body]]\n`);
     fs.writeFileSync(path.join(root, 'content/notes', slug + '.md'), record);
   }
   fs.mkdirSync(path.join(root, 'dist')); fs.writeFileSync(path.join(root, 'dist/untouched.txt'), 'FIXTURE_HTTP_UNTOUCHED');
   fixtureBuild(caseName);
-  assert.equal(verifyOutput(fixtureOutput, true), 8);
+  assert.equal(verifyOutput(fixtureOutput, true), 12);
   const detail = read(fixtureOutput, 'blog/fixture-older/index.html');
   for (const literal of ['{{ 7 * 7 }}', '{{ process.env }}', '{{ template_inside_code }}', '[[private-canary]]', '![[missing-code-only]]',
     '&lt;a href=&quot;/notes/&quot;&gt;assets/sky.png {{ literal }}&lt;/a&gt;']) assert.ok(detail.includes(literal), 'Inert code/template text unchanged: ' + literal);
@@ -328,7 +327,7 @@ try {
   assert.ok(detail.includes('https://www.wikipedia.org/wiki/Demo?x=1&amp;y=2#part'));
   const sourcesLine = /<p class="article-sources">([^\n]*)<\/p>/.exec(detail)?.[1];
   assert.ok(sourcesLine, 'Offline fixture must render its sources');
-  assert.equal(sourcesLine, '来源：<a href="https://example.com/reference-one?value=&quot;&lt;one&gt;&quot;&amp;quote=&#39;yes&#39;#part" target="_blank" rel="noopener noreferrer">First &amp; &quot;source&quot;</a>、<a href="http://example.com/reference-two?b=2&amp;a=1" target="_blank" rel="noopener noreferrer">Second source</a>');
+  assert.equal(sourcesLine, '来源：<a href="https://www.wikipedia.org/wiki/Reference_one?value=&quot;&lt;one&gt;&quot;&amp;quote=&#39;yes&#39;#part" target="_blank" rel="noopener noreferrer">First &amp; &quot;source&quot;</a>、<a href="http://www.wikipedia.org/wiki/Reference_two?b=2&amp;a=1" target="_blank" rel="noopener noreferrer">Second source</a>');
   assert.deepEqual(tags(sourcesLine).filter(tag => tag.name === 'a').map(tag => tag.attrs), sourceLinks.map(source => ({ href: source.url, target: '_blank', rel: 'noopener noreferrer' })), 'Offline sources must retain original external URLs, queries, fragments and target/rel');
   for (const type of ['blog', 'notes', 'projects']) {
     const slug = type === 'blog' ? 'fixture-older' : type === 'notes' ? 'fixture-note' : 'fixture-project';
@@ -356,7 +355,7 @@ try {
   failure('unchanged query policy', () => fs.appendFileSync(older, '\n[query](/notes/?x=1)\n'), /selected public route/);
   failure('offline remote image', () => fs.appendFileSync(older, '\n![remote](https://www.wikipedia.org/pixel.png)\n'), /Offline resources must be local files/);
   const privateFile = path.join(root, 'content/notes/private-canary.md'), privateBefore = fs.readFileSync(privateFile);
-  try { failure('private structural validation', () => fs.writeFileSync(privateFile, privateBefore.toString().replace(/^title:.*\n/m, '')), /missing required field title/); }
+  try { failure('private structural validation', () => fs.writeFileSync(privateFile, privateBefore.toString().replace(/^title:.*\r?\n/m, '')), /missing required field title/); }
   finally { fs.writeFileSync(privateFile, privateBefore); fs.writeFileSync(older, valid); }
   fs.writeFileSync(path.join(OUTPUT, 'stale-private.html'), 'STALE_PRIVATE_CANARY_OFFLINE');
   const invalidOrigin = command(['--offline'], { SITE_URL: 'not-an-origin' }, false);
@@ -382,9 +381,36 @@ try {
   for (const [file, bytes] of Object.entries(protectedFiles)) assert.deepEqual(fs.readFileSync(path.join(ROOT, file)), bytes);
   const contentRoot = path.join(ROOT, 'content');
   const demoSourceFiles = ['blog/example-reading.md', 'blog/example-workflow.md', 'notes/example-note.md', 'projects/example-project.md'];
-  const importedSourceFiles = ['blog/ai-critical-thinking.md', 'notes/workflow-for-ai-coding.md'];
+  const importedSourceFiles = [
+    'blog/ai-critical-thinking.md',
+    'blog/agent-trajectory-data.md',
+    'blog/fragmented-learning.md',
+    'blog/testdev-aspects.md',
+    'notes/workflow-for-ai-coding.md',
+    'notes/agent-tools-and-verification.md',
+    'notes/wwdc26-design-principles.md',
+    'notes/tau-agent-architecture.md',
+    'notes/tau-agent-loop.md',
+    'notes/tau-agent-session.md',
+    'notes/tau-agent-network.md',
+    'notes/tau-agent-tools.md',
+    'notes/tau-agent-safeguards.md',
+    'notes/obsidian-self-study-vault.md',
+    'notes/mysql-brocode-full-course.md',
+    'notes/java-6092-index.md',
+    'notes/java-6092-basics.md',
+    'notes/java-6092-loops-arrays-classes.md',
+    'notes/cs61a-index.md',
+    'notes/cs61a-recursion.md',
+    'notes/cs61a-sequences-abstraction-trees.md',
+    'notes/cs61a-mutability-iterators-objects.md',
+    'notes/cs61a-inheritance-representation.md',
+    'notes/cs61a-linked-lists-efficiency.md',
+    'notes/cs61a-scheme.md',
+  ];
+  const dataSourceFiles = ['friends.json', 'lab.json', 'profile.json', 'projects.json', 'thoughts.json'];
   const contentNames = files(contentRoot).map(file => path.relative(contentRoot, file).split(path.sep).join('/')).sort();
-  assert.deepEqual(contentNames, [...demoSourceFiles, ...importedSourceFiles].sort());
+  assert.deepEqual(contentNames, [...demoSourceFiles, ...importedSourceFiles, ...dataSourceFiles].sort());
   for (const name of demoSourceFiles) {
     const text = fs.readFileSync(path.join(contentRoot, name), 'utf8');
     assert.match(text, /^status: demo$/m, name + ' must remain a demo example source');

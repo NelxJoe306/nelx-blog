@@ -4,14 +4,22 @@
       var key = "nelx-theme";
       var btn = document.getElementById("theme-toggle");
 
-      function preferred() {
+      var colorScheme = window.matchMedia
+        ? window.matchMedia("(prefers-color-scheme: dark)")
+        : null;
+
+      function savedTheme() {
         try {
           var saved = localStorage.getItem(key);
           if (saved === "light" || saved === "dark") return saved;
         } catch (e) {}
-        return window.matchMedia("(prefers-color-scheme: dark)").matches
-          ? "dark"
-          : "light";
+        return null;
+      }
+
+      function preferred() {
+        var saved = savedTheme();
+        if (saved) return saved;
+        return colorScheme && colorScheme.matches ? "dark" : "light";
       }
 
       function apply(theme) {
@@ -54,20 +62,23 @@
         });
       }
 
+      var ids = links
+        .map(function (link) {
+          return link.getAttribute("href").slice(1);
+        })
+        .filter(function (id) {
+          return sectionById[id];
+        });
+
       function updateCurrentFromScroll() {
-        var ids = links
-          .map(function (link) {
-            return link.getAttribute("href").slice(1);
-          })
-          .filter(function (id) {
-            return sectionById[id];
-          });
         if (!ids.length) return;
 
-        // At the very bottom, keep the last nav section active.
+        // At the very bottom of a scrollable page, keep the last nav section active.
         if (
+          window.scrollY > 0 &&
+          document.documentElement.scrollHeight > window.innerHeight + 2 &&
           window.innerHeight + window.scrollY >=
-          document.documentElement.scrollHeight - 2
+            document.documentElement.scrollHeight - 2
         ) {
           setCurrent(ids[ids.length - 1]);
           return;
@@ -114,13 +125,39 @@
         setCurrent(crossed);
       }
 
-      window.addEventListener("scroll", updateCurrentFromScroll, {
-        passive: true,
-      });
-      window.addEventListener("resize", updateCurrentFromScroll);
-      updateCurrentFromScroll();
+      var spyTicking = false;
+      function scheduleCurrentUpdate() {
+        if (!spyTicking) {
+          spyTicking = true;
+          requestAnimationFrame(function () {
+            spyTicking = false;
+            updateCurrentFromScroll();
+          });
+        }
+      }
+
+      if (ids.length) {
+        window.addEventListener("scroll", scheduleCurrentUpdate, {
+          passive: true,
+        });
+        window.addEventListener("resize", scheduleCurrentUpdate);
+        updateCurrentFromScroll();
+      }
 
       apply(preferred());
+
+      function onSystemThemeChange(event) {
+        if (!savedTheme()) {
+          apply(event.matches ? "dark" : "light");
+        }
+      }
+      if (colorScheme) {
+        if (colorScheme.addEventListener) {
+          colorScheme.addEventListener("change", onSystemThemeChange);
+        } else if (colorScheme.addListener) {
+          colorScheme.addListener(onSystemThemeChange);
+        }
+      }
 
       if (btn) {
         btn.addEventListener("click", function () {
@@ -277,6 +314,7 @@
         // height only reveals more sky (never a solid band).
         const w = stage.clientWidth;
         const h = stage.clientHeight;
+        if (!w || !h) return;
         const s = w / config.crop.width;
         const centerX = window.matchMedia('(max-width:640px)').matches
           ? 1008 : config.crop.centerX;
@@ -341,9 +379,18 @@
       var lastY = window.scrollY;
       var ticking = false;
 
+      function hasKeyboardFocus() {
+        var active = document.activeElement;
+        if (!active || !nav.contains(active)) return false;
+        try {
+          return active.matches(":focus-visible");
+        } catch (e) {
+          return false;
+        }
+      }
       function show() { nav.classList.remove("nav--hidden"); }
       function hide() {
-        if (nav.contains(document.activeElement)) return;
+        if (hasKeyboardFocus()) return;
         nav.classList.add("nav--hidden");
       }
 
@@ -370,5 +417,141 @@
       }, { passive: true });
 
       nav.addEventListener("focusin", show);
+    })();
+  </script>
+
+  <script>
+    (function () {
+      var body = document.querySelector(".article-body");
+      if (!body || !body.querySelectorAll) return;
+
+      var pres = body.querySelectorAll("pre");
+      for (var i = 0; i < pres.length; i++) {
+        (function (pre) {
+          var code = pre.querySelector && pre.querySelector("code");
+          if (!code) return;
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "code-copy";
+          btn.textContent = "复制";
+          btn.setAttribute("aria-label", "复制代码");
+          btn.addEventListener("click", function () {
+            var text = code.textContent || "";
+            function show(label) {
+              btn.textContent = label;
+              setTimeout(function () { btn.textContent = "复制"; }, 1800);
+            }
+            function fallbackCopy() {
+              try {
+                var ta = document.createElement("textarea");
+                ta.value = text;
+                ta.setAttribute("readonly", "");
+                ta.style.position = "fixed";
+                ta.style.opacity = "0";
+                document.body.appendChild(ta);
+                ta.select();
+                var ok = document.execCommand && document.execCommand("copy");
+                document.body.removeChild(ta);
+                show(ok ? "已复制" : "复制失败");
+              } catch (e) {
+                show("复制失败");
+              }
+            }
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              navigator.clipboard.writeText(text).then(function () { show("已复制"); }, fallbackCopy);
+            } else {
+              fallbackCopy();
+            }
+          });
+          pre.appendChild(btn);
+        })(pres[i]);
+      }
+
+      var imgs = body.querySelectorAll("img");
+      if (!imgs.length || typeof document.createElement !== "function") return;
+      var dialog = document.createElement("dialog");
+      if (typeof dialog.showModal !== "function") return;
+      dialog.className = "img-lightbox";
+      var fullImg = document.createElement("img");
+      fullImg.className = "img-lightbox__img";
+      var bar = document.createElement("div");
+      bar.className = "img-lightbox__bar";
+      var cap = document.createElement("span");
+      var closeBtn = document.createElement("button");
+      closeBtn.type = "button";
+      closeBtn.className = "img-lightbox__close";
+      closeBtn.textContent = "关闭";
+      closeBtn.addEventListener("click", function () { dialog.close(); });
+      dialog.addEventListener("click", function (e) { if (e.target === dialog) dialog.close(); });
+      bar.appendChild(cap);
+      bar.appendChild(closeBtn);
+      dialog.appendChild(fullImg);
+      dialog.appendChild(bar);
+      document.body.appendChild(dialog);
+
+      for (var j = 0; j < imgs.length; j++) {
+        (function (img) {
+          function openLightbox() {
+            fullImg.src = img.currentSrc || img.src;
+            fullImg.alt = img.alt || "";
+            cap.textContent = img.alt || "";
+            dialog.showModal();
+          }
+          img.tabIndex = 0;
+          img.setAttribute("role", "button");
+          img.setAttribute("aria-label", (img.alt || "图片") + "（点击或按回车放大）");
+          img.addEventListener("click", openLightbox);
+          img.addEventListener("keydown", function (e) {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              openLightbox();
+            }
+          });
+        })(imgs[j]);
+      }
+    })();
+  </script>
+
+  <script>
+    (function () {
+      var list = document.getElementById("post-card-list");
+      var tagBox = document.getElementById("tag-filter-list");
+      var countEl = document.getElementById("listing-count");
+      if (!list || !tagBox || !list.querySelectorAll || !tagBox.querySelectorAll) return;
+
+      var cards = Array.prototype.slice.call(list.querySelectorAll("li[data-tags]"));
+      var buttons = Array.prototype.slice.call(tagBox.querySelectorAll("button[data-tag]"));
+      var total = cards.length;
+      var activeTag = null;
+
+      function applyFilter() {
+        var shown = 0;
+        for (var i = 0; i < cards.length; i++) {
+          var tags = (cards[i].getAttribute("data-tags") || "").split("|");
+          var match = !activeTag || tags.indexOf(activeTag) !== -1;
+          cards[i].hidden = !match;
+          if (match) shown++;
+        }
+        for (var j = 0; j < buttons.length; j++) {
+          var isOn = buttons[j].getAttribute("data-tag") === activeTag;
+          buttons[j].setAttribute("aria-pressed", isOn ? "true" : "false");
+          buttons[j].classList.toggle("is-active", isOn);
+        }
+        if (countEl) {
+          countEl.textContent = activeTag
+            ? "Showing " + shown + " of " + total + " · #" + activeTag
+            : "Showing " + total + " of " + total;
+        }
+      }
+
+      for (var k = 0; k < buttons.length; k++) {
+        (function (btn) {
+          btn.addEventListener("click", function () {
+            var tag = btn.getAttribute("data-tag");
+            activeTag = activeTag === tag ? null : tag;
+            applyFilter();
+          });
+        })(buttons[k]);
+      }
     })();
   </script>

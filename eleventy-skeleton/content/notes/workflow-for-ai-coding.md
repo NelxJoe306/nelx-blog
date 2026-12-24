@@ -4,7 +4,7 @@ type: notes
 title: 'Matt Pocock《Full Walkthrough: Workflow for AI Coding》工作坊笔记'
 slug: workflow-for-ai-coding
 summary: '听 Matt Pocock 的 AI 编程工作坊后，整理我对模型限制、对齐规划、任务拆分、反馈回路和代码库设计的理解。'
-tags: [AI 编程, Agent, 工作流, Matt Pocock, 工作坊]
+tags: [Agent, 工作流]
 lang: zh-Hans
 published_at: '2026-08-07'
 updated_at: '2026-08-09'

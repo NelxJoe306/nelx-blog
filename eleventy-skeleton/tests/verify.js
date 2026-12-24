@@ -22,7 +22,8 @@ function command(executable, args, env = {}, success = true) {
   const stdout = fs.openSync(stdoutPath, 'w'), stderr = fs.openSync(stderrPath, 'w');
   let result;
   try {
-    result = spawnSync(executable, args, { cwd: ROOT, env: { ...baseEnv, ...env }, stdio: ['ignore', stdout, stderr] });
+    const winNpm = process.platform === 'win32' && executable === 'npm';
+    result = spawnSync(winNpm ? 'npm.cmd' : executable, args, { cwd: ROOT, env: { ...baseEnv, ...env }, stdio: ['ignore', stdout, stderr], shell: winNpm });
   } finally { fs.closeSync(stdout); fs.closeSync(stderr); }
   result.stdout = fs.readFileSync(stdoutPath, 'utf8');
   result.stderr = fs.readFileSync(stderrPath, 'utf8');
@@ -35,7 +36,7 @@ function paths(base) {
     .flatMap(item => item.isDirectory() ? paths(path.join(base, item.name)) : [path.join(base, item.name)]);
 }
 function snapshot(base) {
-  return Object.fromEntries(paths(base).map(file => [path.relative(base, file), crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex')]));
+  return Object.fromEntries(paths(base).map(file => [path.relative(base, file).split(path.sep).join('/'), crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex')]));
 }
 function bytes(base) { return paths(base).map(file => fs.readFileSync(file).toString('utf8')).join('\n'); }
 function read(base, name) { return fs.readFileSync(path.join(base, name), 'utf8'); }
@@ -47,17 +48,36 @@ function recentSection(html) {
   return section[1];
 }
 function hrefs(html) { return [...html.matchAll(/<a\b[^>]*\bhref="([^"]+)"/g)].map(match => match[1]); }
+function zhDate(iso) {
+  const [year, month, day] = String(iso).slice(0, 10).split('-').map(Number);
+  return `${year}年${month}月${day}日`;
+}
 function undecorated(base) {
   for (const file of paths(base).filter(file => file.endsWith('.html'))) {
     assert.doesNotMatch(fs.readFileSync(file, 'utf8'), /class="(?:stamp|marker|marker__text|marker__stroke|wavy-rule)"/, 'Production/approved details must omit demo decorations: ' + file);
   }
 }
+function pythonCommand() {
+  if (process.env.PYTHON) return process.env.PYTHON;
+  for (const candidate of ['python3', 'python']) {
+    const probe = spawnSync(candidate, ['--version'], { stdio: 'ignore' });
+    if (!probe.error && probe.status === 0) return candidate;
+  }
+  return 'python3';
+}
+const PYTHON = pythonCommand();
+
 function verifyLinks(base, report = false) {
   for (const file of paths(base).filter(file => file.endsWith('.html'))) {
-    const brandHref = /<a class="nav__brand" href="([^"]+)">Nelx<\/a>/.exec(fs.readFileSync(file, 'utf8'))?.[1];
-    assert.equal(brandHref, path.relative(base, file) === 'index.html' ? '#top' : '/', `${file}: Logo must link to the top on home and to home elsewhere`);
+    const html = fs.readFileSync(file, 'utf8');
+    const brand = /<a class="nav__brand" href="([^"]+)">([\s\S]*?)<\/a>/.exec(html);
+    assert.ok(brand, `${file}: Missing nav brand link`);
+    assert.equal(brand[1], path.relative(base, file) === 'index.html' ? '#top' : '/', `${file}: Logo must link to the top on home and to home elsewhere`);
+    assert.doesNotMatch(brand[0], /github|avatars\.githubusercontent\.com/i, `${file}: Brand must not link to or hotlink GitHub`);
+    assert.match(brand[2], /<img class="nav__avatar"[^>]*src="\/assets\/avatar\.jpg"/, `${file}: Brand must include the local nav avatar`);
+    assert.match(brand[2], />Nelx$/, `${file}: Brand text must remain Nelx`);
   }
-  const result = command('python3', ['tests/design-check.py', path.relative(ROOT, base), ...(report ? ['--report'] : [])]);
+  const result = command(PYTHON, ['tests/design-check.py', path.relative(ROOT, base), ...(report ? ['--report'] : [])]);
   process.stdout.write(result.stdout);
 }
 function caseRoot(name) { return path.join(SCRATCH, name); }
@@ -99,27 +119,73 @@ try {
   command('npm', ['run', 'build']);
   const prod = snapshot(production);
   const prodBytes = bytes(production);
-  assert.ok(!prodBytes.includes('示例：'), 'Production must not select examples');
+  for (const demoMarker of ['DEMO／示例预览', '示例日期', '示例：静态阅读', '示例：公开写作', '示例：从笔记到发布', '示例：个人项目']) {
+    assert.ok(!prodBytes.includes(demoMarker), 'Production must not select examples: ' + demoMarker);
+  }
   undecorated(production);
-  assert.equal(Object.keys(prod).filter(name => name.endsWith('.html')).length, 6);
-  assert.ok(prod['blog/ai-critical-thinking/index.html']);
-  assert.ok(prod['notes/workflow-for-ai-coding/index.html']);
+  assert.equal(Object.keys(prod).filter(name => name.endsWith('.html')).length, 33);
+  const productionPages = [
+    'blog/ai-critical-thinking/index.html',
+    'blog/agent-trajectory-data/index.html',
+    'blog/fragmented-learning/index.html',
+    'blog/testdev-aspects/index.html',
+    'notes/workflow-for-ai-coding/index.html',
+    'notes/agent-tools-and-verification/index.html',
+    'notes/wwdc26-design-principles/index.html',
+    'notes/tau-agent-architecture/index.html',
+    'notes/tau-agent-loop/index.html',
+    'notes/tau-agent-session/index.html',
+    'notes/tau-agent-network/index.html',
+    'notes/tau-agent-tools/index.html',
+    'notes/tau-agent-safeguards/index.html',
+    'notes/obsidian-self-study-vault/index.html',
+    'notes/mysql-brocode-full-course/index.html',
+    'notes/java-6092-index/index.html',
+    'notes/java-6092-basics/index.html',
+    'notes/java-6092-loops-arrays-classes/index.html',
+    'notes/cs61a-index/index.html',
+    'notes/cs61a-recursion/index.html',
+    'notes/cs61a-sequences-abstraction-trees/index.html',
+    'notes/cs61a-mutability-iterators-objects/index.html',
+    'notes/cs61a-inheritance-representation/index.html',
+    'notes/cs61a-linked-lists-efficiency/index.html',
+    'notes/cs61a-scheme/index.html',
+  ];
+  for (const page of productionPages) assert.ok(prod[page], 'Production must include ' + page);
   for (const unpublished of ['blog/example-workflow/index.html', 'blog/example-reading/index.html', 'notes/example-note/index.html', 'projects/example-project/index.html']) {
     assert.ok(!prod[unpublished], 'Demo examples must stay out of production: ' + unpublished);
   }
   assert.match(read(production, 'blog/index.html'), /href="\/blog\/ai-critical-thinking\/"/);
+  assert.match(read(production, 'blog/index.html'), /href="\/blog\/agent-trajectory-data\/"/);
+  assert.match(read(production, 'blog/index.html'), /href="\/blog\/fragmented-learning\/"/);
   assert.doesNotMatch(read(production, 'blog/index.html'), /尚无已核准的公开内容|example-workflow|example-reading/);
   assert.match(read(production, 'notes/index.html'), /href="\/notes\/workflow-for-ai-coding\/"/);
+  assert.match(read(production, 'notes/index.html'), /href="\/notes\/tau-agent-architecture\/"/);
   assert.doesNotMatch(read(production, 'notes/index.html'), /尚无已核准的公开内容|example-note/);
   assert.match(read(production, 'projects/index.html'), /尚无已核准的公开内容/);
   const productionRecent = recentSection(read(production, 'index.html'));
-  assert.deepEqual(hrefs(productionRecent), ['/blog/ai-critical-thinking/', '/notes/workflow-for-ai-coding/']);
+  assert.deepEqual(hrefs(productionRecent), [
+    '/blog/agent-trajectory-data/',
+    '/blog/fragmented-learning/',
+    '/blog/testdev-aspects/',
+    '/blog/ai-critical-thinking/',
+    '/notes/agent-tools-and-verification/',
+    '/notes/wwdc26-design-principles/',
+  ]);
   assert.doesNotMatch(productionRecent, /尚无已核准的公开内容|示例日期|example-/);
-  const productionRss = read(production, 'rss.xml');
-  assert.match(productionRss, /<item>/);
-  assert.match(productionRss, /\/blog\/ai-critical-thinking\//);
-  assert.match(productionRss, /\/notes\/workflow-for-ai-coding\//);
-  assert.doesNotMatch(productionRss, /example-workflow|example-reading|example-note|example-project|示例：/);
+  const productionSitemap = read(production, 'sitemap.xml');
+  for (const slug of [
+    '/blog/ai-critical-thinking/', '/blog/agent-trajectory-data/', '/blog/fragmented-learning/', '/blog/testdev-aspects/',
+    '/notes/workflow-for-ai-coding/', '/notes/agent-tools-and-verification/', '/notes/wwdc26-design-principles/',
+    '/notes/tau-agent-architecture/', '/notes/tau-agent-loop/', '/notes/tau-agent-session/',
+    '/notes/tau-agent-network/', '/notes/tau-agent-tools/', '/notes/tau-agent-safeguards/',
+    '/notes/obsidian-self-study-vault/', '/notes/mysql-brocode-full-course/',
+    '/notes/java-6092-index/', '/notes/java-6092-basics/', '/notes/java-6092-loops-arrays-classes/',
+    '/notes/cs61a-index/', '/notes/cs61a-recursion/', '/notes/cs61a-sequences-abstraction-trees/',
+    '/notes/cs61a-mutability-iterators-objects/', '/notes/cs61a-inheritance-representation/',
+    '/notes/cs61a-linked-lists-efficiency/', '/notes/cs61a-scheme/',
+  ]) assert.match(productionSitemap, new RegExp(slug.replaceAll('/', '\\/')));
+  assert.doesNotMatch(productionSitemap, /example-workflow|example-reading|example-note|example-project|示例：/);
   assert.ok(read(production, 'blog/ai-critical-thinking/index.html').includes('<p class="article-sources">来源：<a href="https://x.com/addyosmani/status/2117512471930167377" target="_blank" rel="noopener noreferrer">Addy Osmani 原帖</a></p>'));
   assert.ok(read(production, 'notes/workflow-for-ai-coding/index.html').includes('<p class="article-sources">来源：<a href="https://www.youtube.com/watch?v=-QFHIoCo-Ko" target="_blank" rel="noopener noreferrer">Matt Pocock 工作坊录像 (YouTube)</a>、<a href="https://ai.engineer/talks/-QFHIoCo-Ko-ai-coding-workflow" target="_blank" rel="noopener noreferrer">AI Engineer 官方页面</a>、<a href="https://www.aihero.dev/skills-setup-matt-pocock-skills" target="_blank" rel="noopener noreferrer">Matt Pocock《The /setup-matt-pocock-skills Skill》(AI Hero)</a>、<a href="https://github.com/mattpocock/skills" target="_blank" rel="noopener noreferrer">mattpocock/skills (GitHub)</a></p>'));
   verifyLinks(production);
@@ -130,40 +196,43 @@ try {
   command('npm', ['run', 'build:demo']);
   const demo = snapshot(production);
   let home = read(production, 'index.html');
-  assert.ok(home.indexOf('href="/blog/example-workflow/"') < home.indexOf('href="/blog/example-reading/"'));
-  assert.ok(home.includes('href="/blog/example-reading/"'));
+  assert.ok(home.indexOf('href="/blog/testdev-aspects/"') < home.indexOf('href="/blog/ai-critical-thinking/"'));
   const demoRecent = recentSection(home);
   assert.deepEqual(hrefs(demoRecent), [
+    '/blog/agent-trajectory-data/',
+    '/blog/fragmented-learning/',
+    '/blog/testdev-aspects/',
     '/blog/ai-critical-thinking/',
     '/blog/example-workflow/',
     '/notes/example-note/',
-    '/blog/example-reading/',
-    '/notes/workflow-for-ai-coding/',
   ]);
   const demoRows = [...demoRecent.matchAll(/<li>([\s\S]*?)<\/li>/g)].map(match => match[1]);
-  for (const [i, [type, date, example]] of [
-    ['Blog', '2026-11-04', false],
-    ['Blog', '2026-11-01', true],
-    ['Notes', '2026-10-30T10:00:00+08:00', true],
-    ['Blog', '2026-10-28T09:00:00+08:00', true],
-    ['Notes', '2026-08-07', false],
+  for (const [i, [date, example]] of [
+    ['2026-11-15', false],
+    ['2026-11-15', false],
+    ['2026-11-11', false],
+    ['2026-11-04', false],
+    ['2026-11-01', true],
+    ['2026-10-30T10:00:00+08:00', true],
   ].entries()) {
-    assert.ok(demoRows[i].includes(`<span class="plain-list__meta">${type}</span>`));
-    assert.ok(demoRows[i].includes(`datetime="${date}">${date.slice(0, 10)}${example ? '（示例日期）' : ''}</time>`));
+    assert.ok(demoRows[i].includes('class="list-row"') || demoRows[i].includes('class="list-row '));
+    assert.doesNotMatch(demoRows[i], /plain-list__meta|阅读文章|link-arrow/);
+    assert.ok(demoRows[i].includes(`datetime="${date}">${zhDate(date)}${example ? '（示例日期）' : ''}</time>`));
+    assert.ok(demoRows[i].includes('list-row__arrow'));
   }
   for (const file of paths(production).filter(file => file.endsWith('.html'))) {
     const html = fs.readFileSync(file, 'utf8');
     assert.match(html, /DEMO／示例预览/);
     assert.match(html, /\[DEMO 示例\]/);
   }
-  assert.match(read(production, 'rss.xml'), /DEMO／示例/);
-  assert.match(read(production, 'rss.xml'), /https:\/\/example\.invalid/);
+  assert.match(read(production, 'sitemap.xml'), /DEMO 示例预览/);
+  assert.match(read(production, 'sitemap.xml'), /https:\/\/example\.invalid/);
   const demoSources = read(production, 'blog/example-reading/index.html');
   assert.match(demoSources, /<h1 id="content-title">示例：<span class="marker"><span class="marker__text">静态阅读<\/span>/);
   assert.match(demoSources, /<span class="stamp" title="示例标记" aria-hidden="true">新<\/span>/);
   assert.match(demoSources, /<\/blockquote>\s*<svg class="wavy-rule"[\s\S]*?<\/svg>\s*<h3 id="heading-2">示例代码<\/h3>/);
   assert.ok(demoSources.includes('<ul class="tag-list" aria-label="文章标签"><li><span class="tag">示例</span></li><li><span class="tag">阅读</span></li></ul>'));
-  assert.match(demoSources, /<p class="article-meta"><time[^\n]*<\/time><\/p>/);
+  assert.match(demoSources, /<p class="article-meta"><time[^\n]*<\/time>(?: · 约 \d+ 分钟（[\d,]+ 字）)?<\/p>/);
   assert.doesNotMatch(/<p class="article-meta">([^\n]*)<\/p>/.exec(demoSources)[1], / \/ |class="tag"/);
   for (const file of paths(production).filter(file => file.endsWith('.html'))) {
     const html = fs.readFileSync(file, 'utf8');
@@ -188,7 +257,7 @@ try {
   for (const canary of ['PRIVATE_BODY_CANARY_b42e', 'PRIVATE_METADATA_CANARY_b42e', 'DRAFT_BODY_CANARY_b42e', 'DRAFT_METADATA_CANARY_b42e', 'INTERNAL_METADATA_CANARY', 'ENVIRONMENT_SECRET_CANARY_c91f', '/notes/private-canary/', '/projects/draft-canary/', 'content/blog/', '.verification/']) {
     assert.ok(!publicBytes.includes(canary), 'Excluded data leaked into some output: ' + canary);
   }
-  assert.equal(Object.keys(approvedSnapshot).filter(name => name.endsWith('.html')).length, 8);
+  assert.equal(Object.keys(approvedSnapshot).filter(name => name.endsWith('.html')).length, 12);
   assert.ok(!fs.existsSync(path.join(fixture, 'notes/private-canary/index.html')));
   home = read(fixture, 'index.html');
   assert.ok(home.indexOf('href="/blog/fixture-newer/"') < home.indexOf('href="/blog/fixture-older/"'), 'Sort by instant including timezone');
@@ -202,7 +271,6 @@ try {
   for (const literal of ['{{ 7 * 7 }}', '{% assign injected', '{{ injected }}', '{{ process.env }}', '{% include', '[[private-canary]]', '![[missing-code-only]]']) assert.ok(detail.includes(literal), 'Must remain inert literal: ' + literal);
   assert.ok(detail.includes('href="/notes/fixture-note/"'));
   assert.ok(detail.includes('href="/projects/fixture-project/"'));
-  assert.match(read(fixture, 'rss.xml'), /&amp; &lt;safe&gt;/);
   verifyLinks(fixture);
   pass('isolated approved fixtures exercise list → Blog/Notes/Projects detail → back, timezone order, safe XML, inert HTML/template/code, and private/draft metadata/body exclusion in every output byte');
 
@@ -211,7 +279,7 @@ try {
     .replace('id: "fixture-fixture-older"', 'id: "demo-blog-reading"')
     .replace('slug: "fixture-older"', 'slug: "example-reading"')
     .replace(/^title:.*$/m, 'title: "示例：静态阅读页"')
-    .replace(/\n---\n[\s\S]*$/, '\n---\n> 正式引文\n\n## 正式标题\n');
+    .replace(/\r?\n---\r?\n[\s\S]*$/, '\n---\n> 正式引文\n\n## 正式标题\n');
   fs.writeFileSync(contentFile('demo-decoration-gate', 'blog', 'example-reading'), approvedReading);
   fixtureBuild('demo-decoration-gate');
   undecorated(decorationGate);
@@ -221,18 +289,18 @@ try {
 
   const sourcesFixture = makeCase('sources');
   const sources = [
-    { title: '<b>First & "quoted" \'source\'</b>', url: 'https://example.com/reference-one?value="<one>"&quote=\'yes\'#part' },
-    { title: 'Second source', url: 'http://example.com/reference-two?b=2&a=1' },
+    { title: '<b>First & "quoted" \'source\'</b>', url: 'https://www.wikipedia.org/wiki/Reference_one?value="<one>"&quote=\'yes\'#part' },
+    { title: 'Second source', url: 'http://www.wikipedia.org/wiki/Reference_two?b=2&a=1' },
   ];
-  edit('sources', 'blog', 'fixture-older', s => s.replace('\n---\n', `\nsource_url: "https://www.wikipedia.org/wiki/Demo?x=1&y=2"\nsources: ${JSON.stringify(sources)}\n---\n`));
+  edit('sources', 'blog', 'fixture-older', s => s.replace(/\r?\n---\r?\n/, `\nsource_url: "https://www.wikipedia.org/wiki/Demo?x=1&y=2"\nsources: ${JSON.stringify(sources)}\n---\n`));
   edit('sources', 'blog', 'fixture-older', s => s.replace('tags: ["fixture"]', 'tags: ["<b>tag</b>", "&tag"]'));
-  edit('sources', 'notes', 'fixture-note', s => s.replace('\n---\n', '\nsources: []\n---\n'));
+  edit('sources', 'notes', 'fixture-note', s => s.replace(/\r?\n---\r?\n/, '\nsources: []\n---\n'));
   fixtureBuild('sources');
   const sourcesDetail = read(sourcesFixture, 'blog/fixture-older/index.html');
-  const sourcesLine = '<p class="article-sources">来源：<a href="https://example.com/reference-one?value=&quot;&lt;one&gt;&quot;&amp;quote=&#39;yes&#39;#part" target="_blank" rel="noopener noreferrer">&lt;b&gt;First &amp; &quot;quoted&quot; &#39;source&#39;&lt;/b&gt;</a>、<a href="http://example.com/reference-two?b=2&amp;a=1" target="_blank" rel="noopener noreferrer">Second source</a></p>';
+  const sourcesLine = '<p class="article-sources">来源：<a href="https://www.wikipedia.org/wiki/Reference_one?value=&quot;&lt;one&gt;&quot;&amp;quote=&#39;yes&#39;#part" target="_blank" rel="noopener noreferrer">&lt;b&gt;First &amp; &quot;quoted&quot; &#39;source&#39;&lt;/b&gt;</a>、<a href="http://www.wikipedia.org/wiki/Reference_two?b=2&amp;a=1" target="_blank" rel="noopener noreferrer">Second source</a></p>';
   assert.ok(sourcesDetail.includes(sourcesLine), 'Sources must escape titles/URLs, preserve order, use 、 and set target/rel on every link');
   assert.equal(sourcesDetail.match(/class="article-sources"/g)?.length, 1);
-  assert.match(sourcesDetail, /<p class="article-meta">[^\n]*<\/p>\s*<p class="article-sources">[^\n]*<\/p>\s*<ul class="tag-list" aria-label="文章标签">[^\n]*<\/ul>\s*<\/header>\s*<div class="article-body">/);
+  assert.match(sourcesDetail, /<p class="article-meta">[^\n]*<\/p>\s*<p class="article-sources">[^\n]*<\/p>\s*<ul class="tag-list" aria-label="文章标签">[^\n]*<\/ul>\s*<\/header>\s*(?:<details class="article-toc[^"]*"[\s\S]*?<\/details>\s*)?<div class="article-body">/);
   assert.ok(sourcesDetail.includes('<li><span class="tag">&lt;b&gt;tag&lt;/b&gt;</span></li><li><span class="tag">&amp;tag</span></li>'), 'Header tag capsules must escape content');
   assert.ok(sourcesDetail.includes('<p class="article-source"><a href="https://www.wikipedia.org/wiki/Demo?x=1&amp;y=2" rel="noopener noreferrer">公开来源</a></p>'), 'source_url must retain its existing markup and behavior alongside sources');
   for (const route of ['blog/fixture-newer/index.html', 'notes/fixture-note/index.html', 'index.html', 'blog/index.html']) {
@@ -266,7 +334,7 @@ try {
     '/notes/fixture-note/', '/blog/fixture-newer/', '/blog/fixture-older/',
     '/notes/recent-1/', '/notes/recent-2/', '/notes/recent-3/',
   ], 'Recent must take six Blog/Notes entries in global published-at timestamp order');
-  assert.ok(recent.includes(`datetime="${latestNote}">2025-12-31</time>`));
+  assert.ok(recent.includes(`datetime="${latestNote}">2025年12月31日</time>`));
   assert.match(recent, /&amp; &lt;safe&gt;/);
   assert.doesNotMatch(recent, /示例日期|Projects|private-canary|draft-canary|recent-draft/);
   const recentBytes = bytes(recentFixture);
@@ -274,7 +342,7 @@ try {
     assert.ok(!recentBytes.includes(excluded), 'Recent fixture leaked excluded data: ' + excluded);
   }
   verifyLinks(recentFixture);
-  pass('recent merges Blog/Notes by actual timestamp across types, caps at six, labels dates/types, allows its anchors, and excludes projects/private/draft entries');
+  pass('recent merges Blog/Notes by actual timestamp across types, caps at six, uses compact date/title rows, allows its anchors, and excludes projects/private/draft entries');
 
   const templates = snapshot(path.join(ROOT, 'src'));
   const source = contentFile('approved', 'blog', 'fixture-older');
@@ -292,8 +360,8 @@ try {
 
   failure('duplicate-slug', name => edit(name, 'notes', 'private-canary', s => s.replace('slug: "private-canary"', 'slug: "fixture-older"')), /duplicate slug globally/);
   failure('duplicate-id', name => edit(name, 'notes', 'fixture-note', s => s.replace('id: "fixture-fixture-note"', 'id: "fixture-fixture-older"')), /duplicate id globally/);
-  failure('missing-required', name => edit(name, 'blog', 'fixture-older', s => s.replace(/^summary:.*\n/m, '')), /missing required field summary/);
-  failure('private-structure', name => edit(name, 'notes', 'private-canary', s => s.replace(/^title:.*\n/m, '')), /missing required field title/);
+  failure('missing-required', name => edit(name, 'blog', 'fixture-older', s => s.replace(/^summary:.*\r?\n/m, '')), /missing required field summary/);
+  failure('private-structure', name => edit(name, 'notes', 'private-canary', s => s.replace(/^title:.*\r?\n/m, '')), /missing required field title/);
   failure('type-mismatch', name => edit(name, 'blog', 'fixture-older', s => s.replace('type: "blog"', 'type: "notes"')), /type does not match candidate directory/);
   failure('unsafe-slug', name => edit(name, 'blog', 'fixture-older', s => s.replace('slug: "fixture-older"', 'slug: "../escape"')), /slug must be a safe/);
   failure('unsafe-id', name => edit(name, 'blog', 'fixture-older', s => s.replace('id: "fixture-fixture-older"', 'id: "../escape"')), /id must be a safe/);
@@ -325,20 +393,30 @@ try {
       ['relative', '/reference'], ['network-relative', '//example.com/reference'], ['malformed', 'https://'],
       ['empty-url', ''], ['null-url', null], ['number-url', 1], ['space-url', 'https://example.com/with space'],
       ['backslash-url', 'https://example.com/\\path'],
+      ['localhost-url', 'http://localhost/secret'], ['loopback-url', 'https://127.0.0.1/secret'],
+      ['internal-url', 'https://notes.internal/secret'],
     ].map(([label, url]) => [label, [{ title: 'Source', url }]]),
-    ['later-item', [{ title: 'Valid', url: 'https://example.com/' }, { title: 'Invalid', url: 'ftp://example.com/' }]],
+    ['later-item', [{ title: 'Valid', url: 'https://www.wikipedia.org/' }, { title: 'Invalid', url: 'ftp://example.com/' }]],
   ]) {
-    failure('sources-' + label, name => edit(name, 'blog', 'fixture-older', s => s.replace('\n---\n', `\nsources: ${JSON.stringify(value)}\n---\n`)),
-      /content\/blog\/fixture-older\.md sources(?:\[\d+\](?:\.url)?)?: (?:must be|title must be|URL must be)/);
+    failure('sources-' + label, name => edit(name, 'blog', 'fixture-older', s => s.replace(/\r?\n---\r?\n/, `\nsources: ${JSON.stringify(value)}\n---\n`)),
+      /content[\\/]blog[\\/]fixture-older\.md sources(?:\[\d+\](?:\.url)?)?: (?:must be|title must be|URL must be|URL must use)/);
   }
-  failure('private-sources', name => edit(name, 'notes', 'private-canary', s => s.replace('\n---\n', '\nsources: [{title: Source, url: "javascript:alert(1)"}]\n---\n')),
-    /content\/notes\/private-canary\.md sources\[0\]\.url: URL must be/);
+  failure('private-sources', name => edit(name, 'notes', 'private-canary', s => s.replace(/\r?\n---\r?\n/, '\nsources: [{title: Source, url: "javascript:alert(1)"}]\n---\n')),
+    /content[\\/]notes[\\/]private-canary\.md sources\[0\]\.url: URL must be/);
   failure('javascript-frontmatter', name => edit(name, 'blog', 'fixture-older', () => '---javascript\n({title: require("node:fs").writeFileSync(".verification/EXECUTED", "bad")})\n---\nBODY\n'), /bare --- YAML frontmatter/);
   failure('ambiguous-frontmatter', name => edit(name, 'blog', 'fixture-older', s => s.replace('layout: INTERNAL_METADATA_CANARY', '---not-a-fence\nlayout: INTERNAL_METADATA_CANARY')), /unambiguous bare --- YAML frontmatter/);
   assert.ok(!fs.existsSync(path.join(SCRATCH, 'EXECUTED')));
   failure('yaml-executable-tag', name => edit(name, 'blog', 'fixture-older', s => s.replace('title: "TEST FIXTURE ONLY: fixture-older & <safe>"', 'title: !!js/function "function() { return 1; }"')), /invalid YAML/);
   failure('yaml-duplicate-key', name => edit(name, 'blog', 'fixture-older', s => s.replace('status: "approved"', 'status: "approved"\nstatus: "demo"')), /invalid YAML/);
-  failure('candidate-symlink', name => fs.symlinkSync('fixture-older.md', contentFile(name, 'blog', 'linked')), /symlinks are forbidden/);
+  try {
+    failure('candidate-symlink', name => fs.symlinkSync('fixture-older.md', contentFile(name, 'blog', 'linked')), /symlinks are forbidden/);
+  } catch (err) {
+    if (process.platform === 'win32' && err && err.code === 'EPERM') {
+      console.log('SKIP candidate-symlink (Windows symlink privilege required)');
+    } else {
+      throw err;
+    }
+  }
 
   const modeOutput = makeCase('mode-target');
   const modeTarget = read(path.join(__dirname, 'fixtures/content'), 'notes/fixture-note.md')
@@ -349,7 +427,7 @@ try {
   assert.notEqual(absent.status, 0); assert.match(absent.stdout + absent.stderr, /wikilink target unavailable/);
   assert.ok(!fs.existsSync(modeOutput));
   fixtureBuild('mode-target', { DEMO_MODE: '1', SITE_URL: 'https://preview.example.invalid' });
-  assert.ok(read(modeOutput, 'rss.xml').includes('https://preview.example.invalid/notes/fixture-demo/'));
+  assert.ok(read(modeOutput, 'sitemap.xml').includes('https://preview.example.invalid/notes/fixture-demo/'));
   assert.ok(!bytes(modeOutput).includes('PRIVATE_BODY_CANARY_b42e'));
   assert.ok(!bytes(modeOutput).includes('INTERNAL_METADATA_CANARY'));
   pass('wikilinks resolve only current-mode targets; demo still excludes private/draft candidates; SITE_URL configures absolute feed/sitemap URLs');
