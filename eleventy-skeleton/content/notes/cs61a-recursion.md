@@ -4,7 +4,7 @@ type: notes
 title: 'CS61A 笔记 1 · 递归与树形递归'
 slug: cs61a-recursion
 summary: 'CS61A L8–L10：print 与名称求值、递归函数、树形递归。'
-tags: ['CS61A', 'Python', '复习', 'print', '环境', '递归', '环境图', '树形递归']
+tags: [CS61A, Python]
 lang: zh-Hans
 published_at: '2025-10-10'
 updated_at: '2025-10-13'

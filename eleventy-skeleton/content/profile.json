@@ -1,0 +1,31 @@
+{
+  "education": [
+    {
+      "school": "郑州大学",
+      "degree": "本科 · 计算机科学与技术",
+      "period": "2024年9月 - 2028年6月"
+    }
+  ],
+  "skills": [
+    {
+      "category": "Languages",
+      "items": ["Java", "Python", "TypeScript", "C", "SQL"]
+    },
+    {
+      "category": "Frontend",
+      "items": ["React", "Next.js", "Vue", "Electron"]
+    },
+    {
+      "category": "Backend",
+      "items": ["Spring Boot", "FastAPI", "Netty 4", "MySQL", "Redis", "SQLite"]
+    },
+    {
+      "category": "AI & Agent",
+      "items": ["Antigravity", "Codex", "Claude Code", "Multi-Agent", "Context Engineering", "MCP", "Skills", "Agent Runtime", "Eval"]
+    },
+    {
+      "category": "Tools",
+      "items": ["Linux", "Git", "Docker", "GitHub Actions", "GDB / strace"]
+    }
+  ]
+}

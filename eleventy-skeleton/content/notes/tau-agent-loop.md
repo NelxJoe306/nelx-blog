@@ -4,7 +4,7 @@ type: notes
 title: 'Tau Agent · 01 调度内核与事件循环'
 slug: tau-agent-loop
 summary: '读 loop.py 与 harness.py：事件驱动的思考-行动循环，以及工具异常如何被留在循环之外。'
-tags: [Agent, Tau, 源码阅读, Python]
+tags: [Agent, Python, 源码阅读]
 lang: zh-Hans
 published_at: '2026-10-09'
 updated_at: '2026-10-09'

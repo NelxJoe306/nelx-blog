@@ -4,7 +4,7 @@ type: blog
 title: 'Agent 的轨迹数据：从本地 JSONL 到可回流的数据底座'
 slug: agent-trajectory-data
 summary: '从郑州 GDG DevFest 与 Doris 城市行的分享出发，整理 Agent 轨迹数据的采集视角、回流用途、存储需求与落地限制。'
-tags: [Agent, 轨迹数据, 可观测性, Apache Doris, OpenTelemetry]
+tags: [Agent, 数据工程]
 lang: zh-Hans
 published_at: '2026-11-15'
 updated_at: '2026-11-15'

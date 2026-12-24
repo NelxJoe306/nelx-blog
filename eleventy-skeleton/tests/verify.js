@@ -123,7 +123,7 @@ try {
     assert.ok(!prodBytes.includes(demoMarker), 'Production must not select examples: ' + demoMarker);
   }
   undecorated(production);
-  assert.equal(Object.keys(prod).filter(name => name.endsWith('.html')).length, 31);
+  assert.equal(Object.keys(prod).filter(name => name.endsWith('.html')).length, 33);
   const productionPages = [
     'blog/ai-critical-thinking/index.html',
     'blog/agent-trajectory-data/index.html',
@@ -257,7 +257,7 @@ try {
   for (const canary of ['PRIVATE_BODY_CANARY_b42e', 'PRIVATE_METADATA_CANARY_b42e', 'DRAFT_BODY_CANARY_b42e', 'DRAFT_METADATA_CANARY_b42e', 'INTERNAL_METADATA_CANARY', 'ENVIRONMENT_SECRET_CANARY_c91f', '/notes/private-canary/', '/projects/draft-canary/', 'content/blog/', '.verification/']) {
     assert.ok(!publicBytes.includes(canary), 'Excluded data leaked into some output: ' + canary);
   }
-  assert.equal(Object.keys(approvedSnapshot).filter(name => name.endsWith('.html')).length, 10);
+  assert.equal(Object.keys(approvedSnapshot).filter(name => name.endsWith('.html')).length, 12);
   assert.ok(!fs.existsSync(path.join(fixture, 'notes/private-canary/index.html')));
   home = read(fixture, 'index.html');
   assert.ok(home.indexOf('href="/blog/fixture-newer/"') < home.indexOf('href="/blog/fixture-older/"'), 'Sort by instant including timezone');

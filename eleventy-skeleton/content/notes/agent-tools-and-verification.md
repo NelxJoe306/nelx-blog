@@ -4,7 +4,7 @@ type: notes
 title: 'Agent 工具与工作法笔记：Resend Inboxes 与 pstack'
 slug: agent-tools-and-verification
 summary: '并置 Resend Inboxes 与 pstack 的阅读笔记，区分邮件对象和权限边界，并把「完成」写成可以检查的结果。'
-tags: [Agent, 工作流, 验证, 邮件, MCP]
+tags: [Agent, 工作流]
 lang: zh-Hans
 published_at: '2026-10-22'
 updated_at: '2026-10-22'

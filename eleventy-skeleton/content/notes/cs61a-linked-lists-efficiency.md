@@ -4,7 +4,7 @@ type: notes
 title: 'CS61A 笔记 5 · 链表、效率与复习'
 slug: cs61a-linked-lists-efficiency
 summary: 'CS61A L22–L25：链表、记忆化与增长阶、模块化设计，以及复习课例题。'
-tags: ['CS61A', 'Python', '链表', '记忆化', '时间复杂度', '复习']
+tags: [CS61A, Python]
 lang: zh-Hans
 published_at: '2026-03-05'
 updated_at: '2026-03-06'

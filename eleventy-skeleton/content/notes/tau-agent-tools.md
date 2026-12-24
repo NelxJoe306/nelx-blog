@@ -4,7 +4,7 @@ type: notes
 title: 'Tau Agent · 04 物理沙盒与防御体系'
 slug: tau-agent-tools
 summary: '读 tools.py：read、write、edit、bash 的落地约束，以及匹配、死锁和并发方面的防护。'
-tags: [Agent, Tau, 源码阅读, Python]
+tags: [Agent, Python, 源码阅读]
 lang: zh-Hans
 published_at: '2026-10-09'
 updated_at: '2026-10-09'

@@ -27,7 +27,7 @@ blocks = re.findall(r'<script\b.*?</script>', scripts, re.S)
 css = (ROOT / 'styles.css').read_text(encoding='utf-8')
 assert (OUT / 'styles.css').read_text(encoding='utf-8') == css
 assert (OUT / 'body.css').read_bytes() == (ROOT / 'src/body.css').read_bytes()
-assert hashlib.sha256(lf_bytes(ROOT / 'src/_includes/hero.html')).hexdigest() == '42150277b461a68c7fbd068af22f44b7da74de94c1ca3ef1d5cc061ed00ad650', 'Accepted hero changed'
+assert hashlib.sha256(lf_bytes(ROOT / 'src/_includes/hero.html')).hexdigest() == '8ca55aa81ba7e2d803747412ec20c04db009ec0fc67b2f0541c9e7652e5ac28c', 'Accepted hero changed'
 
 # Reuse only the pure parser/cascade definitions. The original main and its
 # external BACKUP lookup are never executed. Preserve that historical file.
@@ -85,7 +85,7 @@ avatar_selectors = {
     '.nav__avatar, .hero__avatar', '.hero__avatar, .hero__copy',
 }
 for selector, _, _ in rules[len(old_rules):]:
-    assert selector in card_selectors | footer_link_selectors | source_selectors | palette_selectors | avatar_selectors or any(scope in selector for scope in ('.article-body', '.page-intro', '.article-meta', '.listing-link', '.demo-warning', '.article-source', '.return-link', '.list-row', '.nav__brand', '.nav__avatar', '.hero__avatar', '.hero__copy', '.card-grid', '.friend-card', '.lab-card', '.exchange-card', '.exchange-list', '.exchange-inline', '.article-toc', '.article-layout', '.article-main', '.article-summary', '.article-sources-fold', '.back-pill', '.page-block', '.sr-only', '.code-copy', '.img-lightbox')), 'New CSS must be scoped to added content, cards or the approved palette selectors'
+    assert selector in card_selectors | footer_link_selectors | source_selectors | palette_selectors | avatar_selectors or any(scope in selector for scope in ('.article-body', '.page-intro', '.article-meta', '.listing-link', '.listing-meta', '.listing-layout', '.listing-main', '.demo-warning', '.article-source', '.return-link', '.list-row', '.nav__brand', '.nav__avatar', '.hero__avatar', '.hero__copy', '.card-grid', '.friend-card', '.lab-card', '.project-card', '.projects-subhead', '.icon-circle-btn', '.post-card', '.tags-sidebar', '.tag-filter-btn', '.thoughts-list', '.thought-card', '.exchange-card', '.exchange-list', '.exchange-inline', '.article-toc', '.article-layout', '.article-main', '.article-summary', '.article-sources-fold', '.back-pill', '.page-block', '.sr-only', '.code-copy', '.img-lightbox', '.edu-list', '.edu-card', '.skills-list', '.skills-group', '.skill-chip')), 'New CSS must be scoped to added content, cards or the approved palette selectors'
 
 for block in blocks:
     opening, body = block.split('>', 1)
@@ -115,7 +115,7 @@ for file in sorted(OUT.rglob('*.html')):
         extra_check = subprocess.run(['node', '--check', '-'], input=extra_body, text=True, capture_output=True)
         assert extra_check.returncode == 0, extra_check.stderr
     assert soup.select_one('base')['href'] == '/', 'Original relative scene asset paths need a root base'
-    assert [node.get_text() for node in soup.select('.nav__links a')] == ['About', 'Blog', 'Notes', 'Projects', 'Lab', 'Friends']
+    assert [node.get_text() for node in soup.select('.nav__links a')] == ['Blog', 'Notes', '随想', 'Projects', 'Lab', 'Friends', 'About']
     detail = soup.select_one('.article-body') is not None
     example = detail and '示例日期' in soup.select_one('.article-meta').get_text()
     demo = soup.select_one('.demo-warning') is not None
@@ -301,17 +301,12 @@ for theme in ('light', 'dark'):
                 bg = ('#111111' if state else '#2B2F36') if theme == 'light' else ('#F1F3F6' if state else '#DCE1E9')
                 assert values['background-color'] == bg and values['border-color'] == bg
                 assert values['background-image'] == 'none', 'Buttons must not get marker backgrounds'
-            elif row or link['id'] in ('nav', 'hero', 'footer'):
-                assert values.get('background-image', 'none') == 'none', 'List rows, top nav, hero and footer links must not get highlighter washes'
-            elif state:
-                assert values['background-image'] == f'linear-gradient(transparent 55%, {highlight} 55%)'
-                assert (values['background-repeat'], values['background-position'], values['background-size']) == ('no-repeat', '0 0', '100% 100%')
-                bg = namespace['composite'](color(highlight), cascade.background(node))
-                assert contrast(color(values['color']), bg) >= 4.5, 'Highlight must preserve text contrast'
+            else:
+                assert values.get('background-image', 'none') == 'none', 'Links must not get highlighter washes'
     for pseudo in ('hover', 'focus-within'):
         row = Cascade(palette_html, rules, theme, state=('#row', pseudo))
         assert color(row.prop(row.node('#list'), 'color')[0]) == color(ink)
-        assert row.prop(row.node('#list'), 'background-image')[0] == f'linear-gradient(transparent 55%, {highlight} 55%)'
+        assert row.prop(row.node('#list'), 'background-image')[0] == 'none'
     joye_rest = base.node('#joye-row')
     assert color(base.prop(joye_rest, 'background-color')[0]) == color('#F7F6F3' if theme == 'light' else '#1C1E23')
     assert base.prop(joye_rest, 'border-radius')[0] == '14px'

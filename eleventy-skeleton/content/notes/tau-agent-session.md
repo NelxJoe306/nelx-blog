@@ -4,7 +4,7 @@ type: notes
 title: 'Tau Agent · 02 会话树与 Compact 压缩机制'
 slug: tau-agent-session
 summary: '读 session 相关源码：树状会话历史、回滚，以及长对话的 Compact 压缩。'
-tags: [Agent, Tau, 源码阅读, Python]
+tags: [Agent, Python, 源码阅读]
 lang: zh-Hans
 published_at: '2026-10-09'
 updated_at: '2026-10-09'

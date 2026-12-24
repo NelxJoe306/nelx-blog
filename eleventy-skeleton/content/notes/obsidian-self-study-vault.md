@@ -4,7 +4,7 @@ type: notes
 title: '把自学笔记单独放进一个 Obsidian 库'
 slug: obsidian-self-study-vault
 summary: '我把自学笔记和学校笔记拆成两个 Obsidian 库的原因、目录约定，以及这套结构在公开发布时暴露的问题。'
-tags: [Obsidian, 笔记方法, 学习方法]
+tags: [学习方法]
 lang: zh-Hans
 published_at: '2026-08-07'
 updated_at: '2026-11-08'

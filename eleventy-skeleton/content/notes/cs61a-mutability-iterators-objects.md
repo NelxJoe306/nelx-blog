@@ -4,7 +4,7 @@ type: notes
 title: 'CS61A 笔记 3 · 可变性、迭代器、生成器与对象'
 slug: cs61a-mutability-iterators-objects
 summary: 'CS61A L15–L19：可变性与身份、迭代器、生成器、类与属性。'
-tags: ['CS61A', 'Python', '对象', '可变性', '元组', '迭代器', 'zip', '生成器', '类', '属性']
+tags: [CS61A, Python]
 lang: zh-Hans
 published_at: '2025-11-18'
 updated_at: '2025-12-01'

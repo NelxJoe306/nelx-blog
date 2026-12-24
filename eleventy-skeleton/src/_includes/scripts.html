@@ -511,3 +511,47 @@
       }
     })();
   </script>
+
+  <script>
+    (function () {
+      var list = document.getElementById("post-card-list");
+      var tagBox = document.getElementById("tag-filter-list");
+      var countEl = document.getElementById("listing-count");
+      if (!list || !tagBox || !list.querySelectorAll || !tagBox.querySelectorAll) return;
+
+      var cards = Array.prototype.slice.call(list.querySelectorAll("li[data-tags]"));
+      var buttons = Array.prototype.slice.call(tagBox.querySelectorAll("button[data-tag]"));
+      var total = cards.length;
+      var activeTag = null;
+
+      function applyFilter() {
+        var shown = 0;
+        for (var i = 0; i < cards.length; i++) {
+          var tags = (cards[i].getAttribute("data-tags") || "").split("|");
+          var match = !activeTag || tags.indexOf(activeTag) !== -1;
+          cards[i].hidden = !match;
+          if (match) shown++;
+        }
+        for (var j = 0; j < buttons.length; j++) {
+          var isOn = buttons[j].getAttribute("data-tag") === activeTag;
+          buttons[j].setAttribute("aria-pressed", isOn ? "true" : "false");
+          buttons[j].classList.toggle("is-active", isOn);
+        }
+        if (countEl) {
+          countEl.textContent = activeTag
+            ? "Showing " + shown + " of " + total + " · #" + activeTag
+            : "Showing " + total + " of " + total;
+        }
+      }
+
+      for (var k = 0; k < buttons.length; k++) {
+        (function (btn) {
+          btn.addEventListener("click", function () {
+            var tag = btn.getAttribute("data-tag");
+            activeTag = activeTag === tag ? null : tag;
+            applyFilter();
+          });
+        })(buttons[k]);
+      }
+    })();
+  </script>

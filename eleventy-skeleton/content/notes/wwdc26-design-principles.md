@@ -4,7 +4,7 @@ type: notes
 title: 'WWDC26 · 出色设计的原则'
 slug: wwdc26-design-principles
 summary: '听 WWDC26《Principles of great design》后的整理：用目的、掌控感等八条原则讨论界面取舍，并标明这是讲座笔记，不是原创设计理论。'
-tags: [WWDC, 设计原则, HIG, 产品设计]
+tags: [设计]
 lang: zh-Hans
 published_at: '2026-10-22'
 updated_at: '2026-10-22'

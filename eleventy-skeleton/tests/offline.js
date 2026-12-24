@@ -86,7 +86,7 @@ function verifyOutput(base, fixture = false) {
   const all = files(base);
   for (const file of all) {
     const name = path.relative(base, file).split(path.sep).join('/');
-    assert.match(name, /^(?:index\.html|(?:blog|notes|projects|lab|friends)\/(?:[a-z0-9-]+\/)?index\.html|(?:styles|body)\.css|(?:rss|sitemap)\.xml|assets\/(?:[^/]+\/)*[^/]+)$/);
+    assert.match(name, /^(?:index\.html|(?:about|blog|notes|thoughts|projects|lab|friends)\/(?:[a-z0-9-]+\/)?index\.html|(?:styles|body)\.css|(?:rss|sitemap)\.xml|assets\/(?:[^/]+\/)*[^/]+)$/);
     if (name.endsWith('.css')) for (const ref of cssReferences(read(base, name))) resolve(base, name, ref, true);
     if (!name.endsWith('.html')) continue;
     const html = read(base, name);
@@ -218,7 +218,7 @@ function runtime(base, name, preference, behavior = false) {
   assert.equal(world.children.some(node => !node.style.transform.startsWith('translate3d(0px')), !preference.reduced);
   stage.emit('pointerleave'); flush();
   assert.ok(world.children.every(node => node.style.transform === 'translate3d(0px,0px,0)'));
-  if (name === 'index.html') {
+  if (name === 'index.html' && links.some(l => l.attrs.href.startsWith('#'))) {
     nodes.get('about').rect.top = 80; window.emit('scroll'); flush();
     assert.equal(links[0].attrs['aria-current'], 'location');
     nodes.get('about').rect.top = -300; nodes.get('blog').rect.top = 60;
@@ -249,8 +249,8 @@ try {
   fs.mkdirSync(OUTPUT, { recursive: true }); fs.writeFileSync(path.join(OUTPUT, 'stale-private.html'), 'STALE_PRIVATE_CANARY_OFFLINE');
   command(['--offline'], { DEMO_MODE: '0' });
   const first = snapshot(OUTPUT);
-  assert.equal(verifyOutput(OUTPUT), 35);
-  assert.equal(Object.keys(first).length, 61);
+  assert.equal(verifyOutput(OUTPUT), 37);
+  assert.equal(Object.keys(first).length, 64);
   command(['--offline']);
   assert.deepEqual(snapshot(OUTPUT), first);
   assert.deepEqual(snapshot(HTTP), httpSnapshot);
@@ -317,7 +317,7 @@ try {
   }
   fs.mkdirSync(path.join(root, 'dist')); fs.writeFileSync(path.join(root, 'dist/untouched.txt'), 'FIXTURE_HTTP_UNTOUCHED');
   fixtureBuild(caseName);
-  assert.equal(verifyOutput(fixtureOutput, true), 10);
+  assert.equal(verifyOutput(fixtureOutput, true), 12);
   const detail = read(fixtureOutput, 'blog/fixture-older/index.html');
   for (const literal of ['{{ 7 * 7 }}', '{{ process.env }}', '{{ template_inside_code }}', '[[private-canary]]', '![[missing-code-only]]',
     '&lt;a href=&quot;/notes/&quot;&gt;assets/sky.png {{ literal }}&lt;/a&gt;']) assert.ok(detail.includes(literal), 'Inert code/template text unchanged: ' + literal);
@@ -408,7 +408,7 @@ try {
     'notes/cs61a-linked-lists-efficiency.md',
     'notes/cs61a-scheme.md',
   ];
-  const dataSourceFiles = ['friends.json', 'lab.json'];
+  const dataSourceFiles = ['friends.json', 'lab.json', 'profile.json', 'projects.json', 'thoughts.json'];
   const contentNames = files(contentRoot).map(file => path.relative(contentRoot, file).split(path.sep).join('/')).sort();
   assert.deepEqual(contentNames, [...demoSourceFiles, ...importedSourceFiles, ...dataSourceFiles].sort());
   for (const name of demoSourceFiles) {

@@ -4,7 +4,7 @@ type: blog
 title: '测试开发的方方面面'
 slug: testdev-aspects
 summary: '把测试开发笔记里的行业访谈、岗位职责、方法整理和面试口述写成一篇可单独阅读的总结。'
-tags: [测试开发, SDET, 自动化测试, 质量管理]
+tags: [测试开发]
 lang: zh-Hans
 published_at: '2026-11-11'
 updated_at: '2026-11-11'
